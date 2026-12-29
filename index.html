@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>для тебя 🌹</title>
+<title>для Ярочки ✨</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --border: rgba(255, 255, 255, 0.14);
-    --glass: rgba(14, 11, 20, 0.66);
+    --glass: rgba(12, 10, 20, 0.66);
   }
   * {
     box-sizing: border-box;
@@ -21,7 +21,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #020105;
+    background: #020106;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     touch-action: none;
@@ -34,7 +34,7 @@
     display: block;
   }
 
-  /* Всплывающие нежные слова по тапу */
+  /* Всплывающие нежные слова */
   #whispers {
     position: fixed;
     inset: 0;
@@ -48,15 +48,15 @@
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.4px;
-    color: #fff0f6;
-    text-shadow: 0 0 14px rgba(255, 70, 140, 0.95), 0 0 28px rgba(255, 130, 190, 0.6);
+    color: #fff2f8;
+    text-shadow: 0 0 14px rgba(255, 75, 145, 0.95), 0 0 28px rgba(255, 150, 200, 0.65);
     white-space: nowrap;
-    animation: floatUp 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    animation: floatUp 2.0s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
   @keyframes floatUp {
-    0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.82); }
+    0%   { opacity: 0; transform: translate(-50%, -15%) scale(0.8); }
     18%  { opacity: 1; transform: translate(-50%, -55%) scale(1.05); }
-    100% { opacity: 0; transform: translate(-50%, -185%) scale(0.95); }
+    100% { opacity: 0; transform: translate(-50%, -195%) scale(0.95); }
   }
 
   .ui-layer { transition: opacity 0.4s ease; }
@@ -83,7 +83,7 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     font-size: 12px;
-    color: rgba(255, 236, 244, 0.95);
+    color: rgba(255, 240, 246, 0.96);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -92,8 +92,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff2e63;
-    box-shadow: 0 0 10px #ff2e63;
+    background: #ff2e6b;
+    box-shadow: 0 0 10px #ff2e6b;
     animation: pulse 1.8s infinite;
   }
   @keyframes pulse {
@@ -122,8 +122,8 @@
   }
   .icon-btn:active { transform: scale(0.88); }
   .icon-btn.active {
-    border-color: rgba(255, 95, 155, 0.85);
-    background: rgba(255, 46, 99, 0.28);
+    border-color: rgba(255, 110, 170, 0.85);
+    background: rgba(255, 46, 107, 0.28);
   }
 
   .cinema-exit {
@@ -137,69 +137,112 @@
   }
   body.cinema .cinema-exit { opacity: 0.55; pointer-events: auto; }
 
-  /* Подпись над кнопками */
-  .story-caption {
+  /* Подпись и главная кнопка действия */
+  .bottom-stack {
     position: fixed;
-    left: 18px;
-    right: 18px;
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
-    text-align: center;
-    z-index: 20;
+    left: 10px;
+    right: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 25;
     pointer-events: none;
-    transition: opacity 0.45s ease, transform 0.45s ease;
   }
-  .story-caption.fade { opacity: 0; transform: translateY(8px); }
+  .story-caption {
+    text-align: center;
+    padding: 0 12px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .story-caption.fade { opacity: 0; transform: translateY(6px); }
   .story-title {
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 700;
     letter-spacing: 0.4px;
     color: #fff;
-    text-shadow: 0 0 22px rgba(255, 60, 125, 0.8);
-    margin-bottom: 3px;
+    text-shadow: 0 0 22px rgba(255, 70, 140, 0.8);
+    margin-bottom: 2px;
   }
   .story-sub {
-    font-size: 12.5px;
-    color: rgba(255, 228, 240, 0.82);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    font-size: 12px;
+    color: rgba(255, 232, 242, 0.82);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
   }
 
-  /* Нижняя панель управления */
-  .bottom-bar {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: max(14px, env(safe-area-inset-bottom));
+  .action-wrap {
+    pointer-events: auto;
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 8px;
-    z-index: 25;
   }
+  .main-action {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 195, 145, 0.55);
+    background: linear-gradient(135deg, rgba(255, 50, 120, 0.42), rgba(255, 175, 85, 0.32));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff9f2;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(255, 65, 130, 0.32);
+    transition: transform 0.14s ease, box-shadow 0.2s;
+  }
+  .main-action:active { transform: scale(0.93); }
+
+  /* Индикатор заряда фонарика */
+  .charge-bar {
+    width: 140px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .charge-bar.show { opacity: 1; }
+  .charge-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff7b00, #ffd866, #fff6cc);
+    box-shadow: 0 0 10px #ffcc55;
+  }
+
+  /* Нижняя лента 5 миров */
+  .scene-bar {
+    pointer-events: auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 4px;
+  }
+  .scene-bar::-webkit-scrollbar { display: none; }
   .pill {
-    padding: 9px 14px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--glass);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
-    white-space: nowrap;
   }
   .pill:active { transform: scale(0.92); }
   .pill.active {
-    background: rgba(255, 46, 99, 0.30);
-    border-color: rgba(255, 115, 165, 0.85);
+    background: rgba(255, 46, 107, 0.30);
+    border-color: rgba(255, 120, 175, 0.88);
     color: #fff;
-    box-shadow: 0 0 18px rgba(255, 46, 99, 0.38);
-  }
-  .pill.action {
-    background: linear-gradient(135deg, rgba(255, 55, 120, 0.34), rgba(255, 185, 95, 0.28));
-    border-color: rgba(255, 190, 145, 0.55);
-    color: #fff7f0;
+    box-shadow: 0 0 16px rgba(255, 46, 107, 0.38);
   }
 
   .toast {
@@ -209,10 +252,10 @@
     transform: translateX(-50%);
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(255, 46, 99, 0.22);
-    border: 1px solid rgba(255, 125, 175, 0.45);
+    background: rgba(255, 46, 107, 0.24);
+    border: 1px solid rgba(255, 130, 185, 0.45);
     backdrop-filter: blur(10px);
-    color: #ffe8f3;
+    color: #ffeaf4;
     font-size: 11.5px;
     white-space: nowrap;
     z-index: 28;
@@ -231,11 +274,11 @@
 <div class="topbar ui-layer">
   <div class="badge">
     <span class="dot-live" id="dotLive"></span>
-    <span id="badgeText">для Ярочки 🌹</span>
+    <span id="badgeText">для Ярочки ✨</span>
   </div>
   <div class="top-actions">
     <button class="icon-btn" id="btnPalette" title="Цвет">🎨</button>
-    <button class="icon-btn active" id="btnAuto" title="Автоцикл">∞</button>
+    <button class="icon-btn active" id="btnAuto" title="Авто-анимация">∞</button>
     <button class="icon-btn" id="btnSound" title="Музыка">🔇</button>
     <button class="icon-btn" id="btnCinema" title="Режим кино">👁️</button>
   </div>
@@ -244,43 +287,77 @@
 <button class="icon-btn cinema-exit" id="btnCinemaExit" title="Показать меню">👁️</button>
 <div class="toast" id="toast"></div>
 
-<div class="story-caption ui-layer" id="storyCaption">
-  <div class="story-title" id="storyTitle"></div>
-  <div class="story-sub" id="storySub"></div>
-</div>
+<div class="bottom-stack ui-layer">
+  <div class="story-caption" id="storyCaption">
+    <div class="story-title" id="storyTitle"></div>
+    <div class="story-sub" id="storySub"></div>
+  </div>
 
-<div class="bottom-bar ui-layer">
-  <button class="pill active" data-scene="0">🌹 Роза</button>
-  <button class="pill" data-scene="1">💍 Колечко</button>
-  <button class="pill action" id="btnToggleOpen">✨ Свернуть</button>
+  <div class="charge-bar" id="chargeBar"><div class="charge-fill" id="chargeFill"></div></div>
+
+  <div class="action-wrap">
+    <button class="main-action" id="btnMainAction">❄️ Встряхнуть шар</button>
+  </div>
+
+  <div class="scene-bar">
+    <button class="pill active" data-scene="0">❄️ Шар</button>
+    <button class="pill" data-scene="1">💛 Медальон</button>
+    <button class="pill" data-scene="2">🎆 Салют</button>
+    <button class="pill" data-scene="3">🥀 Купол</button>
+    <button class="pill" data-scene="4">🏮 Фонарики</button>
+  </div>
 </div>
 
 <script>
 /* ================= НАСТРОЙКИ ПОД СЕБЯ ================= */
 const CONFIG = {
-  girlName: "Ярочка",
+  skyName: "ЯРОЧКА",      // Имя, которое вспыхнет в небе из салюта
+  locketText: "Я♡Д",      // Инициалы внутри золотого медальона
   scenes: [
     {
-      badge: "для Ярочки 🌹",
-      title: "Живая роза для тебя",
-      sub: "распускается и дышит — только ради твоей улыбки",
-      rotX: 0.28, dist: 3.45
+      badge: "зимняя сказка ❄️",
+      title: "Снежный шар для тебя",
+      sub: "потряси телефон или нажми кнопку — внутри поднимется метель",
+      action: "❄️ Встряхнуть шар",
+      rotX: 0.16, dist: 3.45
     },
     {
-      badge: "для Ярочки 💍",
-      title: "Особенный подарок",
-      sub: "самое сияющее сокровище — для самой любимой",
-      rotX: 0.30, dist: 3.35
+      badge: "мой секрет 💛",
+      title: "Золотой медальон",
+      sub: "открой его, чтобы увидеть, кто живёт в моём сердце",
+      action: "💛 Открыть медальон",
+      rotX: 0.10, dist: 3.45
+    },
+    {
+      badge: "всё небо твоё 🎆",
+      title: "Салют в твою честь",
+      sub: "тапай в любое место неба — ракеты полетят прямо туда",
+      action: "🎆 Залп «ЯРОЧКА»",
+      rotX: 0.04, dist: 3.35
+    },
+    {
+      badge: "вечная роза 🥀",
+      title: "Роза под хрустальным куполом",
+      sub: "проведи пальцем по стеклу — золотая пыльца потянется к тебе",
+      action: "🌹 Расцвести / Свернуть",
+      rotX: 0.22, dist: 3.45
+    },
+    {
+      badge: "небо желаний 🏮",
+      title: "Запусти свой фонарик",
+      sub: "удерживай палец на экране, чтобы зажечь огонь, и отпусти в небо",
+      action: "🔥 Удерживай — зажечь",
+      rotX: -0.02, dist: 3.35
     }
   ],
   whispers: [
     "люблю тебя ♡",
     "Ярочка ✨",
+    "с наступающим ❄️",
     "самая красивая 🌹",
     "ты моё чудо 🤍",
-    "навсегда рядом 💍",
-    "улыбнись ✨",
-    "моя родная ♡"
+    "загадай желание 🏮",
+    "навсегда рядом 💛"
   ]
 };
 
@@ -288,34 +365,34 @@ const CONFIG = {
 const PALETTES = [
   {
     name: "Алый бархат & Золото",
-    dot: "#ff2a5f",
-    colA: [0.58, 0.03, 0.14],   // глубокий бархат
-    colB: [1.00, 0.32, 0.50],   // сочный алый блик
-    metal: [1.00, 0.80, 0.38],  // тёплое золото
-    acc: [1.00, 0.88, 0.62]
+    dot: "#ff2a60",
+    colA: [0.58, 0.03, 0.14],
+    colB: [1.00, 0.34, 0.54],
+    metal: [1.00, 0.80, 0.36],
+    acc: [1.00, 0.90, 0.62]
   },
   {
     name: "Розовый кварц & Rose Gold",
     dot: "#ff5ca8",
     colA: [0.68, 0.08, 0.42],
-    colB: [1.00, 0.56, 0.82],
-    metal: [1.00, 0.68, 0.62],  // розовое золото
-    acc: [1.00, 0.86, 0.94]
+    colB: [1.00, 0.58, 0.84],
+    metal: [1.00, 0.68, 0.60],
+    acc: [1.00, 0.88, 0.95]
   },
   {
-    name: "Сапфир & Платина",
+    name: "Зимний сапфир & Платина",
     dot: "#38bdf8",
-    colA: [0.06, 0.14, 0.56],
-    colB: [0.32, 0.78, 1.00],
-    metal: [0.82, 0.90, 1.00],  // платина / белое золото
-    acc: [0.76, 0.96, 1.00]
+    colA: [0.06, 0.18, 0.62],
+    colB: [0.36, 0.82, 1.00],
+    metal: [0.84, 0.92, 1.00],
+    acc: [0.76, 0.98, 1.00]
   },
   {
     name: "Королевский аметист",
     dot: "#c084fc",
     colA: [0.34, 0.06, 0.58],
     colB: [0.92, 0.44, 1.00],
-    metal: [0.92, 0.88, 1.00],  // серебро
+    metal: [0.94, 0.88, 1.00],
     acc: [1.00, 0.72, 0.96]
   },
   {
@@ -323,8 +400,8 @@ const PALETTES = [
     dot: "#fbbf24",
     colA: [0.58, 0.28, 0.08],
     colB: [1.00, 0.84, 0.46],
-    metal: [1.00, 0.88, 0.54],  // чистое золото
-    acc: [1.00, 0.96, 0.82]
+    metal: [1.00, 0.90, 0.56],
+    acc: [1.00, 0.96, 0.84]
   }
 ];
 let palIdx = 0;
@@ -335,8 +412,8 @@ try {
   if (tg) {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor("#020105");
-    tg.setBackgroundColor("#020105");
+    tg.setHeaderColor("#020106");
+    tg.setBackgroundColor("#020106");
   }
 } catch (_) {}
 
@@ -349,15 +426,103 @@ function haptic(mode = "light") {
   } catch (_) {}
 }
 
-/* Определяем стартовую сцену (если открыто через ?startapp=ring) */
 function getInitialScene() {
   try {
-    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
-    const urlParam = new URLSearchParams(location.search).get("scene") || "";
-    const key = (startParam || urlParam).toLowerCase();
-    if (key.includes("ring") || key.includes("box")) return 1;
+    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+    const qp = new URLSearchParams(location.search).get("scene") || "";
+    const k = (sp || qp).toLowerCase();
+    if (k.includes("globe") || k.includes("snow") || k.includes("ny")) return 0;
+    if (k.includes("locket") || k.includes("heart")) return 1;
+    if (k.includes("fire") || k.includes("salut")) return 2;
+    if (k.includes("dome") || k.includes("rose")) return 3;
+    if (k.includes("lantern") || k.includes("wish")) return 4;
   } catch (_) {}
   return 0;
+}
+
+/* ================= ВЕКТОРНЫЙ ШРИФТ (КИРИЛЛИЦА + ЛАТИНИЦА + ♡) ================= */
+const GLYPHS = {
+  "А": [[[0,0],[0.5,1],[1,0]], [[0.22,0.38],[0.78,0.38]]],
+  "Б": [[[0.9,1],[0,1],[0,0],[0.75,0],[0.95,0.25],[0.75,0.52],[0,0.52]]],
+  "В": [[[0,0],[0,1],[0.7,1],[0.9,0.78],[0.7,0.53],[0,0.53]], [[0.7,0.53],[0.95,0.28],[0.72,0],[0,0]]],
+  "Г": [[[0,0],[0,1],[0.9,1]]],
+  "Д": [[[0,0],[0,0.18],[1,0.18],[1,0]], [[0.18,0.18],[0.3,1],[0.82,1],[0.82,0.18]]],
+  "Е": [[[0.9,1],[0,1],[0,0],[0.9,0]], [[0,0.52],[0.75,0.52]]],
+  "Ж": [[[0,0],[1,1]], [[1,0],[0,1]], [[0.5,0],[0.5,1]]],
+  "З": [[[0.1,0.85],[0.5,1],[0.9,0.78],[0.5,0.52],[0.95,0.26],[0.5,0],[0.08,0.16]]],
+  "И": [[[0,1],[0,0],[1,1],[1,0]]],
+  "Й": [[[0,1],[0,0],[1,1],[1,0]], [[0.3,1.15],[0.5,1.08],[0.7,1.15]]],
+  "К": [[[0,0],[0,1]], [[0.92,1],[0.05,0.5],[0.95,0]]],
+  "Л": [[[0,0],[0.12,0.2],[0.35,1],[0.88,1],[0.88,0]]],
+  "М": [[[0,0],[0,1],[0.5,0.38],[1,1],[1,0]]],
+  "Н": [[[0,0],[0,1]], [[1,0],[1,1]], [[0,0.52],[1,0.52]]],
+  "О": [[[0.5,1],[0.12,0.82],[0.04,0.5],[0.12,0.18],[0.5,0],[0.88,0.18],[0.96,0.5],[0.88,0.82],[0.5,1]]],
+  "П": [[[0,0],[0,1],[1,1],[1,0]]],
+  "Р": [[[0,0],[0,1],[0.72,1],[0.95,0.75],[0.72,0.48],[0,0.48]]],
+  "С": [[[0.92,0.82],[0.55,1],[0.12,0.8],[0.04,0.5],[0.12,0.2],[0.55,0],[0.92,0.18]]],
+  "Т": [[[0,1],[1,1]], [[0.5,1],[0.5,0]]],
+  "У": [[[0.05,1],[0.5,0.45],[0.95,1]], [[0.5,0.45],[0.2,0]]],
+  "Ф": [[[0.5,0],[0.5,1]], [[0.5,0.88],[0.1,0.72],[0.1,0.34],[0.5,0.2],[0.9,0.34],[0.9,0.72],[0.5,0.88]]],
+  "Х": [[[0,0],[1,1]], [[1,0],[0,1]]],
+  "Ц": [[[0,1],[0,0.15],[0.88,0.15],[0.88,1]], [[0.88,0.15],[1,0.15],[1,0]]],
+  "Ч": [[[0.08,1],[0.08,0.58],[0.45,0.46],[0.92,0.52]], [[0.92,1],[0.92,0]]],
+  "Ш": [[[0,1],[0,0],[1,0],[1,1]], [[0.5,1],[0.5,0]]],
+  "Щ": [[[0,1],[0,0.15],[0.9,0.15],[0.9,1]], [[0.45,1],[0.45,0.15]], [[0.9,0.15],[1,0.15],[1,0]]],
+  "Ы": [[[0,1],[0,0],[0.55,0],[0.68,0.25],[0.55,0.5],[0,0.5]], [[0.92,0],[0.92,1]]],
+  "Ь": [[[0.1,1],[0.1,0],[0.72,0],[0.9,0.25],[0.72,0.5],[0.1,0.5]]],
+  "Э": [[[0.1,0.85],[0.5,1],[0.92,0.75],[0.92,0.25],[0.5,0],[0.1,0.15]], [[0.35,0.5],[0.9,0.5]]],
+  "Ю": [[[0,0],[0,1]], [[0,0.5],[0.32,0.5]], [[0.65,1],[0.35,0.78],[0.35,0.22],[0.65,0],[0.96,0.22],[0.96,0.78],[0.65,1]]],
+  "Я": [[[0.9,0],[0.9,1],[0.28,1],[0.06,0.76],[0.28,0.5],[0.9,0.5]], [[0.45,0.5],[0.05,0]]],
+  "♡": [[[0.5,0.1],[0.08,0.52],[0.05,0.8],[0.26,0.98],[0.5,0.76],[0.74,0.98],[0.95,0.8],[0.92,0.52],[0.5,0.1]]],
+  "A": [[[0,0],[0.5,1],[1,0]], [[0.22,0.38],[0.78,0.38]]],
+  "D": [[[0,0],[0,1],[0.68,0.95],[0.95,0.5],[0.68,0.05],[0,0]]],
+  "Y": [[[0.05,1],[0.5,0.48],[0.95,1]], [[0.5,0.48],[0.5,0]]],
+  "L": [[[0,1],[0,0],[0.9,0]]],
+  "V": [[[0,1],[0.5,0],[1,1]]],
+  "E": [[[0.9,1],[0,1],[0,0],[0.9,0]], [[0,0.52],[0.75,0.52]]],
+  "O": [[[0.5,1],[0.12,0.82],[0.04,0.5],[0.12,0.18],[0.5,0],[0.88,0.18],[0.96,0.5],[0.88,0.82],[0.5,1]]]
+};
+
+function sampleTextPoints(str, scale, totalPts) {
+  const chars = [...str.toUpperCase()];
+  const segs = [];
+  let totalLen = 0;
+  const spacing = 1.28;
+  const totalW = Math.max(1, chars.length * spacing - 0.28);
+
+  chars.forEach((ch, ci) => {
+    const g = GLYPHS[ch];
+    if (!g) return;
+    const ox = ci * spacing - totalW * 0.5;
+    for (const poly of g) {
+      for (let i = 0; i < poly.length - 1; i++) {
+        const x1 = (ox + poly[i][0]) * scale;
+        const y1 = (poly[i][1] - 0.5) * scale;
+        const x2 = (ox + poly[i + 1][0]) * scale;
+        const y2 = (poly[i + 1][1] - 0.5) * scale;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        segs.push({ x1, y1, x2, y2, len });
+        totalLen += len;
+      }
+    }
+  });
+
+  const pts = [];
+  if (!segs.length || totalLen <= 0) return pts;
+  for (let i = 0; i < totalPts; i++) {
+    let pick = Math.random() * totalLen;
+    let s = segs[segs.length - 1];
+    for (let j = 0; j < segs.length; j++) {
+      if (pick <= segs[j].len) { s = segs[j]; break; }
+      pick -= segs[j].len;
+    }
+    const t = Math.random();
+    pts.push([
+      s.x1 + (s.x2 - s.x1) * t + (Math.random() - 0.5) * scale * 0.04,
+      s.y1 + (s.y2 - s.y1) * t + (Math.random() - 0.5) * scale * 0.04
+    ]);
+  }
+  return pts;
 }
 
 /* ================= WEBGL ENGINE ================= */
@@ -369,22 +534,24 @@ const gl = canvas.getContext("webgl", {
 });
 
 if (!gl) {
-  document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ffb3d9'>Обнови Telegram, чтобы увидеть 3D-графику WebGL 🌹</div>";
+  document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ffb3d9'>Обнови Telegram для просмотра 3D ✨</div>";
   throw new Error("No WebGL");
 }
 
 const VS = `
 precision highp float;
 
-attribute vec3 aPosClosed;
-attribute vec3 aPosOpen;
-attribute vec3 aColor;   // x: grad(0..1), y: brightness, z: mat(0=velvet/petal, 1=emerald, 2=metal, 3=diamond, 4=magic)
-attribute vec4 aMeta;    // x: partId/stagger, y: size, z: rand1, w: rand2
+attribute vec3 aPosA;
+attribute vec3 aPosB;
+attribute vec3 aCol;
+attribute vec4 aMeta; // Static: (part, size, r1, r2) | Dynamic: (alpha, size, sparkle, isRefl)
 
 uniform float uTime;
-uniform float uScene;      // 0 = Rose, 1 = Ring Box
-uniform float uOpen;       // 0 = closed, 1 = open
-uniform float uTrans;      // 0 = formed, 1 = swirling starlight transition
+uniform float uScene;
+uniform float uOpen;
+uniform float uShake;
+uniform float uTrans;
+uniform float uDirectCol;
 uniform float uDpr;
 uniform float uAspect;
 uniform float uCamDist;
@@ -397,6 +564,8 @@ uniform vec3 uColAcc;
 
 uniform vec2  uWaveOrigin;
 uniform float uWaveAge;
+uniform vec2  uTouchNdc;
+uniform float uTouchPull;
 
 varying vec3  vColor;
 varying float vAlpha;
@@ -408,171 +577,243 @@ mat2 rot2(float a) {
 }
 
 void main() {
-  float part = aMeta.x;
-  float sz   = aMeta.y;
-  float r1   = aMeta.z;
-  float r2   = aMeta.w;
-  float mat  = aColor.z;
-
-  vec3 pos = aPosClosed;
+  vec3 pos = aPosA;
+  float sz = aMeta.y;
+  float r1 = aMeta.z;
+  float r2 = aMeta.w;
   float alphaMul = 1.0;
   float extraGlow = 0.0;
   vSparkle = 0.0;
 
-  /* ========== СЦЕНА 0: РОЗА (РАСЦВЕТАЕТ И ЗАКРЫВАЕТСЯ) ========== */
-  if (uScene < 0.5) {
-    if (part < -0.5) {
-      // Стебель, шипы и листья — лёгкое живое покачивание
-      pos = aPosClosed;
-      float sway = sin(uTime * 1.15) * 0.018 * clamp(pos.y + 1.2, 0.0, 1.5);
-      pos.x += sway;
-    } else if (part <= 1.1) {
-      // Лепестки и чашелистики — волнообразное раскрытие и закрытие
-      float stagger = part;
-      float localOpen = clamp((uOpen - stagger * 0.44) / (1.0 - stagger * 0.44), 0.0, 1.0);
-      float ease = localOpen * localOpen * (3.0 - 2.0 * localOpen);
-
-      pos = mix(aPosClosed, aPosOpen, ease);
-      // Изящная дуга при движении лепестков
-      float midArc = sin(ease * 3.14159265);
-      pos.y += midArc * 0.045 * (1.0 - stagger * 0.7);
-
-      // Лёгкое дыхание цветка в раскрытом состоянии
-      float breath = 1.0 + sin(uTime * 1.6 + pos.y * 2.5 + r1 * 2.0) * 0.012 * ease;
-      pos.xz *= breath;
-      // Едва заметное покачивание бутона вместе со стеблем
-      pos.x += sin(uTime * 1.15) * 0.022;
-      extraGlow += midArc * 0.25;
-    } else {
-      // Падающие лепестки и светящаяся аура вокруг розы
-      float cycle = fract(r2 - uTime * (0.045 + r1 * 0.035));
-      pos.x = aPosClosed.x + sin(uTime * 0.8 + r1 * 6.28) * 0.14;
-      pos.y = -1.35 + cycle * 2.65;
-      pos.z = aPosClosed.z + cos(uTime * 0.7 + r2 * 6.28) * 0.14;
-      pos.xz = rot2(uTime * 0.14) * pos.xz;
-      alphaMul = sin(cycle * 3.14159265) * 0.85;
+  /* ========== ДИНАМИЧЕСКИЕ СЦЕНЫ: САЛЮТ (2) И ФОНАРИКИ (4) ========== */
+  if (uDirectCol > 0.5) {
+    alphaMul = aMeta.x;
+    vSparkle = aMeta.z;
+    if (aMeta.w > 0.5) {
+      // Живая рябь отражений на воде
+      pos.x += sin(uTime * 3.8 + pos.y * 26.0 + pos.z * 5.0) * 0.026;
+      pos.y += cos(uTime * 3.1 + pos.x * 16.0) * 0.008;
     }
   }
-  /* ========== СЦЕНА 1: КОРОБОЧКА С КОЛЕЧКОМ ========== */
+  /* ========== СТАТИЧЕСКИЕ 3D-МИРЫ: ШАР (0), МЕДАЛЬОН (1), КУПОЛ (3) ========== */
   else {
-    float openEase = uOpen * uOpen * (3.0 - 2.0 * uOpen);
+    float part = aMeta.x;
+    float mat  = aCol.z;
 
-    if (part < 0.5) {
-      // 0: Бархатное основание коробочки и подушечка
-      pos = aPosClosed;
-    } else if (part < 1.5) {
-      // 1: Откидная крышка — точное вращение на петлях (y=-0.04, z=-0.54)
-      vec3 hinge = vec3(0.0, -0.04, -0.54);
-      vec3 rel = aPosClosed - hinge;
-      float lidAng = openEase * 1.84; // ~105.5 градусов — идеально открыта!
-      float c = cos(lidAng), s = sin(lidAng);
-      pos.x = aPosClosed.x;
-      pos.y = hinge.y + rel.y * c + rel.z * s;
-      pos.z = hinge.z - rel.y * s + rel.z * c;
-
-      // Скрытое сердечко на внутренней стороне крышки загорается при открытии
-      if (mat > 3.5) {
-        alphaMul = smoothstep(0.22, 0.85, openEase);
-        extraGlow += alphaMul * 0.45;
+    /* --- СЦЕНА 0: НОВОГОДНИЙ СНЕЖНЫЙ ШАР --- */
+    if (uScene < 0.5) {
+      if (part < 3.5) {
+        // 0: подставка, 1: снег-пол, 2: ёлка + гирлянда, 3: подарки и фонарь
+        pos = aPosA;
+        if (mat > 2.5 && mat < 3.5) {
+          // Мерцание гирлянды и звезды
+          extraGlow += 0.35 * (0.5 + 0.5 * sin(uTime * 4.5 + r1 * 20.0));
+        }
+      } else if (part < 4.5) {
+        // 4: Хрустальная стеклянная сфера — Fresnel-блик по краям, прозрачность в центре!
+        pos = aPosA;
+        vec3 n = aPosB;
+        n.xz = rot2(uCamRot.y) * n.xz;
+        n.yz = rot2(uCamRot.x) * n.yz;
+        float fresnel = pow(1.0 - abs(n.z), 2.15);
+        float spec = pow(max(0.0, dot(normalize(n), normalize(vec3(-0.45, 0.55, 0.70)))), 14.0);
+        alphaMul = 0.06 + fresnel * 0.78 + spec * 0.95;
+        extraGlow += spec * 1.1;
+      } else {
+        // 5: 4500 снежинок и золотых искр внутри сферы (реакция на uShake!)
+        vec3 center = vec3(0.0, 0.06, 0.0);
+        float fallRate = 0.055 + r1 * 0.065;
+        float cyc = fract(r2 - uTime * fallRate);
+        vec3 baseRel = aPosA - center;
+        // При встряхивании поднимается вихревая метель внутри шара
+        float swirl = uShake * (5.5 + r1 * 4.5) + uTime * (0.28 + uShake * 1.8);
+        baseRel.xz = rot2(swirl) * baseRel.xz;
+        float yCalm = -0.64 + cyc * 1.54;
+        float yStorm = baseRel.y + sin(uTime * 6.0 + r1 * 18.0) * 0.36;
+        vec3 rel = vec3(
+          baseRel.x + sin(uTime * 1.4 + r2 * 6.28) * (0.06 + uShake * 0.18),
+          mix(yCalm, yStorm, uShake),
+          baseRel.z + cos(uTime * 1.3 + r1 * 6.28) * (0.06 + uShake * 0.18)
+        );
+        // Держим весь снег строго внутри стеклянной сферы (R <= 0.90)
+        float lenR = length(rel);
+        if (lenR > 0.89) rel *= (0.89 / lenR);
+        if (rel.y < -0.66) rel.y = -0.66 + abs(rel.y + 0.66) * 0.25;
+        pos = center + rel;
+        extraGlow += uShake * 0.45;
       }
-    } else if (part < 2.5) {
-      // 2: Кольцо с бриллиантом — мягко приподнимается и презентует грани
-      float lift = smoothstep(0.18, 0.96, openEase);
-      vec3 pivot = vec3(0.0, 0.0, 0.02);
-      vec3 rel = aPosClosed - pivot;
-      // Плавное дополнительное покручивание колечка в открытой коробочке
-      float ringSpin = sin(uTime * 1.15) * 0.42 * lift;
-      rel.xz = rot2(ringSpin) * rel.xz;
-      pos = pivot + rel;
-      pos.y += lift * 0.25 + sin(uTime * 2.0) * 0.015 * lift;
-      extraGlow += lift * 0.35;
-    } else if (part < 3.5) {
-      // 3: Волшебный свет и восходящие искорки из открытой коробочки
-      float show = smoothstep(0.15, 0.82, openEase);
-      float drift = fract(r2 + uTime * (0.14 + r1 * 0.14));
-      pos = mix(aPosClosed, aPosOpen, drift);
-      pos.x += sin(uTime * 1.8 + r1 * 6.28) * 0.06 * drift;
-      pos.z += cos(uTime * 1.6 + r2 * 6.28) * 0.06 * drift;
-      alphaMul = show * sin(drift * 3.14159265) * 0.95;
-    } else {
-      // 4: Люксовая золотая звёздная пыль вокруг коробочки
-      pos = aPosClosed;
-      pos.xz = rot2(uTime * 0.12) * pos.xz;
-      pos.y += sin(uTime * 0.9 + r1 * 6.28) * 0.09;
-      alphaMul = 0.72;
+    }
+    /* --- СЦЕНА 1: ЗОЛОТОЙ МЕДАЛЬОН НА ЦЕПОЧКЕ --- */
+    else if (uScene < 1.5) {
+      float openEase = uOpen * uOpen * (3.0 - 2.0 * uOpen);
+      // Лёгкое маятниковое покачивание всего медальона
+      float sway = sin(uTime * 1.25) * 0.04;
+
+      if (part < 1.5) {
+        // 0: цепочка, 1: задняя створка + сияющие инициалы Я♡Д внутри
+        pos = aPosA;
+        if (mat > 3.5) {
+          // Инициалы мягко загораются, когда медальон открывается
+          alphaMul = smoothstep(0.15, 0.80, openEase);
+          extraGlow += alphaMul * 0.55;
+        }
+      } else if (part < 2.5) {
+        // 2: Передняя крышка — открывается на левой петле (x = -0.66)
+        vec3 hinge = vec3(-0.66, 0.02, 0.0);
+        vec3 rel = aPosA - hinge;
+        float ang = openEase * 2.28; // ~130 градусов — широко раскрыт!
+        float c = cos(ang), s = sin(ang);
+        pos.x = hinge.x + rel.x * c - rel.z * s;
+        pos.y = aPosA.y;
+        pos.z = hinge.z + rel.x * s + rel.z * c;
+      } else if (part < 3.5) {
+        // 3: Внутреннее хрустальное бьющееся сердце + золотые лучи света
+        float show = smoothstep(0.12, 0.85, openEase);
+        float tB = uTime * 3.2;
+        float beat = 1.0 + pow(max(0.0, sin(tB)), 6.0) * 0.11 + pow(max(0.0, sin(tB - 0.52)), 8.0) * 0.06;
+        vec3 heartCenter = vec3(0.0, -0.02, 0.08);
+        pos = heartCenter + (aPosA - heartCenter) * beat;
+        pos.z += show * 0.12;
+        alphaMul = show;
+        extraGlow += show * 0.45;
+      } else {
+        // 4: Золотая звёздная аура вокруг медальона
+        pos = aPosA;
+        pos.xz = rot2(uTime * 0.18) * pos.xz;
+        pos.y += sin(uTime * 1.1 + r1 * 6.28) * 0.08;
+        alphaMul = 0.72;
+      }
+      pos.xy = rot2(sway) * (pos.xy - vec2(0.0, 1.55)) + vec2(0.0, 1.55);
+    }
+    /* --- СЦЕНА 3: РОЗА ПОД СТЕКЛЯННЫМ КУПОЛОМ --- */
+    else {
+      if (part < -0.5) {
+        // Подставка, стебель, листья, упавшие лепестки на базе
+        pos = aPosA;
+      } else if (part <= 1.05) {
+        // 6-слойная живая роза (дышит и плавно раскрывается/сворачивается)
+        float stagger = part;
+        float lo = clamp((uOpen - stagger * 0.42) / (1.0 - stagger * 0.42), 0.0, 1.0);
+        float ease = lo * lo * (3.0 - 2.0 * lo);
+        pos = mix(aPosA, aPosB, ease);
+        pos.xz *= (1.0 + sin(uTime * 1.5 + pos.y * 2.5) * 0.012 * ease);
+        extraGlow += sin(ease * 3.14159265) * 0.22;
+      } else if (part < 2.5) {
+        // 2: Медленно кружащиеся опадающие лепестки внутри купола
+        float cyc = fract(r2 + uTime * (0.075 + r1 * 0.04));
+        pos = mix(aPosA, aPosB, cyc);
+        pos.x += sin(cyc * 9.0 + r1 * 6.28) * 0.11 * sin(cyc * 3.14159);
+        pos.z += cos(cyc * 8.0 + r2 * 6.28) * 0.11 * sin(cyc * 3.14159);
+        alphaMul = sin(cyc * 3.14159265);
+      } else if (part < 3.5) {
+        // 3: Хрустальный стеклянный колпак (Fresnel + блик)
+        pos = aPosA;
+        vec3 n = aPosB;
+        n.xz = rot2(uCamRot.y) * n.xz;
+        n.yz = rot2(uCamRot.x) * n.yz;
+        float fresnel = pow(1.0 - abs(n.z), 2.1);
+        float spec = pow(max(0.0, dot(normalize(n), normalize(vec3(-0.48, 0.45, 0.75)))), 14.0);
+        alphaMul = 0.05 + fresnel * 0.76 + spec * 0.95;
+        extraGlow += spec * 1.05;
+      } else {
+        // 4: Золотая волшебная пыльца внутри купола
+        pos = aPosA;
+        pos.xz = rot2(uTime * (0.25 + r1 * 0.35)) * pos.xz;
+        pos.y += sin(uTime * 1.3 + r2 * 6.28) * 0.12;
+        alphaMul = 0.85;
+      }
     }
   }
 
-  /* ========== ВИХРЕВОЙ ПЕРЕХОД / ПОЯВЛЕНИЕ НА ГЛАЗАХ ========== */
+  /* ========== ВИХРЕВОЙ ПЕРЕХОД МЕЖДУ МИРАМИ ========== */
   if (uTrans > 0.001) {
     float tr = uTrans * uTrans * (3.0 - 2.0 * uTrans);
-    float swirlAng = tr * (2.6 + r1 * 3.2) * (r2 > 0.5 ? 1.0 : -1.0);
-    pos.xz = rot2(swirlAng) * pos.xz;
-    vec3 explodeDir = normalize(vec3(r1 - 0.5, r2 - 0.5, fract(r1 * 7.3) - 0.5) + 0.001);
-    pos += explodeDir * tr * (1.8 + r1 * 1.6);
-    alphaMul *= (1.0 - tr * 0.88);
-    extraGlow += sin(tr * 3.14159265) * 0.85;
+    float sw = tr * (2.6 + r1 * 3.2) * (r2 > 0.5 ? 1.0 : -1.0);
+    pos.xz = rot2(sw) * pos.xz;
+    vec3 dir = normalize(vec3(r1 - 0.5, r2 - 0.5, fract(r1 * 9.7) - 0.5) + 0.001);
+    pos += dir * tr * 2.1;
+    alphaMul *= (1.0 - tr * 0.9);
+    extraGlow += sin(tr * 3.14159265) * 0.8;
   }
 
-  /* ========== КАМЕРА ========== */
+  /* ========== ПРОЕКЦИЯ КАМЕРЫ ========== */
   vec3 camPos = pos;
   camPos.xz = rot2(uCamRot.y) * camPos.xz;
   camPos.yz = rot2(uCamRot.x) * camPos.yz;
 
   float zDist = uCamDist - camPos.z;
-  float fov = 2.22;
+  float fov = 2.18;
   vec2 ndc = vec2(camPos.x / uAspect, camPos.y) * (fov / max(0.45, zDist));
 
-  /* ========== УДАРНАЯ ВОЛНА ПО ТАПУ ========== */
+  /* ========== ИНТЕРАКТИВ: ВОЛНА И ПРИТЯЖЕНИЕ ПЫЛЬЦЫ ========== */
   float waveGlow = 0.0;
-  if (uWaveAge < 1.5) {
+  if (uWaveAge < 1.45 && uDirectCol < 0.5) {
     vec2 diff = ndc - uWaveOrigin;
     diff.x *= uAspect;
     float d = length(diff);
     float radius = uWaveAge * 1.25;
-    float ring = exp(-pow((d - radius) * 7.5, 2.0)) * max(0.0, 1.0 - uWaveAge / 1.45);
+    float ring = exp(-pow((d - radius) * 7.5, 2.0)) * max(0.0, 1.0 - uWaveAge / 1.4);
     vec2 dir = d > 0.001 ? normalize(diff) : vec2(0.0, 1.0);
-    ndc += vec2(dir.x / uAspect, dir.y) * ring * 0.14;
-    waveGlow = ring * 1.15;
+    ndc += vec2(dir.x / uAspect, dir.y) * ring * 0.13;
+    waveGlow = ring * 1.1;
   }
 
-  float depthClip = clamp((camPos.z + 2.6) / 5.2, 0.0, 1.0);
+  if (uTouchPull > 0.01 && uDirectCol < 0.5) {
+    vec2 diff = uTouchNdc - ndc;
+    diff.x *= uAspect;
+    float d = length(diff);
+    float pull = exp(-d * 3.0) * uTouchPull;
+    // Сильнее тянется волшебная пыльца/снег (part >= 4) и стекло светится под пальцем
+    float weight = (aMeta.x >= 3.5) ? 0.34 : 0.06;
+    ndc += vec2(diff.x / uAspect, diff.y) * pull * weight;
+    waveGlow += pull * 0.72;
+  }
+
+  float depthClip = clamp((camPos.z + 3.0) / 6.0, 0.0, 1.0);
   gl_Position = vec4(ndc, 1.0 - depthClip * 2.0, 1.0);
 
   /* ========== МАТЕРИАЛЫ И ЦВЕТ ========== */
-  vec3 col = mix(uColA, uColB, clamp(aColor.x, 0.0, 1.0));
-  float twinkle = 0.84 + 0.20 * sin(uTime * (2.0 + r1 * 2.8) + r2 * 6.28);
+  if (uDirectCol > 0.5) {
+    vColor = aCol + vec3(extraGlow * 0.25);
+    vAlpha = clamp(alphaMul, 0.0, 1.0);
+  } else {
+    float mat = aCol.z;
+    vec3 col = mix(uColA, uColB, clamp(aCol.x, 0.0, 1.0));
+    float tw = 0.84 + 0.20 * sin(uTime * (2.0 + r1 * 2.8) + r2 * 6.28);
 
-  if (mat > 0.5 && mat < 1.5) {
-    // 1: Изумрудный стебель и листья розы
-    col = mix(vec3(0.04, 0.28, 0.12), vec3(0.28, 0.88, 0.44), clamp(aColor.x, 0.0, 1.0));
-  } else if (mat >= 1.5 && mat < 2.5) {
-    // 2: Благородный металл (золото / розовое золото / платина) с металлическим бликом
-    float sheen = 0.78 + 0.42 * pow(0.5 + 0.5 * sin(uCamRot.y * 2.5 + pos.x * 5.0 + pos.y * 4.0 + uTime * 1.4), 3.0);
-    col = uColMetal * sheen;
-    twinkle = 1.0;
-  } else if (mat >= 2.5 && mat < 3.5) {
-    // 3: Бриллиант и хрустальные капельки росы — с призматическим огнём и звёздными бликами!
-    float glintPhase = uTime * 4.2 + r1 * 25.0 + uCamRot.y * 4.0;
-    float glint = pow(max(0.0, sin(glintPhase)), 10.0);
-    // Призматические радужные отблески (голубой / розовый / золотой)
-    vec3 prism = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.18) + r2 * 6.28 + uTime * 2.6 + uCamRot.y * 3.0);
-    col = mix(vec3(0.95, 0.98, 1.0), prism, 0.28 + glint * 0.28);
-    extraGlow += glint * 1.15;
-    vSparkle = 0.35 + glint * 1.15;
-    sz *= (1.0 + glint * 1.35);
-    twinkle = 1.0;
-  } else if (mat >= 3.5) {
-    // 4: Волшебное сияние / скрытое сердечко / золотая аура
-    col = mix(uColB, uColAcc, clamp(aColor.x, 0.0, 1.0));
-    vSparkle = 0.28;
+    if (mat > 0.5 && mat < 1.5) {
+      // 1: Изумруд (ёлка, стебель, листья)
+      col = mix(vec3(0.03, 0.26, 0.11), vec3(0.24, 0.88, 0.44), clamp(aCol.x, 0.0, 1.0));
+    } else if (mat >= 1.5 && mat < 2.5) {
+      // 2: Благородный металл (золото / розовое золото / платина)
+      float sheen = 0.78 + 0.44 * pow(0.5 + 0.5 * sin(uCamRot.y * 2.6 + pos.x * 5.0 + pos.y * 4.0 + uTime * 1.4), 3.0);
+      col = uColMetal * sheen;
+      tw = 1.0;
+    } else if (mat >= 2.5 && mat < 3.5) {
+      // 3: Бриллиант / звезда / огни гирлянды / искра снега
+      float glint = pow(max(0.0, sin(uTime * 4.2 + r1 * 24.0 + uCamRot.y * 3.5)), 9.0);
+      vec3 prism = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.18) + r2 * 6.28 + uTime * 2.4);
+      col = mix(vec3(0.96, 0.98, 1.0), prism, 0.26 + glint * 0.28);
+      extraGlow += glint * 1.1;
+      vSparkle = 0.35 + glint * 1.15;
+      sz *= (1.0 + glint * 1.25);
+      tw = 1.0;
+    } else if (mat >= 3.5 && mat < 4.5) {
+      // 4: Волшебное сияние / инициалы / золотая пыльца
+      col = mix(uColB, uColAcc, clamp(aCol.x, 0.0, 1.0));
+      vSparkle = 0.35;
+    } else if (mat >= 4.5) {
+      // 5: Хрустальное стекло / белоснежный снег
+      col = mix(vec3(0.76, 0.90, 1.0), vec3(1.0, 0.98, 1.0), clamp(aCol.x, 0.0, 1.0));
+      tw = 0.95;
+    }
+
+    vColor = col * (aCol.y * tw + extraGlow * 0.55 + waveGlow * 0.72) + vec3(extraGlow * 0.26 + waveGlow * 0.30);
+    vAlpha = clamp(alphaMul * clamp(0.42 + aCol.y * 0.62, 0.12, 1.0), 0.0, 1.0);
   }
 
-  vColor = col * (aColor.y * twinkle + extraGlow * 0.55 + waveGlow * 0.75) + vec3(extraGlow * 0.28 + waveGlow * 0.32);
-  vAlpha = alphaMul * clamp(0.42 + aColor.y * 0.62, 0.14, 1.0);
-
-  float pSize = sz * (3.2 / max(0.75, zDist)) * uDpr * (1.0 + waveGlow * 0.75);
-  gl_PointSize = clamp(pSize, 1.4, 28.0 * uDpr);
+  float pSize = sz * (3.15 / max(0.75, zDist)) * uDpr * (1.0 + waveGlow * 0.65);
+  gl_PointSize = clamp(pSize, 1.3, 28.0 * uDpr);
 }
 `;
 
@@ -589,9 +830,7 @@ void main() {
 
   float fade = smoothstep(0.5, 0.14, d);
   float core = exp(-d * d * 28.0);
-  float halo = exp(-d * d * 7.0) * 0.50;
-
-  // 4-лучевой бриллиантовый звёздный блик
+  float halo = exp(-d * d * 7.0) * 0.48;
   float star = (exp(-abs(uv.x) * 26.0) * exp(-abs(uv.y) * 5.2)
               + exp(-abs(uv.y) * 26.0) * exp(-abs(uv.x) * 5.2)) * 0.95;
 
@@ -615,15 +854,17 @@ gl.linkProgram(prog);
 gl.useProgram(prog);
 
 const loc = {
-  aPosClosed: gl.getAttribLocation(prog, "aPosClosed"),
-  aPosOpen:   gl.getAttribLocation(prog, "aPosOpen"),
-  aColor:     gl.getAttribLocation(prog, "aColor"),
-  aMeta:      gl.getAttribLocation(prog, "aMeta"),
+  aPosA: gl.getAttribLocation(prog, "aPosA"),
+  aPosB: gl.getAttribLocation(prog, "aPosB"),
+  aCol:  gl.getAttribLocation(prog, "aCol"),
+  aMeta: gl.getAttribLocation(prog, "aMeta"),
 
   uTime:       gl.getUniformLocation(prog, "uTime"),
   uScene:      gl.getUniformLocation(prog, "uScene"),
   uOpen:       gl.getUniformLocation(prog, "uOpen"),
+  uShake:      gl.getUniformLocation(prog, "uShake"),
   uTrans:      gl.getUniformLocation(prog, "uTrans"),
+  uDirectCol:  gl.getUniformLocation(prog, "uDirectCol"),
   uDpr:        gl.getUniformLocation(prog, "uDpr"),
   uAspect:     gl.getUniformLocation(prog, "uAspect"),
   uCamDist:    gl.getUniformLocation(prog, "uCamDist"),
@@ -633,507 +874,800 @@ const loc = {
   uColMetal:   gl.getUniformLocation(prog, "uColMetal"),
   uColAcc:     gl.getUniformLocation(prog, "uColAcc"),
   uWaveOrigin: gl.getUniformLocation(prog, "uWaveOrigin"),
-  uWaveAge:    gl.getUniformLocation(prog, "uWaveAge")
+  uWaveAge:    gl.getUniformLocation(prog, "uWaveAge"),
+  uTouchNdc:   gl.getUniformLocation(prog, "uTouchNdc"),
+  uTouchPull:  gl.getUniformLocation(prog, "uTouchPull")
 };
 
-/* ================= ГЕНЕРАТОР 22 000 ЧАСТИЦ ================= */
-const COUNT = 22000;
+/* ================= ГЕНЕРАТОРЫ 3D-МИРОВ ================= */
+const STATIC_COUNT = 20000;
 const TAU = Math.PI * 2;
 const rand = () => Math.random();
 
-function createSceneBuilder() {
-  const posClosed = new Float32Array(COUNT * 3);
-  const posOpen   = new Float32Array(COUNT * 3);
-  const color     = new Float32Array(COUNT * 3);
-  const meta      = new Float32Array(COUNT * 4);
+function createStaticBuilder() {
+  const posA = new Float32Array(STATIC_COUNT * 3);
+  const posB = new Float32Array(STATIC_COUNT * 3);
+  const col  = new Float32Array(STATIC_COUNT * 3);
+  const meta = new Float32Array(STATIC_COUNT * 4);
   let idx = 0;
-
   return {
-    add(cx, cy, cz, ox, oy, oz, grad, bright, mat, part, sz) {
-      if (idx >= COUNT) return;
-      const i3 = idx * 3;
-      const i4 = idx * 4;
-      posClosed[i3]     = cx;
-      posClosed[i3 + 1] = cy;
-      posClosed[i3 + 2] = cz;
-      posOpen[i3]       = ox;
-      posOpen[i3 + 1]   = oy;
-      posOpen[i3 + 2]   = oz;
-      color[i3]         = grad;
-      color[i3 + 1]     = bright;
-      color[i3 + 2]     = mat;
-      meta[i4]          = part;
-      meta[i4 + 1]      = sz;
-      meta[i4 + 2]      = rand();
-      meta[i4 + 3]      = rand();
+    add(ax, ay, az, bx, by, bz, grad, bright, mat, part, sz) {
+      if (idx >= STATIC_COUNT) return;
+      const i3 = idx * 3, i4 = idx * 4;
+      posA[i3] = ax; posA[i3 + 1] = ay; posA[i3 + 2] = az;
+      posB[i3] = bx; posB[i3 + 1] = by; posB[i3 + 2] = bz;
+      col[i3]  = grad; col[i3 + 1] = bright; col[i3 + 2] = mat;
+      meta[i4] = part; meta[i4 + 1] = sz; meta[i4 + 2] = rand(); meta[i4 + 3] = rand();
       idx++;
     },
-    left() { return COUNT - idx; },
-    build() { return { posClosed, posOpen, color, meta }; }
+    left() { return STATIC_COUNT - idx; },
+    build() { return { posA, posB, col, meta }; }
   };
 }
 
-/* ================= СЦЕНА 0: ЖИВАЯ 3D-РОЗА (БУТОН <-> ПОЛНЫЙ ЦВЕТ) ================= */
-function genRose() {
-  const b = createSceneBuilder();
+/* ===== МИР 0: ❄️ НОВОГОДНИЙ СНЕЖНЫЙ ШАР ===== */
+function genSnowGlobe() {
+  const b = createStaticBuilder();
+  const CY = 0.06, R = 0.96;
 
-  // 1. Изящный изогнутый стебель (1400)
-  for (let i = 0; i < 1400; i++) {
-    const t = rand();
-    const y = -1.24 + t * 1.24;
-    const cx = Math.sin(t * 2.7) * 0.075;
-    const cz = Math.cos(t * 2.0) * 0.04;
+  // 1. Роскошная резная подставка (part 0, 3200)
+  for (let i = 0; i < 2400; i++) {
     const a = rand() * TAU;
-    const rad = 0.036 * (0.78 + 0.22 * rand()) * (1.0 - 0.14 * t);
-    const x = cx + Math.cos(a) * rad;
-    const z = cz + Math.sin(a) * rad;
-    b.add(x, y, z, x, y, z, 0.25 + 0.65 * t, 0.72 + 0.22 * Math.cos(a), 1.0, -1.0, 2.0 + rand() * 0.9);
+    const h = rand();
+    const y = -1.16 + h * 0.44;
+    const profile = 0.76 - h * 0.17 + Math.sin(h * Math.PI * 3.0) * 0.025;
+    const x = Math.cos(a) * profile, z = Math.sin(a) * profile;
+    const isRing = h > 0.90 || h < 0.09 || Math.abs(h - 0.50) < 0.04;
+    b.add(x, y, z, x, y, z, 0.25 + h * 0.55, isRing ? 1.1 : 0.62, isRing ? 2.0 : 0.0, 0.0, isRing ? 2.1 : 1.85);
+  }
+  // Золотое сердечко-гравировка спереди подставки (300)
+  for (let i = 0; i < 300; i++) {
+    const u = rand() * TAU;
+    const su = Math.sin(u), cu = Math.cos(u);
+    const hx = 16 * su * su * su * 0.0085;
+    const hy = -0.94 + (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.0085;
+    const hz = Math.sqrt(Math.max(0.1, 0.69 * 0.69 - hx * hx)) + 0.015;
+    b.add(hx, hy, hz, hx, hy, hz, 0.9, 1.3, 2.0, 0.0, 2.1);
+  }
+  // Дно подставки (500)
+  for (let i = 0; i < 500; i++) {
+    const a = rand() * TAU, rr = Math.sqrt(rand()) * 0.75;
+    b.add(Math.cos(a) * rr, -1.16, Math.sin(a) * rr, 0, 0, 0, 0.2, 0.45, 2.0, 0.0, 1.7);
   }
 
-  // 2. Аккуратные шипы на стебле (200)
-  const thorns = [
-    { t: 0.26, a: 0.4 }, { t: 0.44, a: 2.8 },
-    { t: 0.62, a: -1.1 }, { t: 0.79, a: 1.9 }
+  // 2. Снежные сугробы внутри дна шара (part 1, 1800)
+  for (let i = 0; i < 1800; i++) {
+    const a = rand() * TAU;
+    const rr = Math.sqrt(rand()) * 0.62;
+    const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+    const drift = Math.sin(x * 4.0) * 0.03 + Math.cos(z * 4.5) * 0.025 + (1 - rr / 0.62) * 0.05;
+    const y = -0.68 + drift;
+    b.add(x, y, z, x, y, z, 0.75 + rand() * 0.25, 0.85, 5.0, 1.0, 1.9 + rand() * 0.8);
+  }
+
+  // 3. Детализированная 3D-Ёлка с 6 ярусами веток, снегом, гирляндой и звездой (part 2, 5400)
+  // Ствол (220)
+  for (let i = 0; i < 220; i++) {
+    const a = rand() * TAU, h = rand();
+    const x = Math.cos(a) * 0.055, z = Math.sin(a) * 0.055, y = -0.64 + h * 0.22;
+    b.add(x, y, z, x, y, z, 0.15, 0.55, 0.0, 2.0, 1.8);
+  }
+  // 6 ярусов хвои (3800)
+  for (let tier = 0; tier < 6; tier++) {
+    const yBase = -0.48 + tier * 0.175;
+    const hTier = 0.29 - tier * 0.018;
+    const rMax = 0.48 - tier * 0.068;
+    const pts = Math.round(820 - tier * 80);
+    for (let i = 0; i < pts; i++) {
+      const u = rand(); // 0 = край ветки, 1 = верхушка яруса
+      const a = rand() * TAU;
+      const boughWave = 1.0 + 0.16 * Math.sin(a * (7 + tier));
+      const rr = (1.0 - u) * rMax * boughWave * (0.72 + 0.28 * rand());
+      const droop = -Math.pow(1.0 - u, 2.0) * 0.06;
+      const x = Math.cos(a) * rr;
+      const y = yBase + u * hTier + droop;
+      const z = Math.sin(a) * rr;
+      const isSnowTip = u < 0.18 && rand() < 0.42;
+      b.add(x, y, z, x, y, z, isSnowTip ? 0.95 : (0.3 + 0.7 * (1 - u)), isSnowTip ? 1.05 : (0.65 + 0.35 * (1 - u)), isSnowTip ? 5.0 : 1.0, 2.0, 1.8 + rand() * 0.85);
+    }
+  }
+  // Спиральная золотая гирлянда и шарики (950)
+  for (let i = 0; i < 950; i++) {
+    const t = i / 950;
+    const y = -0.44 + t * 0.96;
+    const r = (1.0 - t) * 0.46 + 0.04;
+    const a = t * TAU * 5.2;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const isBall = i % 18 === 0;
+    b.add(x, y, z, x, y, z, isBall ? rand() : 0.9, isBall ? 1.45 : 1.05, isBall ? 3.0 : 2.0, 2.0, isBall ? 3.4 : 1.9);
+  }
+  // Сияющая 3D-звезда на макушке (430)
+  for (let i = 0; i < 430; i++) {
+    const ray = i % 5;
+    const aBase = (ray / 5) * TAU + Math.PI * 0.5;
+    const t = Math.pow(rand(), 0.7);
+    const rr = t * 0.13;
+    const x = Math.cos(aBase) * rr + (rand() - 0.5) * 0.02 * (1 - t);
+    const y = 0.62 + Math.sin(aBase) * rr + (rand() - 0.5) * 0.02 * (1 - t);
+    const z = (rand() - 0.5) * 0.04 * (1 - t);
+    b.add(x, y, z, x, y, z, 0.95, 1.5, 3.0, 2.0, 2.4 + (1 - t) * 1.4);
+  }
+
+  // 4. Подарочки под ёлкой и уютный светящийся фонарик (part 3, 1300)
+  const gifts = [
+    { cx: 0.25, cz: 0.22, s: 0.10, mat: 0.0 },
+    { cx: -0.26, cz: 0.18, s: 0.085, mat: 4.0 },
+    { cx: 0.06, cz: 0.34, s: 0.075, mat: 2.0 }
   ];
-  for (const th of thorns) {
-    const by = -1.24 + th.t * 1.24;
-    const bcx = Math.sin(th.t * 2.7) * 0.075;
-    const bcz = Math.cos(th.t * 2.0) * 0.04;
-    for (let i = 0; i < 50; i++) {
-      const u = rand();
-      const spread = (1 - u) * 0.02;
-      const r = 0.032 + u * 0.075;
-      const x = bcx + Math.cos(th.a) * r + (rand() - 0.5) * spread;
-      const y = by - u * 0.03 + (rand() - 0.5) * spread;
-      const z = bcz + Math.sin(th.a) * r + (rand() - 0.5) * spread;
-      b.add(x, y, z, x, y, z, 0.5 + 0.4 * u, 0.75, 1.0, -1.0, 1.7);
+  for (const g of gifts) {
+    for (let i = 0; i < 280; i++) {
+      const face = Math.floor(rand() * 6);
+      let u = (rand() - 0.5) * 2, v = (rand() - 0.5) * 2;
+      let lx = 0, ly = 0, lz = 0;
+      if (face < 2) { lx = face ? 1 : -1; ly = u; lz = v; }
+      else if (face < 4) { ly = face === 2 ? 1 : -1; lx = u; lz = v; }
+      else { lz = face === 4 ? 1 : -1; lx = u; ly = v; }
+      const isRib = Math.abs(u) < 0.16 || Math.abs(v) < 0.16;
+      b.add(g.cx + lx * g.s, -0.62 + (ly + 1) * g.s, g.cz + lz * g.s, 0, 0, 0, 0.85, isRib ? 1.2 : 0.85, isRib ? 2.0 : g.mat, 3.0, 1.8);
+    }
+  }
+  // Уютный фонарный столб рядом с ёлкой (460)
+  for (let i = 0; i < 460; i++) {
+    const lx = -0.38, lz = -0.18;
+    if (i < 220) {
+      const h = rand();
+      b.add(lx + (rand() - 0.5) * 0.02, -0.64 + h * 0.58, lz + (rand() - 0.5) * 0.02, 0, 0, 0, 0.7, 0.9, 2.0, 3.0, 1.8);
+    } else {
+      const a = rand() * TAU, p = Math.acos(2 * rand() - 1), rr = Math.pow(rand(), 0.5) * 0.065;
+      b.add(lx + rr * Math.sin(p) * Math.cos(a), -0.02 + rr * Math.cos(p), lz + rr * Math.sin(p) * Math.sin(a), 0, 0, 0, 0.95, 1.5, 3.0, 3.0, 2.6);
     }
   }
 
-  // 3. Два резных листа с прожилкой (1500)
-  const leaves = [
-    { y0: -0.48, dir: 1, yaw: 0.34, scale: 1.0 },
-    { y0: -0.80, dir: -1, yaw: -0.48, scale: 0.92 }
-  ];
+  // 5. Хрустальная стеклянная сфера (part 4, 3800 — нормаль в posB для Fresnel!)
+  for (let i = 0; i < 3800; i++) {
+    const u = rand() * TAU;
+    const cosP = -0.78 + rand() * 1.78; // не рисуем ниже подставки
+    const sinP = Math.sqrt(Math.max(0, 1 - cosP * cosP));
+    const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
+    b.add(nx * R, CY + ny * R, nz * R, nx, ny, nz, 0.55 + 0.45 * ny, 0.95, 5.0, 4.0, 2.0);
+  }
+
+  // 6. Снежинки и золотые блёстки внутри шара (part 5, остаток ~4500)
+  while (b.left() > 0) {
+    const u = rand() * TAU;
+    const v = Math.acos(2 * rand() - 1);
+    const rr = Math.pow(rand(), 0.45) * 0.87;
+    const x = rr * Math.sin(v) * Math.cos(u);
+    const y = CY + rr * Math.cos(v);
+    const z = rr * Math.sin(v) * Math.sin(u);
+    const isGold = rand() < 0.22;
+    b.add(x, y, z, x, y, z, isGold ? 0.95 : 0.85, isGold ? 1.3 : 1.0, isGold ? 3.0 : 5.0, 5.0, isGold ? 2.4 : (1.5 + rand() * 1.4));
+  }
+  return b.build();
+}
+
+/* ===== МИР 1: 💛 ЗОЛОТОЙ МЕДАЛЬОН НА ЦЕПОЧКЕ ===== */
+function genLocket() {
+  const b = createStaticBuilder();
+  const S = 0.042;
+  const heartXY = (u) => {
+    const su = Math.sin(u), cu = Math.cos(u);
+    return [
+      16 * su * su * su * S,
+      (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * S + 0.08
+    ];
+  };
+
+  // 1. Тонкая золотая цепочка + ушко сверху (part 0, 1600)
+  for (let i = 0; i < 1200; i++) {
+    const side = i % 2 ? 1 : -1;
+    const t = rand();
+    const x = side * (0.04 + Math.pow(t, 1.08) * 0.52);
+    const y = 0.56 + t * 1.35;
+    const link = Math.sin(t * 95.0) * 0.015;
+    b.add(x + link, y, Math.cos(t * 95.0) * 0.015, 0, 0, 0, 0.85, 1.0, 2.0, 0.0, 1.75);
+  }
+  // Ушко-колечко медальона (400)
+  for (let i = 0; i < 400; i++) {
+    const u = rand() * TAU;
+    b.add(Math.cos(u) * 0.065, 0.50 + Math.sin(u) * 0.085, (rand() - 0.5) * 0.03, 0, 0, 0, 0.9, 1.15, 2.0, 0.0, 1.9);
+  }
+
+  // 2. Задняя створка медальона + бархат + ИНИЦИАЛЫ Я♡Д внутри (part 1, 6600)
+  for (let i = 0; i < 4400; i++) {
+    const u = rand() * TAU;
+    const [hx, hy] = heartXY(u);
+    const isRim = rand() < 0.30;
+    const s = isRim ? (0.94 + rand() * 0.07) : Math.sqrt(rand()) * 0.94;
+    const x = hx * s, y = hy * s;
+    const zBack = -0.02 - Math.sqrt(Math.max(0, 1 - s * s)) * 0.16;
+    const isInner = !isRim && rand() < 0.38;
+    b.add(x, y, isInner ? -0.025 : zBack, 0, 0, 0, isInner ? 0.35 : 0.85, isInner ? 0.55 : (isRim ? 1.25 : 0.92), isInner ? 0.0 : 2.0, 1.0, isRim ? 2.1 : 1.8);
+  }
+  // Золотой шарнир слева (300)
+  for (let i = 0; i < 300; i++) {
+    const a = rand() * TAU, h = (rand() - 0.5) * 0.22;
+    b.add(-0.66 + Math.cos(a) * 0.032, 0.02 + h, Math.sin(a) * 0.032, 0, 0, 0, 0.95, 1.2, 2.0, 1.0, 1.9);
+  }
+  // ✨ Сияющие инициалы (CONFIG.locketText) внутри задней створки (1900)
+  const textPts = sampleTextPoints(CONFIG.locketText, 0.23, 1900);
+  for (const pt of textPts) {
+    b.add(pt[0], pt[1] + 0.02, 0.008, 0, 0, 0, 0.92, 1.45, 4.0, 1.0, 2.15);
+  }
+
+  // 3. Передняя откидная створка с ажурной каймой и бриллиантом (part 2, 6200)
+  for (let i = 0; i < 5300; i++) {
+    const u = rand() * TAU;
+    const [hx, hy] = heartXY(u);
+    const isRim = rand() < 0.28;
+    const isFiligree = !isRim && rand() < 0.20;
+    const s = isRim ? (0.94 + rand() * 0.07) : (isFiligree ? 0.72 + Math.sin(u * 12) * 0.04 : Math.sqrt(rand()) * 0.94);
+    const x = hx * s, y = hy * s;
+    const zFront = 0.02 + Math.sqrt(Math.max(0, 1 - s * s)) * 0.17;
+    const isBackVelvet = !isRim && !isFiligree && rand() < 0.22;
+    b.add(x, y, isBackVelvet ? 0.015 : zFront, 0, 0, 0, isBackVelvet ? 0.4 : 0.85, isFiligree ? 1.3 : (isBackVelvet ? 0.5 : 0.95), isBackVelvet ? 0.0 : 2.0, 2.0, (isRim || isFiligree) ? 2.15 : 1.8);
+  }
+  // Сияющий бриллиант в центре лицевой крышки (900)
+  for (let i = 0; i < 900; i++) {
+    const a = rand() * TAU, rr = Math.pow(rand(), 0.55) * 0.13;
+    const z = 0.19 + (1 - rr / 0.13) * 0.07;
+    b.add(Math.cos(a) * rr, 0.03 + Math.sin(a) * rr, z, 0, 0, 0, rand(), 1.45, 3.0, 2.0, 2.3 + rand() * 0.9);
+  }
+
+  // 4. Внутреннее хрустальное бьющееся сердце (part 3, 2800)
+  for (let i = 0; i < 2800; i++) {
+    const u = rand() * TAU;
+    const su = Math.sin(u), cu = Math.cos(u);
+    const shell = Math.pow(rand(), 0.28);
+    const hx = 16 * su * su * su * 0.015 * shell;
+    const hy = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.015 * shell - 0.02;
+    const hz = 0.08 + (rand() < 0.5 ? 1 : -1) * Math.sqrt(Math.max(0, 1 - shell * shell)) * 0.11;
+    b.add(hx, hy, hz, 0, 0, 0, shell, 1.25, shell > 0.85 ? 3.0 : 0.0, 3.0, 1.9 + shell * 0.9);
+  }
+
+  // 5. Золотая звёздная аура (part 4, остаток)
+  while (b.left() > 0) {
+    const u = rand() * TAU, v = Math.acos(2 * rand() - 1), rr = 1.05 + rand() * 1.15;
+    b.add(rr * Math.sin(v) * Math.cos(u), rr * Math.cos(v) * 0.85, rr * Math.sin(v) * Math.sin(u), 0, 0, 0, rand(), 0.55 + rand() * 0.55, 4.0, 4.0, 1.4 + rand() * 1.6);
+  }
+  return b.build();
+}
+
+/* ===== МИР 3: 🥀 РОЗА ПОД СТЕКЛЯННЫМ КУПОЛОМ ===== */
+function genRoseDome() {
+  const b = createStaticBuilder();
+  const BASE_Y = -0.82;
+
+  // 1. Позолоченная подставка под куполом (part -1, 2400)
+  for (let i = 0; i < 2400; i++) {
+    const a = rand() * TAU;
+    if (i < 1600) {
+      const h = rand();
+      const rr = 0.84 - h * 0.06;
+      const y = -0.98 + h * 0.16;
+      const isTrim = h > 0.86 || h < 0.12;
+      b.add(Math.cos(a) * rr, y, Math.sin(a) * rr, 0, 0, 0, 0.25 + h * 0.5, isTrim ? 1.15 : 0.55, isTrim ? 2.0 : 0.0, -1.0, isTrim ? 2.1 : 1.85);
+    } else {
+      const rr = Math.sqrt(rand()) * 0.76;
+      b.add(Math.cos(a) * rr, BASE_Y, Math.sin(a) * rr, 0, 0, 0, 0.35, 0.55, 0.0, -1.0, 1.8);
+    }
+  }
+  // Упавшие лепестки на подставке (500)
+  for (let p = 0; p < 5; p++) {
+    const pa = (p / 5) * TAU + 0.5, pr = 0.28 + rand() * 0.32;
+    const cx = Math.cos(pa) * pr, cz = Math.sin(pa) * pr;
+    for (let i = 0; i < 100; i++) {
+      const u = (rand() - 0.5) * 0.14, v = (rand() - 0.5) * 0.09;
+      b.add(cx + u, BASE_Y + 0.015 + Math.abs(v) * 0.2, cz + v, 0, 0, 0, 0.65, 0.9, 0.0, -1.0, 1.8);
+    }
+  }
+
+  // 2. Стебель и 2 листа (part -1, 1800)
+  for (let i = 0; i < 900; i++) {
+    const t = rand(), y = BASE_Y + t * 0.86;
+    const cx = Math.sin(t * 2.6) * 0.055, cz = Math.cos(t * 2.1) * 0.03;
+    const a = rand() * TAU, rad = 0.028 * (1 - 0.15 * t);
+    b.add(cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad, 0, 0, 0, 0.3 + 0.6 * t, 0.78, 1.0, -1.0, 1.85);
+  }
+  const leaves = [{ y0: -0.32, dir: 1, yaw: 0.3 }, { y0: -0.54, dir: -1, yaw: -0.4 }];
   for (const lf of leaves) {
-    for (let i = 0; i < 750; i++) {
-      const u = Math.pow(rand(), 0.74);
-      const v = (rand() - 0.5) * 2.0;
-      const wMax = 0.20 * lf.scale * Math.sin(Math.PI * Math.pow(u, 0.68));
-      const lx = lf.dir * (0.04 + u * 0.64 * lf.scale);
-      const ly = lf.y0 + u * 0.16 - u * u * 0.24 + (1 - Math.abs(v)) * 0.035;
-      const lz = v * wMax + Math.sin(lf.yaw) * u * 0.28;
-      const isVein = Math.abs(v) < 0.08 || Math.abs(v) > 0.86;
-      b.add(lx, ly, lz, lx, ly, lz, u * 0.8 + (isVein ? 0.25 : 0), isVein ? 0.95 : 0.62, 1.0, -1.0, 1.9 + rand() * 0.9);
+    for (let i = 0; i < 450; i++) {
+      const u = Math.pow(rand(), 0.75), v = (rand() - 0.5) * 2.0;
+      const wMax = 0.14 * Math.sin(Math.PI * Math.pow(u, 0.7));
+      const lx = lf.dir * (0.03 + u * 0.44);
+      const ly = lf.y0 + u * 0.12 - u * u * 0.18;
+      const lz = v * wMax + Math.sin(lf.yaw) * u * 0.22;
+      b.add(lx, ly, lz, 0, 0, 0, u, 0.75, 1.0, -1.0, 1.8);
     }
   }
 
-  // 4. 5 чашелистиков: обнимают закрытый бутон и красиво отгибаются вниз при раскрытии (700)
-  for (let s = 0; s < 5; s++) {
-    const baseA = (s / 5) * TAU + 0.35;
-    for (let i = 0; i < 140; i++) {
-      const u = rand();
-      const v = (rand() - 0.5) * 2.0;
-      const phi = baseA + v * 0.17 * (1 - u * 0.75);
-
-      // Закрытое положение — прижаты к бутону вверх
-      const cr = 0.06 + Math.sin(u * Math.PI * 0.65) * 0.18;
-      const cy = -0.02 + u * 0.42;
-
-      // Открытое положение — элегантно отогнуты вниз под цветком
-      const or = 0.06 + u * 0.34;
-      const oy = -0.02 + Math.sin(u * Math.PI) * 0.06 - u * u * 0.22;
-
-      b.add(
-        Math.cos(phi) * cr, cy, Math.sin(phi) * cr,
-        Math.cos(phi) * or, oy, Math.sin(phi) * or,
-        0.35 + 0.6 * u, 0.82, 1.0, 0.0, 1.9 + rand() * 0.7
-      );
-    }
-  }
-
-  // 5. 6 СЛОЁВ ЛЕПЕСТКОВ РОЗЫ (15 600 частиц!)
+  // 3. 6-слойная живая роза внутри купола (part 0..0.55, 9200)
   const layers = [
-    { k: 5,  r0C: 0.02, r0O: 0.04, len: 0.40, w: 0.26, cA: 0.06, cC: -0.05, oA: 0.28, oC: 0.14, yOff: 0.000, pts: 1400, stag: 0.54 },
-    { k: 7,  r0C: 0.04, r0O: 0.08, len: 0.51, w: 0.34, cA: 0.10, cC: -0.06, oA: 0.52, oC: 0.30, yOff: 0.015, pts: 2000, stag: 0.44 },
-    { k: 9,  r0C: 0.06, r0O: 0.13, len: 0.62, w: 0.42, cA: 0.14, cC: -0.07, oA: 0.80, oC: 0.48, yOff: 0.030, pts: 2500, stag: 0.33 },
-    { k: 11, r0C: 0.08, r0O: 0.18, len: 0.73, w: 0.50, cA: 0.18, cC: -0.08, oA: 1.08, oC: 0.66, yOff: 0.045, pts: 3000, stag: 0.22 },
-    { k: 13, r0C: 0.10, r0O: 0.23, len: 0.83, w: 0.56, cA: 0.22, cC: -0.08, oA: 1.32, oC: 0.82, yOff: 0.060, pts: 3300, stag: 0.11 },
-    { k: 14, r0C: 0.12, r0O: 0.27, len: 0.91, w: 0.62, cA: 0.26, cC: -0.09, oA: 1.54, oC: 0.96, yOff: 0.075, pts: 3400, stag: 0.00 }
+    { k: 5,  r0C: 0.02, r0O: 0.03, len: 0.29, w: 0.19, cA: 0.06, cC: -0.04, oA: 0.28, oC: 0.14, yOff: 0.00, pts: 900,  stag: 0.50 },
+    { k: 7,  r0C: 0.03, r0O: 0.06, len: 0.37, w: 0.25, cA: 0.10, cC: -0.05, oA: 0.54, oC: 0.30, yOff: 0.01, pts: 1200, stag: 0.40 },
+    { k: 9,  r0C: 0.05, r0O: 0.10, len: 0.45, w: 0.31, cA: 0.14, cC: -0.06, oA: 0.80, oC: 0.46, yOff: 0.02, pts: 1500, stag: 0.30 },
+    { k: 11, r0C: 0.06, r0O: 0.13, len: 0.53, w: 0.36, cA: 0.18, cC: -0.07, oA: 1.06, oC: 0.62, yOff: 0.03, pts: 1700, stag: 0.20 },
+    { k: 12, r0C: 0.08, r0O: 0.16, len: 0.60, w: 0.40, cA: 0.22, cC: -0.08, oA: 1.30, oC: 0.76, yOff: 0.04, pts: 1900, stag: 0.10 },
+    { k: 13, r0C: 0.09, r0O: 0.19, len: 0.65, w: 0.44, cA: 0.25, cC: -0.08, oA: 1.48, oC: 0.88, yOff: 0.05, pts: 2000, stag: 0.00 }
   ];
-
-  function petalPt(L, li, pi, u, v, isOpen) {
+  function pPt(L, li, pi, u, v, isOpen) {
     const phi0 = (pi / L.k) * TAU + li * 2.39996;
     const openAng = isOpen ? L.oA : L.cA;
     const curl    = isOpen ? L.oC : L.cC;
     const r0      = isOpen ? L.r0O : L.r0C;
-    const len     = L.len * (isOpen ? 1.0 : 0.76);
-    const width   = L.w * (isOpen ? 1.0 : 0.76);
-
+    const len     = L.len * (isOpen ? 1.0 : 0.78);
+    const width   = L.w * (isOpen ? 1.0 : 0.78);
     const theta = openAng * Math.pow(u, 0.85) + curl * Math.pow(u, 2.5);
     const s = u * len;
-    const spineR = r0 + s * Math.sin(theta * 0.84) + (isOpen ? curl * 0.12 * u * u * u : 0);
-    const spineY = 0.02 + s * Math.cos(theta * 0.78) - (isOpen ? curl * 0.13 * u * u * u : 0) - L.yOff;
-
-    const uShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.63)), 0.48);
-    const dPhi = v * (width / Math.max(0.18, spineR)) * uShape * 0.84;
-    const phi = phi0 + dPhi;
-
-    const cup = -(1 - v * v) * 0.055 * uShape + (isOpen ? Math.pow(u, 2.8) * (1 - 0.55 * v * v) * 0.088 : -Math.pow(u, 2.0) * 0.032);
+    const spineR = r0 + s * Math.sin(theta * 0.84) + (isOpen ? curl * 0.09 * u * u * u : 0);
+    const spineY = 0.04 + s * Math.cos(theta * 0.78) - (isOpen ? curl * 0.10 * u * u * u : 0) - L.yOff;
+    const uShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.64)), 0.48);
+    const phi = phi0 + v * (width / Math.max(0.14, spineR)) * uShape * 0.84;
+    const cup = -(1 - v * v) * 0.04 * uShape + (isOpen ? Math.pow(u, 2.8) * (1 - 0.55 * v * v) * 0.065 : -Math.pow(u, 2.0) * 0.025);
     const rFin = Math.max(0.015, spineR + cup);
-    const apex = Math.pow(u, 2.5) * (1 - v * v) * (isOpen ? 0.058 : 0.025);
-
-    return [
-      rFin * Math.cos(phi),
-      spineY + apex - v * v * 0.032 * u + 0.08,
-      rFin * Math.sin(phi)
-    ];
+    return [rFin * Math.cos(phi), spineY + Math.pow(u, 2.5) * (1 - v * v) * 0.04, rFin * Math.sin(phi)];
   }
-
   layers.forEach((L, li) => {
     for (let p = 0; p < L.pts; p++) {
-      const pi = p % L.k;
-      const u = Math.pow(rand(), 0.70);
-      const v = (rand() - 0.5) * 2.0;
-
-      const pc = petalPt(L, li, pi, u, v, false);
-      const po = petalPt(L, li, pi, u, v, true);
-
-      // Хрустальные капельки росы по самому краю лепестков
+      const u = Math.pow(rand(), 0.72), v = (rand() - 0.5) * 2.0;
+      const pc = pPt(L, li, p % L.k, u, v, false);
+      const po = pPt(L, li, p % L.k, u, v, true);
       const isDew = u > 0.93 && rand() < 0.14;
-      const rim = u > 0.88 ? 0.42 : 0.0;
-      const grad = Math.min(1.0, u * 0.86 + li * 0.03);
-      const bright = 0.34 + 0.72 * Math.pow(u, 0.82) + rim;
-
-      b.add(
-        pc[0], pc[1], pc[2],
-        po[0], po[1], po[2],
-        grad,
-        isDew ? 1.25 : bright,
-        isDew ? 3.0 : 0.0,
-        L.stag,
-        isDew ? 2.7 : (1.6 + u * 1.15)
-      );
+      b.add(pc[0], pc[1], pc[2], po[0], po[1], po[2], u * 0.86 + li * 0.03, isDew ? 1.3 : (0.38 + 0.72 * u + (u > 0.88 ? 0.35 : 0)), isDew ? 3.0 : 0.0, L.stag, isDew ? 2.5 : (1.6 + u));
     }
   });
 
-  // 6. Падающие светящиеся лепестки и золотая аура (остаток)
-  while (b.left() > 0) {
-    const a = rand() * TAU;
-    const r = 0.85 + rand() * 1.35;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    const y = (rand() - 0.5) * 2.4;
-    b.add(x, y, z, x, y, z, rand(), 0.55 + rand() * 0.5, 4.0, 2.0, 1.5 + rand() * 1.7);
-  }
-
-  return b.build();
-}
-
-/* ================= СЦЕНА 1: ЛЮКСОВАЯ КОРОБОЧКА + КОЛЬЦО С БРИЛЛИАНТОМ ================= */
-function genRingBox() {
-  const b = createSceneBuilder();
-
-  // Хелпер скруглённого квадрата (суперэллипс для люксовой бархатной формы)
-  function squircle(angle, halfW, p = 5.0) {
-    const ca = Math.cos(angle), sa = Math.sin(angle);
-    const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 2.0 / p) * halfW;
-    const sz = Math.sign(sa) * Math.pow(Math.abs(sa), 2.0 / p) * halfW;
-    return [sx, sz];
-  }
-
-  const HALF = 0.54;
-  const BASE_Y0 = -0.52, BASE_Y1 = -0.04;
-  const LID_Y0  = -0.04, LID_Y1  =  0.22;
-
-  /* --- PART 0: БАРХАТНОЕ ОСНОВАНИЕ КОРОБОЧКИ (6200) --- */
-  // Боковые стенки основания (2700)
-  for (let i = 0; i < 2700; i++) {
-    const a = rand() * TAU;
-    const h = rand();
-    const bevel = 1.0 - Math.pow(Math.abs(h - 0.5) * 2.0, 6.0) * 0.04;
-    const [x, z] = squircle(a, HALF * bevel, 5.0);
-    const y = BASE_Y0 + h * (BASE_Y1 - BASE_Y0);
-    const edgeHi = (h > 0.90 || h < 0.08) ? 0.35 : 0.0;
-    const shade = 0.48 + 0.35 * (0.5 + 0.5 * Math.sin(a + 0.8)) + edgeHi;
-    b.add(x, y, z, x, y, z, 0.25 + h * 0.55, shade, 0.0, 0.0, 1.85 + rand() * 0.8);
-  }
-
-  // Дно коробочки (700)
+  // 4. Кружищиеся опадающие лепестки (part 2, 700)
   for (let i = 0; i < 700; i++) {
-    const a = rand() * TAU;
-    const rad = Math.sqrt(rand()) * HALF * 0.96;
-    const [x, z] = squircle(a, rad, 5.0);
-    b.add(x, BASE_Y0, z, x, BASE_Y0, z, 0.15, 0.42, 0.0, 0.0, 1.8);
+    const a = rand() * TAU, r0 = 0.25 + rand() * 0.18, r1 = 0.22 + rand() * 0.42;
+    b.add(Math.cos(a) * r0, 0.18 + rand() * 0.22, Math.sin(a) * r0, Math.cos(a + 1.2) * r1, BASE_Y + 0.04, Math.sin(a + 1.2) * r1, 0.75, 1.0, 0.0, 2.0, 2.3);
   }
 
-  // Золотой ободок по верхнему краю основания (650)
-  for (let i = 0; i < 650; i++) {
-    const a = rand() * TAU;
-    const [x, z] = squircle(a, HALF * 0.985, 5.0);
-    const y = BASE_Y1 - 0.008 + (rand() - 0.5) * 0.018;
-    b.add(x, y, z, x, y, z, 0.9, 1.05, 2.0, 0.0, 2.1);
-  }
-
-  // Золотая кнопка-застёжка спереди (250)
-  for (let i = 0; i < 250; i++) {
-    const x = (rand() - 0.5) * 0.15;
-    const y = BASE_Y1 - 0.035 + (rand() - 0.5) * 0.055;
-    const z = HALF + 0.015 + Math.cos((x / 0.075) * 1.4) * 0.018;
-    b.add(x, y, z, x, y, z, 1.0, 1.25, 2.0, 0.0, 2.2);
-  }
-
-  // Мягкая внутренняя бархатная подушечка с прорезью для кольца (1900)
-  for (let i = 0; i < 1900; i++) {
-    const a = rand() * TAU;
-    const rad = Math.sqrt(rand()) * HALF * 0.90;
-    const [x, z] = squircle(a, rad, 4.5);
-    // Тёмная прорезь по центру вдоль оси X, где сидит кольцо
-    const inSlot = Math.abs(z - 0.02) < 0.045 && Math.abs(x) < 0.28;
-    const dome = (1.0 - (rad / HALF) * (rad / HALF)) * 0.065;
-    const slotDip = inSlot ? -0.055 : 0.0;
-    const y = BASE_Y1 - 0.05 + dome + slotDip;
-    b.add(x, y, z, x, y, z, inSlot ? 0.05 : 0.45 + dome * 3.0, inSlot ? 0.28 : 0.72, 0.0, 0.0, 1.85);
-  }
-
-  /* --- PART 1: ОТКИДНАЯ БАРХАТНАЯ КРЫШКА + СКРЫТОЕ СЕРДЕЧКО (5400) --- */
-  // Стенки крышки (1750)
-  for (let i = 0; i < 1750; i++) {
-    const a = rand() * TAU;
-    const h = rand();
-    const bevel = 1.0 - Math.pow(h, 4.0) * 0.05;
-    const [x, z] = squircle(a, HALF * bevel, 5.0);
-    const y = LID_Y0 + h * (LID_Y1 - LID_Y0);
-    const shade = 0.50 + 0.35 * (0.5 + 0.5 * Math.sin(a + 0.8)) + (h > 0.85 ? 0.25 : 0);
-    b.add(x, y, z, x, y, z, 0.35 + h * 0.55, shade, 0.0, 1.0, 1.85 + rand() * 0.7);
-  }
-
-  // Объёмная скруглённая верхняя грань крышки (1750)
-  for (let i = 0; i < 1750; i++) {
-    const a = rand() * TAU;
-    const rad = Math.sqrt(rand()) * HALF * 0.96;
-    const [x, z] = squircle(a, rad, 5.0);
-    const normR = rad / (HALF * 0.96);
-    const dome = Math.cos(normR * Math.PI * 0.5) * 0.048;
-    const y = LID_Y1 + dome;
-    b.add(x, y, z, x, y, z, 0.45 + (1 - normR) * 0.45, 0.58 + (1 - normR) * 0.35, 0.0, 1.0, 1.9);
-  }
-
-  // Золотой ободок по нижнему краю крышки (550)
-  for (let i = 0; i < 550; i++) {
-    const a = rand() * TAU;
-    const [x, z] = squircle(a, HALF * 0.985, 5.0);
-    const y = LID_Y0 + 0.008 + (rand() - 0.5) * 0.016;
-    b.add(x, y, z, x, y, z, 0.9, 1.05, 2.0, 1.0, 2.1);
-  }
-
-  // Внутренняя атласная подкладка крышки (600)
-  for (let i = 0; i < 600; i++) {
-    const a = rand() * TAU;
-    const rad = Math.sqrt(rand()) * HALF * 0.86;
-    const [x, z] = squircle(a, rad, 4.5);
-    b.add(x, LID_Y1 - 0.055, z, x, LID_Y1 - 0.055, z, 0.78, 0.52, 0.0, 1.0, 1.75);
-  }
-
-  // ✨ СКРЫТОЕ СВЕТЯЩЕЕСЯ СЕРДЕЧКО НА ВНУТРЕННЕЙ СТОРОНЕ КРЫШКИ (750)
-  // Верхушка сердца к +z, чтобы при открытии на 105° оно стояло ровно прямо над кольцом!
-  for (let i = 0; i < 750; i++) {
+  // 5. Хрустальный стеклянный колпак + шарик-ручка сверху (part 3, 3700)
+  const DR = 0.74, CYL_TOP = 0.22;
+  for (let i = 0; i < 3700; i++) {
     const u = rand() * TAU;
-    const su = Math.sin(u), cu = Math.cos(u);
-    const rim = rand() < 0.72 ? (0.90 + rand() * 0.12) : Math.sqrt(rand());
-    const hx = 16 * su * su * su * 0.0145 * rim;
-    const hz = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.0145 * rim + 0.05;
-    const hy = LID_Y1 - 0.072;
-    b.add(hx, hy, hz, hx, hy, hz, 0.75 + 0.25 * rim, rim > 0.88 ? 1.25 : 0.7, 4.0, 1.0, rim > 0.88 ? 2.3 : 1.7);
-  }
-
-  /* --- PART 2: КОЛЬЦО С ГРАНЁНЫМ БРИЛЛИАНТОМ (5600) --- */
-  const RING_Y = 0.06;
-  const RING_Z = 0.02;
-  const RING_R = 0.235;
-
-  // 1. Золотое / платиновое кольцо (обод — 2500)
-  for (let i = 0; i < 2500; i++) {
-    const u = rand() * TAU;      // угол вдоль кольца
-    const v = rand() * TAU;      // угол сечения трубки
-    // Лёгкое изящное утолщение в верхней части у короны
-    const tube = 0.032 + 0.008 * Math.max(0, Math.sin(u));
-    const rr = RING_R + Math.cos(v) * tube;
-    const rx = Math.cos(u) * rr;
-    const ry = RING_Y + Math.sin(u) * rr;
-    const rz = RING_Z + Math.sin(v) * tube * 1.15;
-
-    // Крошечные бриллиантики-паве на плечиках кольца сверху
-    const topShoulder = (Math.sin(u) > 0.52 && Math.sin(u) < 0.93) && (Math.cos(v) > 0.72) && rand() < 0.26;
-    b.add(
-      rx, ry, rz, rx, ry, rz,
-      0.7 + 0.3 * Math.sin(v),
-      topShoulder ? 1.35 : (0.85 + 0.35 * Math.cos(v)),
-      topShoulder ? 3.0 : 2.0,
-      2.0,
-      topShoulder ? 2.4 : (1.85 + rand() * 0.65)
-    );
-  }
-
-  // 2. 6 изящных лапок-крапанов, держащих бриллиант (500)
-  for (let p = 0; p < 6; p++) {
-    const a = (p / 6) * TAU + 0.26;
-    for (let i = 0; i < 83; i++) {
-      const t = rand();
-      const r = 0.042 + Math.pow(t, 0.78) * 0.118;
-      const py = RING_Y + RING_R + 0.015 + t * 0.155;
-      const px = Math.cos(a) * r + (rand() - 0.5) * 0.012;
-      const pz = RING_Z + Math.sin(a) * r + (rand() - 0.5) * 0.012;
-      b.add(px, py, pz, px, py, pz, 0.9, 1.15, 2.0, 2.0, 2.0);
-    }
-  }
-
-  // 3. ГРАНЁНЫЙ БРИЛЛИАНТ КЛАССИЧЕСКОЙ ОГРАНКИ (2600 частиц!)
-  const DIA_BASE = RING_Y + RING_R + 0.025; // острие (калетта)
-  const DIA_GIRD = DIA_BASE + 0.125;        // пояс (рундист)
-  const DIA_TOP  = DIA_GIRD + 0.068;        // площадка сверху
-  const DIA_R    = 0.155;                   // радиус рундиста
-  const TAB_R    = 0.092;                   // радиус верхней площадки
-
-  for (let i = 0; i < 2600; i++) {
-    const zone = rand();
-    let dx, dy, dz, isFacetEdge = false;
-
-    if (zone < 0.36) {
-      // Нижний конус (павильон) с 8 чёткими гранями
-      const t = Math.pow(rand(), 0.72);
-      const isEdge = rand() < 0.35;
-      const a = isEdge ? (Math.floor(rand() * 8) / 8) * TAU : rand() * TAU;
-      // 8-угольное сечение для реалистичных граней
-      const sector = Math.cos(((a % (TAU / 8)) - TAU / 16));
-      const r = (t * DIA_R) / Math.max(0.92, sector);
-      dx = Math.cos(a) * r;
-      dy = DIA_BASE + t * (DIA_GIRD - DIA_BASE);
-      dz = RING_Z + Math.sin(a) * r;
-      isFacetEdge = isEdge;
-    } else if (zone < 0.56) {
-      // Сверкающий рундист (пояс бриллианта)
-      const a = rand() * TAU;
-      const r = DIA_R * (0.98 + 0.03 * rand());
-      dx = Math.cos(a) * r;
-      dy = DIA_GIRD + (rand() - 0.5) * 0.018;
-      dz = RING_Z + Math.sin(a) * r;
-      isFacetEdge = true;
-    } else if (zone < 0.84) {
-      // Корона (верхние скошенные грани)
-      const t = rand();
-      const isEdge = rand() < 0.40;
-      const a = isEdge ? (Math.floor(rand() * 8) / 8) * TAU : rand() * TAU;
-      const r = DIA_R * (1 - t) + TAB_R * t;
-      dx = Math.cos(a) * r;
-      dy = DIA_GIRD + t * (DIA_TOP - DIA_GIRD);
-      dz = RING_Z + Math.sin(a) * r;
-      isFacetEdge = isEdge;
-    } else if (zone < 0.96) {
-      // Плоская зеркальная площадка сверху
-      const isRim = rand() < 0.45;
-      const a = rand() * TAU;
-      const r = isRim ? TAB_R : Math.sqrt(rand()) * TAB_R;
-      dx = Math.cos(a) * r;
-      dy = DIA_TOP;
-      dz = RING_Z + Math.sin(a) * r;
-      isFacetEdge = isRim;
+    if (i < 2100) {
+      // Цилиндр
+      const y = BASE_Y + rand() * (CYL_TOP - BASE_Y);
+      const nx = Math.cos(u), nz = Math.sin(u);
+      b.add(nx * DR, y, nz * DR, nx, 0.0, nz, 0.65, 0.95, 5.0, 3.0, 1.95);
+    } else if (i < 3450) {
+      // Полусфера сверху
+      const cosP = rand();
+      const sinP = Math.sqrt(1 - cosP * cosP);
+      const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
+      b.add(nx * DR, CYL_TOP + ny * DR, nz * DR, nx, ny, nz, 0.8 + 0.2 * ny, 1.0, 5.0, 3.0, 1.95);
     } else {
-      // Внутренняя огненная вспышка в сердце бриллианта
-      const r = rand() * 0.06;
-      const a = rand() * TAU;
-      const p = Math.acos(2 * rand() - 1);
-      dx = r * Math.sin(p) * Math.cos(a);
-      dy = DIA_GIRD + 0.01 + r * Math.cos(p) * 0.5;
-      dz = RING_Z + r * Math.sin(p) * Math.sin(a);
-      isFacetEdge = true;
+      // Хрустальный шарик на вершине купола
+      const cosP = 2 * rand() - 1, sinP = Math.sqrt(Math.max(0, 1 - cosP * cosP));
+      const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
+      b.add(nx * 0.075, CYL_TOP + DR + 0.065 + ny * 0.075, nz * 0.075, nx, ny, nz, 1.0, 1.25, 5.0, 3.0, 2.1);
     }
-
-    b.add(
-      dx, dy, dz, dx, dy, dz,
-      rand(),
-      isFacetEdge ? 1.45 : 1.05,
-      3.0,
-      2.0,
-      isFacetEdge ? (2.4 + rand() * 1.3) : (1.7 + rand() * 0.8)
-    );
   }
 
-  /* --- PART 3: ВОЛШЕБНЫЕ ЛУЧИ СВЕТА И ИСКОРКИ ПРИ ОТКРЫТИИ (2200) --- */
-  for (let i = 0; i < 2200; i++) {
-    const a = rand() * TAU;
-    const rStart = 0.05 + rand() * 0.36;
-    const rEnd   = rStart + 0.25 + rand() * 0.55;
-    const cx = Math.cos(a) * rStart;
-    const cy = -0.02 + rand() * 0.08;
-    const cz = Math.sin(a) * rStart;
-
-    const ox = Math.cos(a) * rEnd;
-    const oy = 0.55 + rand() * 0.95;
-    const oz = Math.sin(a) * rEnd;
-
-    const isSpark = rand() < 0.22;
-    b.add(cx, cy, cz, ox, oy, oz, rand(), isSpark ? 1.3 : 0.72, isSpark ? 3.0 : 4.0, 3.0, isSpark ? 2.4 : 1.7);
-  }
-
-  /* --- PART 4: ЛЮКСОВАЯ ЗВЁЗДНАЯ ПЫЛЬ ВОКРУГ (остаток) --- */
+  // 6. Волшебная золотая пыльца внутри купола (part 4, остаток)
   while (b.left() > 0) {
-    const u = rand() * TAU;
-    const v = Math.acos(2 * rand() - 1);
-    const r = 1.15 + rand() * 1.25;
-    const x = r * Math.sin(v) * Math.cos(u);
-    const y = r * Math.cos(v) * 0.85;
-    const z = r * Math.sin(v) * Math.sin(u);
-    b.add(x, y, z, x, y, z, rand(), 0.5 + rand() * 0.55, 4.0, 4.0, 1.4 + rand() * 1.6);
+    const a = rand() * TAU, rr = 0.14 + rand() * 0.56, y = -0.70 + rand() * 1.48;
+    b.add(Math.cos(a) * rr, y, Math.sin(a) * rr, 0, 0, 0, rand(), 0.75 + rand() * 0.55, 4.0, 4.0, 1.6 + rand() * 1.6);
   }
-
   return b.build();
 }
 
-const SCENES_DATA = [genRose(), genRingBox()];
+const STATIC_SCENES = {
+  0: genSnowGlobe(),
+  1: genLocket(),
+  3: genRoseDome()
+};
+
+/* ================= ЖИВОЙ 3D-ДВИЖОК САЛЮТА НАД ВОДОЙ (МИР 2) ================= */
+const DYN_MAX = 14000;
+const dynPosA = new Float32Array(DYN_MAX * 3);
+const dynPosB = new Float32Array(DYN_MAX * 3);
+const dynCol  = new Float32Array(DYN_MAX * 3);
+const dynMeta = new Float32Array(DYN_MAX * 4);
+let dynCount = 0;
+
+function pushDyn(x, y, z, r, g, b, alpha, size, sparkle, isRefl = 0) {
+  if (dynCount >= DYN_MAX) return;
+  const i3 = dynCount * 3, i4 = dynCount * 4;
+  dynPosA[i3] = x; dynPosA[i3 + 1] = y; dynPosA[i3 + 2] = z;
+  dynCol[i3]  = r; dynCol[i3 + 1]  = g; dynCol[i3 + 2]  = b;
+  dynMeta[i4] = alpha; dynMeta[i4 + 1] = size; dynMeta[i4 + 2] = sparkle; dynMeta[i4 + 3] = isRefl;
+  dynCount++;
+}
+
+const WATER_Y = -0.46;
+const SKY_STARS = Array.from({ length: 240 }, () => ({
+  x: (rand() - 0.5) * 3.8,
+  y: WATER_Y + 0.12 + rand() * 1.85,
+  z: -1.1 - rand() * 1.0,
+  ph: rand() * TAU,
+  sz: 1.4 + rand() * 1.8
+}));
+const MOON_PTS = Array.from({ length: 280 }, () => {
+  const a = -0.8 + rand() * (Math.PI + 1.05);
+  const th = Math.sin(((a + 0.8) / (Math.PI + 1.05)) * Math.PI);
+  const rr = 0.24 - rand() * 0.095 * th;
+  return [-0.72 + Math.cos(a) * rr, 0.82 + Math.sin(a) * rr, -0.95];
+});
+
+const FW_COLORS = [
+  [1.00, 0.24, 0.52], [1.00, 0.78, 0.30], [0.35, 0.86, 1.00],
+  [0.86, 0.42, 1.00], [1.00, 0.56, 0.78], [0.45, 1.00, 0.76]
+];
+let fwRockets = [];
+let fwSparks = [];
+let fwAutoTimer = 0.3;
+
+function launchRocket(tx, ty, type = null) {
+  const col = FW_COLORS[Math.floor(rand() * FW_COLORS.length)];
+  const kinds = ["sphere", "heart", "ring", "willow"];
+  const kind = type || kinds[Math.floor(rand() * kinds.length)];
+  fwRockets.push({
+    x: tx * 0.45 + (rand() - 0.5) * 0.25,
+    y: WATER_Y + 0.02,
+    z: (rand() - 0.5) * 0.45,
+    tx, ty: Math.max(WATER_Y + 0.45, Math.min(1.05, ty)),
+    tz: (rand() - 0.5) * 0.35,
+    age: 0,
+    dur: 0.58 + rand() * 0.22,
+    col, kind
+  });
+}
+
+function explodeFirework(x, y, z, col, kind) {
+  haptic("light");
+  if (kind === "name") {
+    const pts = sampleTextPoints(CONFIG.skyName, 0.26, 460);
+    for (const p of pts) {
+      fwSparks.push({
+        x, y, z,
+        vx: (p[0] - 0) * 2.4 + (rand() - 0.5) * 0.08,
+        vy: (p[1] - 0) * 2.4 + 0.14 + (rand() - 0.5) * 0.08,
+        vz: (rand() - 0.5) * 0.18,
+        r: 1.0, g: 0.74 + rand() * 0.22, b: 0.42 + rand() * 0.42,
+        life: 1.0, decay: 0.26 + rand() * 0.08, drag: 0.935, grav: 0.04, sz: 2.8, spk: 1.15
+      });
+    }
+    return;
+  }
+  if (kind === "heart") {
+    for (let i = 0; i < 240; i++) {
+      const u = (i / 240) * TAU;
+      const su = Math.sin(u), cu = Math.cos(u);
+      const hx = 16 * su * su * su * 0.042;
+      const hy = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.042;
+      const layer = 0.75 + rand() * 0.35;
+      fwSparks.push({
+        x, y, z,
+        vx: hx * layer * 2.2, vy: hy * layer * 2.2 + 0.12, vz: (rand() - 0.5) * 0.35,
+        r: 1.0, g: 0.22 + rand() * 0.35, b: 0.55 + rand() * 0.35,
+        life: 1.0, decay: 0.36 + rand() * 0.12, drag: 0.948, grav: 0.12, sz: 2.6, spk: 1.05
+      });
+    }
+    return;
+  }
+  if (kind === "ring") {
+    const tilt = (rand() - 0.5) * 1.1;
+    for (let i = 0; i < 210; i++) {
+      const a = (i / 210) * TAU;
+      const spd = 1.05 + (rand() - 0.5) * 0.14;
+      const vx = Math.cos(a) * spd;
+      const vy = Math.sin(a) * spd * Math.cos(tilt);
+      const vz = Math.sin(a) * spd * Math.sin(tilt);
+      fwSparks.push({
+        x, y, z, vx, vy, vz,
+        r: col[0], g: col[1], b: col[2],
+        life: 1.0, decay: 0.42 + rand() * 0.15, drag: 0.955, grav: 0.18, sz: 2.5, spk: 0.9
+      });
+    }
+    return;
+  }
+  // Classic 3D Chrysanthemum / Golden Willow
+  const isWillow = kind === "willow";
+  const count = isWillow ? 250 : 280;
+  for (let i = 0; i < count; i++) {
+    const a = rand() * TAU, p = Math.acos(2 * rand() - 1);
+    const spd = (isWillow ? 0.85 : 1.15) * (0.45 + 0.65 * Math.pow(rand(), 0.4));
+    fwSparks.push({
+      x, y, z,
+      vx: Math.sin(p) * Math.cos(a) * spd,
+      vy: Math.cos(p) * spd + 0.12,
+      vz: Math.sin(p) * Math.sin(a) * spd,
+      r: isWillow ? 1.0 : col[0],
+      g: isWillow ? (0.78 + rand() * 0.18) : col[1],
+      b: isWillow ? 0.36 : col[2],
+      life: 1.0,
+      decay: isWillow ? (0.28 + rand() * 0.12) : (0.42 + rand() * 0.18),
+      drag: isWillow ? 0.962 : 0.952,
+      grav: isWillow ? 0.34 : 0.22,
+      sz: isWillow ? 2.4 : 2.5,
+      spk: isWillow ? 1.2 : 0.85
+    });
+  }
+}
+
+function launchNameFinale() {
+  haptic("success");
+  launchRocket(0.0, 0.56, "name");
+  setTimeout(() => launchRocket(-0.62, 0.72, "heart"), 260);
+  setTimeout(() => launchRocket(0.62, 0.72, "heart"), 460);
+  setTimeout(() => launchRocket(-0.35, 0.85, "willow"), 720);
+  setTimeout(() => launchRocket(0.35, 0.85, "willow"), 880);
+  showToast(`салют для ${CONFIG.skyName} 🎆`);
+}
+
+function updateFireworks(dt, totalTime) {
+  dynCount = 0;
+
+  // Звёзды + Луна + их отражения в воде
+  for (const s of SKY_STARS) {
+    const tw = 0.45 + 0.45 * Math.sin(totalTime * 2.2 + s.ph);
+    pushDyn(s.x, s.y, s.z, 0.85, 0.90, 1.0, tw * 0.7, s.sz, 0.25, 0);
+  }
+  for (const m of MOON_PTS) {
+    pushDyn(m[0], m[1], m[2], 1.0, 0.95, 0.82, 0.88, 2.2, 0.3, 0);
+    pushDyn(m[0], WATER_Y - (m[1] - WATER_Y) * 0.78, m[2], 1.0, 0.92, 0.75, 0.22, 2.2, 0.0, 1);
+  }
+  // Лунная дорожка на воде
+  for (let i = 0; i < 160; i++) {
+    const t = i / 160;
+    const wy = WATER_Y - 0.03 - t * 0.85;
+    const wx = -0.72 + Math.sin(totalTime * 2.0 + i * 0.7) * (0.06 + t * 0.14);
+    pushDyn(wx, wy, -0.4, 1.0, 0.92, 0.78, (1 - t) * 0.28, 1.8, 0.1, 1);
+  }
+  // Линия горизонта
+  for (let i = 0; i < 90; i++) {
+    const hx = -1.8 + (i / 89) * 3.6;
+    pushDyn(hx, WATER_Y, -0.8, 0.45, 0.55, 0.85, 0.18, 1.6, 0.0, 0);
+  }
+
+  // Автозапуск салютов
+  if (autoPlay) {
+    fwAutoTimer -= dt;
+    if (fwAutoTimer <= 0) {
+      const rx = (rand() - 0.5) * 1.4;
+      const ry = 0.25 + rand() * 0.65;
+      const pick = rand() < 0.18 ? "name" : (rand() < 0.45 ? "heart" : null);
+      launchRocket(pick === "name" ? 0.0 : rx, pick === "name" ? 0.52 : ry, pick);
+      fwAutoTimer = pick === "name" ? 2.6 : (0.95 + rand() * 0.85);
+    }
+  }
+
+  // Обновление ракет
+  for (let i = fwRockets.length - 1; i >= 0; i--) {
+    const r = fwRockets[i];
+    r.age += dt;
+    const t = Math.min(1, r.age / r.dur);
+    const e = 1 - Math.pow(1 - t, 2.2);
+    const cx = r.x + (r.tx - r.x) * e;
+    const cy = r.y + (r.ty - r.y) * e;
+    const cz = r.z + (r.tz - r.z) * e;
+
+    // Головка ракеты + хвостик + отражение
+    pushDyn(cx, cy, cz, 1.0, 0.95, 0.82, 1.0, 3.2, 0.9, 0);
+    pushDyn(cx, WATER_Y - (cy - WATER_Y) * 0.72, cz, 1.0, 0.85, 0.65, 0.26, 2.6, 0.0, 1);
+    for (let k = 1; k <= 5; k++) {
+      const tb = Math.max(0, t - k * 0.035);
+      const eb = 1 - Math.pow(1 - tb, 2.2);
+      pushDyn(r.x + (r.tx - r.x) * eb, r.y + (r.ty - r.y) * eb, r.z + (r.tz - r.z) * eb, 1.0, 0.75, 0.4, (1 - k / 6) * 0.7, 2.0, 0.2, 0);
+    }
+
+    if (t >= 1) {
+      explodeFirework(r.tx, r.ty, r.tz, r.col, r.kind);
+      fwRockets.splice(i, 1);
+    }
+  }
+
+  // Обновление искр + зеркальное отражение в воде
+  for (let i = fwSparks.length - 1; i >= 0; i--) {
+    const s = fwSparks[i];
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.z += s.vz * dt;
+    const damp = Math.pow(s.drag, dt * 60);
+    s.vx *= damp; s.vy = s.vy * damp - s.grav * dt; s.vz *= damp;
+    s.life -= s.decay * dt;
+    if (s.life <= 0 || s.y < WATER_Y) {
+      fwSparks.splice(i, 1);
+      continue;
+    }
+    const a = Math.min(1, s.life * 1.35);
+    pushDyn(s.x, s.y, s.z, s.r, s.g, s.b, a, s.sz * (0.65 + 0.55 * s.life), s.spk * s.life, 0);
+    // Отражение на водной глади!
+    const ry = WATER_Y - (s.y - WATER_Y) * 0.72;
+    if (ry > -1.45) {
+      pushDyn(s.x, ry, s.z, s.r * 0.9, s.g * 0.85, s.b * 0.95, a * 0.30, s.sz * 0.95, 0.15, 1);
+    }
+  }
+}
+
+/* ================= ЖИВОЙ 3D-МИР НЕБЕСНЫХ ФОНАРИКОВ (МИР 4) ================= */
+const LANTERN_WATER = -0.62;
+const skyLanterns = Array.from({ length: 34 }, () => ({
+  x: (rand() - 0.5) * 2.8,
+  y: LANTERN_WATER + 0.15 + rand() * 2.1,
+  z: -0.35 - rand() * 1.65,
+  vy: 0.055 + rand() * 0.075,
+  sc: 0.045 + rand() * 0.032,
+  ph: rand() * TAU
+}));
+
+let heroLantern = { x: 0, y: -0.18, z: 0.55, vy: 0, charge: 0, released: false, resetTimer: 0 };
+let holdingLantern = false;
+let wishSparks = [];
+
+function draw3DLantern(cx, cy, cz, sc, glow, isHero, totalTime) {
+  const pts = isHero ? 360 : 48;
+  for (let i = 0; i < pts; i++) {
+    const h = (i % 12) / 11;
+    const a = (i * 2.39996) % TAU;
+    const rad = sc * (0.64 + 0.44 * Math.sin(h * Math.PI * 0.85 + 0.15));
+    const px = cx + Math.cos(a) * rad;
+    const py = cy + (h - 0.5) * sc * 2.35;
+    const pz = cz + Math.sin(a) * rad;
+    const warm = 0.35 + glow * 0.95;
+    const r = 1.0 * warm;
+    const g = (0.38 + (1 - h) * 0.42) * warm;
+    const b = (0.10 + (1 - h) * 0.18) * warm;
+    pushDyn(px, py, pz, r, g, b, isHero ? 0.92 : 0.78, isHero ? 2.6 : 2.1, h < 0.2 ? glow * 0.6 : 0.0, 0);
+  }
+  // Живое пламя внутри фонарика
+  const flamePts = isHero ? 90 : 12;
+  for (let i = 0; i < flamePts; i++) {
+    const f = rand();
+    const fl = Math.sin(totalTime * 12 + i) * sc * 0.12;
+    const px = cx + fl + (rand() - 0.5) * sc * 0.35 * (1 - f);
+    const py = cy - sc * 0.82 + f * sc * 0.75 * (0.4 + glow * 0.8);
+    const pz = cz + (rand() - 0.5) * sc * 0.35 * (1 - f);
+    pushDyn(px, py, pz, 1.0, 0.88 - f * 0.35, 0.45 - f * 0.3, 0.25 + glow * 0.75, isHero ? 3.2 : 2.5, glow * 1.1, 0);
+  }
+  // Отражение фонарика в воде
+  if (cy > LANTERN_WATER && cy < 1.25) {
+    const ry = LANTERN_WATER - (cy - LANTERN_WATER) * 0.72;
+    pushDyn(cx, ry, cz, 1.0 * glow, 0.62 * glow, 0.25 * glow, 0.28 * glow, isHero ? 6.5 : 3.8, 0.1, 1);
+  }
+}
+
+function updateLanterns(dt, totalTime) {
+  dynCount = 0;
+
+  // Звёзды и луна
+  for (const s of SKY_STARS) {
+    const tw = 0.4 + 0.4 * Math.sin(totalTime * 2.0 + s.ph);
+    pushDyn(s.x, s.y, s.z, 0.85, 0.90, 1.0, tw * 0.65, s.sz, 0.2, 0);
+  }
+  for (const m of MOON_PTS) {
+    pushDyn(m[0], m[1], m[2], 1.0, 0.94, 0.80, 0.85, 2.2, 0.25, 0);
+  }
+
+  // Фоновые небесные фонарики
+  for (const L of skyLanterns) {
+    L.y += L.vy * dt;
+    L.x += Math.sin(totalTime * 0.65 + L.ph) * 0.03 * dt;
+    if (L.y > 1.55) {
+      L.y = LANTERN_WATER + 0.08;
+      L.x = (rand() - 0.5) * 2.8;
+    }
+    draw3DLantern(L.x, L.y, L.z, L.sc, 0.88 + 0.12 * Math.sin(totalTime * 4 + L.ph), false, totalTime);
+  }
+
+  // Главный интерактивный фонарик на переднем плане
+  const bar = document.getElementById("chargeBar");
+  const fill = document.getElementById("chargeFill");
+
+  if (!heroLantern.released) {
+    if (holdingLantern) {
+      heroLantern.charge = Math.min(1.0, heroLantern.charge + dt * 0.65);
+      bar.classList.add("show");
+      fill.style.width = `${Math.round(heroLantern.charge * 100)}%`;
+      if (rand() < 0.45) {
+        wishSparks.push({
+          x: heroLantern.x + (rand() - 0.5) * 0.16,
+          y: heroLantern.y - 0.15,
+          z: heroLantern.z + (rand() - 0.5) * 0.12,
+          vx: (rand() - 0.5) * 0.25,
+          vy: 0.35 + rand() * 0.45,
+          vz: (rand() - 0.5) * 0.2,
+          life: 1.0
+        });
+      }
+    } else {
+      if (heroLantern.charge > 0.22) {
+        // Отпускаем зажжённый фонарик в небо!
+        heroLantern.released = true;
+        heroLantern.vy = 0.22 + heroLantern.charge * 0.32;
+        heroLantern.resetTimer = 0;
+        bar.classList.remove("show");
+        haptic("success");
+        spawnWhisper(window.innerWidth * 0.5, window.innerHeight * 0.42);
+        for (let k = 0; k < 42; k++) {
+          wishSparks.push({
+            x: heroLantern.x, y: heroLantern.y - 0.08, z: heroLantern.z,
+            vx: (rand() - 0.5) * 0.8, vy: 0.2 + rand() * 0.6, vz: (rand() - 0.5) * 0.5, life: 1.0
+          });
+        }
+      } else {
+        heroLantern.charge = Math.max(0.0, heroLantern.charge - dt * 0.5);
+        bar.classList.remove("show");
+      }
+    }
+    const bob = Math.sin(totalTime * 1.8) * 0.03 + heroLantern.charge * 0.08;
+    const tremble = holdingLantern ? Math.sin(totalTime * 28) * 0.008 * heroLantern.charge : 0;
+    draw3DLantern(heroLantern.x + tremble, heroLantern.y + bob, heroLantern.z, 0.145, 0.28 + heroLantern.charge * 0.85, true, totalTime);
+  } else {
+    heroLantern.y += heroLantern.vy * dt;
+    heroLantern.x += Math.sin(totalTime * 1.5) * 0.08 * dt;
+    heroLantern.z -= 0.16 * dt;
+    heroLantern.resetTimer += dt;
+    const sc = Math.max(0.055, 0.145 - heroLantern.resetTimer * 0.025);
+    draw3DLantern(heroLantern.x, heroLantern.y, heroLantern.z, sc, 1.1, true, totalTime);
+    if (heroLantern.y > 1.65 || heroLantern.resetTimer > 4.2) {
+      heroLantern = { x: 0, y: -0.18, z: 0.55, vy: 0, charge: 0, released: false, resetTimer: 0 };
+    }
+  }
+
+  // Золотые искорки желания
+  for (let i = wishSparks.length - 1; i >= 0; i--) {
+    const p = wishSparks[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    p.life -= dt * 0.85;
+    if (p.life <= 0) { wishSparks.splice(i, 1); continue; }
+    pushDyn(p.x, p.y, p.z, 1.0, 0.84, 0.42, p.life, 2.4, 1.0, 0);
+  }
+}
 
 /* ================= GPU БУФЕРЫ ================= */
-function makeBuf(arr) {
+function makeBuf(arr, usage = gl.STATIC_DRAW) {
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, arr, usage);
   return buf;
 }
 
-const sceneBuffers = SCENES_DATA.map((d) => ({
-  posClosed: makeBuf(d.posClosed),
-  posOpen:   makeBuf(d.posOpen),
-  color:     makeBuf(d.color),
-  meta:      makeBuf(d.meta)
-}));
+const staticBufs = {};
+for (const k of [0, 1, 3]) {
+  const d = STATIC_SCENES[k];
+  staticBufs[k] = {
+    posA: makeBuf(d.posA),
+    posB: makeBuf(d.posB),
+    col:  makeBuf(d.col),
+    meta: makeBuf(d.meta)
+  };
+}
 
-function bindSceneBuffers(idx) {
-  const sb = sceneBuffers[idx];
-  const bind = (buf, attr, size) => {
+const dynBufs = {
+  posA: makeBuf(dynPosA, gl.DYNAMIC_DRAW),
+  posB: makeBuf(dynPosB, gl.DYNAMIC_DRAW),
+  col:  makeBuf(dynCol,  gl.DYNAMIC_DRAW),
+  meta: makeBuf(dynMeta, gl.DYNAMIC_DRAW)
+};
+
+function bindBuffers(b) {
+  const set = (buf, attr, size) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(attr);
     gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0);
   };
-  bind(sb.posClosed, loc.aPosClosed, 3);
-  bind(sb.posOpen,   loc.aPosOpen,   3);
-  bind(sb.color,     loc.aColor,     3);
-  bind(sb.meta,      loc.aMeta,      4);
+  set(b.posA, loc.aPosA, 3);
+  set(b.posB, loc.aPosB, 3);
+  set(b.col,  loc.aCol,  3);
+  set(b.meta, loc.aMeta, 4);
 }
 
-/* ================= СОСТОЯНИЕ И АНИМАЦИЯ ================= */
+/* ================= СОСТОЯНИЕ И УПРАВЛЕНИЕ ================= */
 let activeScene = getInitialScene();
 let pendingScene = null;
-let trans = 1.0;        // Старт с эффектного появления из звёздной пыли!
-let transDir = -1;      // -1: собирается, +1: распадается для смены сцены
-
-let autoCycle = true;
-let cycleClock = 0.0;   // 0..12.6 сек (открытие -> пауза -> закрытие -> пауза)
-let openVal = 0.0;      // 0 = закрыто, 1 = полностью раскрыто
-let manualTarget = 1.0;
+let trans = 1.0, transDir = -1;
+let autoPlay = true;
+let cycleClock = 0.0;
+let openVal = 0.0, manualOpen = 1.0;
+let shakeVal = 0.85; // Снежный шар стартует с красивой лёгкой метели!
 
 let camRotX = CONFIG.scenes[activeScene].rotX;
-let camRotY = activeScene === 1 ? -0.35 : 0.0;
-let targetRotX = camRotX, targetRotY = camRotY;
+let camRotY = 0.0;
+let targetRotX = camRotX, targetRotY = 0.0;
 let camDist = CONFIG.scenes[activeScene].dist, targetDist = camDist;
 
 let curColA     = [...PALETTES[0].colA];
@@ -1142,8 +1676,9 @@ let curColMetal = [...PALETTES[0].metal];
 let curColAcc   = [...PALETTES[0].acc];
 
 let waveOrigin = [0, 0], waveAge = 99;
+let touchNdc = [0, 0], touchPull = 0, targetPull = 0;
 
-bindSceneBuffers(activeScene);
+function isDynamic(idx) { return idx === 2 || idx === 4; }
 
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -1153,70 +1688,96 @@ function showToast(msg) {
   el._t = setTimeout(() => el.classList.remove("show"), 2500);
 }
 
-function updateToggleLabel() {
-  const btn = document.getElementById("btnToggleOpen");
-  if (activeScene === 0) {
-    btn.textContent = openVal > 0.5 ? "🌷 Свернуть" : "🌹 Расцвести";
-  } else {
-    btn.textContent = openVal > 0.5 ? "🎁 Закрыть" : "💍 Открыть";
-  }
-}
-
-function updateSceneUI(idx) {
-  const cap = document.getElementById("storyCaption");
+function updateUI(idx) {
   const s = CONFIG.scenes[idx];
+  const cap = document.getElementById("storyCaption");
   cap.classList.add("fade");
   setTimeout(() => {
     document.getElementById("badgeText").textContent = s.badge;
     document.getElementById("storyTitle").textContent = s.title;
     document.getElementById("storySub").textContent = s.sub;
+    document.getElementById("btnMainAction").textContent = s.action;
     cap.classList.remove("fade");
-  }, 220);
-
+  }, 180);
   document.querySelectorAll(".pill[data-scene]").forEach((el) => {
     el.classList.toggle("active", Number(el.dataset.scene) === idx);
   });
-  updateToggleLabel();
+  document.getElementById("chargeBar").classList.remove("show");
 }
 
 function switchScene(idx) {
-  if (idx === activeScene && pendingScene === null) {
-    // Повторное нажатие — красивый перезапуск сборки
-    pendingScene = idx;
-    transDir = 1;
-    haptic("light");
-    return;
-  }
+  if (idx === activeScene && pendingScene === null) return;
   pendingScene = idx;
   transDir = 1;
+  holdingLantern = false;
   haptic("medium");
 }
 
-updateSceneUI(activeScene);
+if (!isDynamic(activeScene)) bindBuffers(staticBufs[activeScene]);
+else bindBuffers(dynBufs);
+updateUI(activeScene);
 
-/* Кнопки интерфейса */
+/* ================= АКСЕЛЕРОМЕТР (ТРЯСКА СНЕЖНОГО ШАРА) ================= */
+let motionAttached = false;
+function attachShakeSensor() {
+  if (motionAttached) return;
+  motionAttached = true;
+  window.addEventListener("devicemotion", (e) => {
+    if (activeScene !== 0) return;
+    const acc = e.accelerationIncludingGravity || e.acceleration;
+    if (!acc) return;
+    const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+    if (mag > 18.5) {
+      triggerSnowShake();
+    }
+  });
+}
+if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission !== "function") {
+  attachShakeSensor();
+}
+
+function triggerSnowShake() {
+  shakeVal = 1.0;
+  haptic("medium");
+  showToast("метель внутри шара ❄️✨");
+  if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+    DeviceMotionEvent.requestPermission().then((res) => { if (res === "granted") attachShakeSensor(); }).catch(() => {});
+  }
+}
+
+/* ================= КНОПКИ ИНТЕРФЕЙСА ================= */
 document.querySelectorAll(".pill[data-scene]").forEach((btn) => {
   btn.addEventListener("click", () => switchScene(Number(btn.dataset.scene)));
 });
 
-document.getElementById("btnToggleOpen").addEventListener("click", () => {
-  autoCycle = false;
-  document.getElementById("btnAuto").classList.remove("active");
-  manualTarget = openVal > 0.5 ? 0.0 : 1.0;
-  haptic("medium");
-  if (activeScene === 0) {
-    showToast(manualTarget > 0.5 ? "роза расцветает 🌹" : "роза закрывает бутон 🌷");
-  } else {
-    showToast(manualTarget > 0.5 ? "открываем коробочку 💍" : "закрываем коробочку 🎁");
+const mainActionBtn = document.getElementById("btnMainAction");
+mainActionBtn.addEventListener("pointerdown", () => {
+  if (activeScene === 4) {
+    holdingLantern = true;
+    haptic("light");
   }
 });
+window.addEventListener("pointerup", () => { holdingLantern = false; });
+window.addEventListener("pointercancel", () => { holdingLantern = false; });
 
-document.getElementById("btnAuto").addEventListener("click", (e) => {
-  autoCycle = !autoCycle;
-  e.currentTarget.classList.toggle("active", autoCycle);
-  if (autoCycle) cycleClock = openVal > 0.5 ? 4.0 : 0.0;
-  haptic("light");
-  showToast(autoCycle ? "автоцикл включён ∞" : "ручной режим");
+mainActionBtn.addEventListener("click", () => {
+  if (activeScene === 0) {
+    triggerSnowShake();
+  } else if (activeScene === 1) {
+    autoPlay = false;
+    document.getElementById("btnAuto").classList.remove("active");
+    manualOpen = openVal > 0.5 ? 0.0 : 1.0;
+    haptic("medium");
+    showToast(manualOpen > 0.5 ? "открываем медальон 💛" : "закрываем медальон 💛");
+  } else if (activeScene === 2) {
+    launchNameFinale();
+  } else if (activeScene === 3) {
+    autoPlay = false;
+    document.getElementById("btnAuto").classList.remove("active");
+    manualOpen = openVal > 0.5 ? 0.0 : 1.0;
+    haptic("medium");
+    showToast(manualOpen > 0.5 ? "роза расцветает 🌹" : "роза сворачивает бутон 🌷");
+  }
 });
 
 document.getElementById("btnPalette").addEventListener("click", () => {
@@ -1226,7 +1787,14 @@ document.getElementById("btnPalette").addEventListener("click", () => {
   dot.style.background = p.dot;
   dot.style.boxShadow = `0 0 10px ${p.dot}`;
   haptic("medium");
-  showToast(`цвет: ${p.name} 🎨`);
+  showToast(`палитра: ${p.name} 🎨`);
+});
+
+document.getElementById("btnAuto").addEventListener("click", (e) => {
+  autoPlay = !autoPlay;
+  e.currentTarget.classList.toggle("active", autoPlay);
+  haptic("light");
+  showToast(autoPlay ? "авто-режим включён ∞" : "ручной режим");
 });
 
 document.getElementById("btnCinema").addEventListener("click", () => {
@@ -1238,20 +1806,24 @@ document.getElementById("btnCinemaExit").addEventListener("click", () => {
   haptic("light");
 });
 
-/* ================= ВРАЩЕНИЕ, ЗУМ И ТАП-ВОЛНЫ ================= */
+/* ================= ЖЕСТЫ: ВРАЩЕНИЕ, ЗУМ, ТАП, УДЕРЖАНИЕ ================= */
 const pointers = new Map();
 let lastX = 0, lastY = 0, downTime = 0, moved = 0, pinchDist = 0;
-let whisperIdx = 0;
+let holdTimer = null, whisperIdx = 0;
 const whispersEl = document.getElementById("whispers");
 
 function spawnWhisper(x, y) {
   const el = document.createElement("div");
   el.className = "whisper";
   el.style.left = `${Math.max(60, Math.min(window.innerWidth - 60, x))}px`;
-  el.style.top = `${Math.max(70, Math.min(window.innerHeight - 110, y))}px`;
+  el.style.top = `${Math.max(70, Math.min(window.innerHeight - 130, y))}px`;
   el.textContent = CONFIG.whispers[whisperIdx++ % CONFIG.whispers.length];
   whispersEl.appendChild(el);
-  setTimeout(() => el.remove(), 1950);
+  setTimeout(() => el.remove(), 2050);
+}
+
+function toNdc(x, y) {
+  return [(x / window.innerWidth) * 2 - 1, -((y / window.innerHeight) * 2 - 1)];
 }
 
 canvas.addEventListener("pointerdown", (e) => {
@@ -1259,7 +1831,24 @@ canvas.addEventListener("pointerdown", (e) => {
   if (pointers.size === 1) {
     lastX = e.clientX; lastY = e.clientY;
     downTime = performance.now(); moved = 0;
+    touchNdc = toNdc(e.clientX, e.clientY);
+
+    if (activeScene === 4) {
+      holdingLantern = true;
+      haptic("light");
+      return;
+    }
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (moved < 14 && pointers.size === 1 && !isDynamic(activeScene)) {
+        targetPull = 1.0;
+        haptic("light");
+      }
+    }, 240);
   } else if (pointers.size === 2) {
+    clearTimeout(holdTimer);
+    targetPull = 0;
+    holdingLantern = false;
     const pts = [...pointers.values()];
     pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
@@ -1272,8 +1861,12 @@ window.addEventListener("pointermove", (e) => {
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
     moved += Math.hypot(dx, dy);
-    targetRotY += dx * 0.008;
-    targetRotX = Math.max(-0.95, Math.min(1.25, targetRotX + dy * 0.008));
+    touchNdc = toNdc(e.clientX, e.clientY);
+    if (activeScene !== 4 && targetPull < 0.5) {
+      const limitY = isDynamic(activeScene) ? 0.45 : 999;
+      targetRotY = Math.max(-limitY, Math.min(limitY, targetRotY + dx * 0.0075));
+      targetRotX = Math.max(-0.55, Math.min(0.95, targetRotX + dy * 0.0075));
+    }
   } else if (pointers.size === 2) {
     const pts = [...pointers.values()];
     const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -1282,21 +1875,33 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 
-function endPtr(e) {
+function releasePtr(e) {
   if (!pointers.has(e.pointerId)) return;
-  const isTap = pointers.size === 1 && moved < 14 && (performance.now() - downTime) < 250;
+  clearTimeout(holdTimer);
+  const isTap = pointers.size === 1 && moved < 15 && (performance.now() - downTime) < 260;
   pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    targetPull = 0;
+    holdingLantern = false;
+  }
   if (isTap) {
-    waveOrigin = [(e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1)];
-    waveAge = 0;
-    haptic("light");
-    spawnWhisper(e.clientX, e.clientY);
+    const ndc = toNdc(e.clientX, e.clientY);
+    if (activeScene === 2) {
+      // Запуск салюта точно в точку касания!
+      const tx = ndc[0] * aspect * (camDist / 2.18);
+      const ty = ndc[1] * (camDist / 2.18);
+      launchRocket(tx, ty);
+      haptic("light");
+    } else if (!isDynamic(activeScene)) {
+      waveOrigin = ndc;
+      waveAge = 0;
+      haptic("light");
+      spawnWhisper(e.clientX, e.clientY);
+    }
   }
 }
-window.addEventListener("pointerup", endPtr);
-window.addEventListener("pointercancel", endPtr);
-
-setTimeout(() => showToast("крути пальцем · тапай для магии ✨"), 2000);
+window.addEventListener("pointerup", releasePtr);
+window.addEventListener("pointercancel", releasePtr);
 
 /* ================= МУЗЫКАЛЬНАЯ ШКАТУЛКА ================= */
 let audioCtx = null, musicTimer = null, musicOn = false;
@@ -1359,13 +1964,10 @@ gl.disable(gl.DEPTH_TEST);
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
-function lerp3(cur, tgt, k) {
-  for (let i = 0; i < 3; i++) cur[i] += (tgt[i] - cur[i]) * k;
-}
+function lerp3(cur, tgt, k) { for (let i = 0; i < 3; i++) cur[i] += (tgt[i] - cur[i]) * k; }
 
 let lastTime = performance.now();
 let totalTime = 0;
-let lastLabelState = -1;
 
 function render(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -1373,63 +1975,60 @@ function render(now) {
   totalTime += dt;
   waveAge += dt;
 
-  // Вихревой переход между Розой и Колечком
+  // Затухание метели в снежном шаре
+  shakeVal = Math.max(0.0, shakeVal - dt * 0.24);
+
+  // Вихревой переход между мирами
   if (transDir > 0) {
-    trans = Math.min(1.0, trans + dt * 1.45);
+    trans = Math.min(1.0, trans + dt * 1.55);
     if (trans >= 1.0 && pendingScene !== null) {
       activeScene = pendingScene;
       pendingScene = null;
-      bindSceneBuffers(activeScene);
-      openVal = 0.0;
-      cycleClock = 0.0;
-      manualTarget = 1.0;
+      openVal = 0.0; cycleClock = 0.0; manualOpen = 1.0;
+      if (activeScene === 0) shakeVal = 0.85;
+      if (activeScene === 2) { fwRockets = []; fwSparks = []; fwAutoTimer = 0.2; }
       targetRotX = CONFIG.scenes[activeScene].rotX;
+      targetRotY = 0.0;
       targetDist = CONFIG.scenes[activeScene].dist;
-      if (activeScene === 1) targetRotY = -0.35;
-      updateSceneUI(activeScene);
+      bindBuffers(isDynamic(activeScene) ? dynBufs : staticBufs[activeScene]);
+      updateUI(activeScene);
       transDir = -1;
     }
   } else if (transDir < 0) {
-    trans = Math.max(0.0, trans - dt * 0.95);
+    trans = Math.max(0.0, trans - dt * 1.05);
     if (trans <= 0.0) transDir = 0;
   }
 
-  // Плавное раскрытие и закрытие розы / коробочки
-  if (trans < 0.35) {
-    if (autoCycle) {
-      // 0..3.8s: раскрывается | 3.8..7.8s: любуемся | 7.8..11.0s: закрывается | 11.0..12.5s: пауза
-      cycleClock = (cycleClock + dt) % 12.5;
-      if (cycleClock < 3.8) {
-        openVal = cycleClock / 3.8;
-      } else if (cycleClock < 7.8) {
-        openVal = 1.0;
-      } else if (cycleClock < 11.0) {
-        openVal = 1.0 - (cycleClock - 7.8) / 3.2;
-      } else {
-        openVal = 0.0;
-      }
+  // Автоцикл открытия/закрытия для Медальона (1) и Розы под куполом (3)
+  if (activeScene === 1 || activeScene === 3) {
+    if (autoPlay && trans < 0.3) {
+      cycleClock = (cycleClock + dt) % 12.6;
+      if (cycleClock < 3.6) openVal = cycleClock / 3.6;
+      else if (cycleClock < 8.0) openVal = 1.0;
+      else if (cycleClock < 11.2) openVal = 1.0 - (cycleClock - 8.0) / 3.2;
+      else openVal = 0.0;
     } else {
-      const diff = manualTarget - openVal;
-      openVal += Math.sign(diff) * Math.min(Math.abs(diff), dt * 0.42);
+      const diff = manualOpen - openVal;
+      openVal += Math.sign(diff) * Math.min(Math.abs(diff), dt * 0.48);
     }
   }
 
-  const labelState = openVal > 0.5 ? 1 : 0;
-  if (labelState !== lastLabelState) {
-    lastLabelState = labelState;
-    updateToggleLabel();
-  }
-
-  // Плавное авто-вращение 3D-сцены
+  // Камера
   if (pointers.size === 0) {
-    targetRotY += dt * (activeScene === 0 ? 0.24 : 0.30);
+    if (!isDynamic(activeScene)) {
+      targetRotY += dt * (activeScene === 1 ? 0.16 : 0.25);
+    } else {
+      targetRotY *= 0.96;
+      targetRotX += (CONFIG.scenes[activeScene].rotX - targetRotX) * dt * 2.0;
+    }
   }
   const sm = Math.min(1, dt * 5.5);
   camRotX += (targetRotX - camRotX) * sm;
   camRotY += (targetRotY - camRotY) * sm;
   camDist += (targetDist - camDist) * sm;
+  touchPull += (targetPull - touchPull) * Math.min(1, dt * 7);
 
-  // Плавная смена палитры
+  // Палитра
   const p = PALETTES[palIdx];
   const cm = Math.min(1, dt * 4.5);
   lerp3(curColA, p.colA, cm);
@@ -1437,13 +2036,30 @@ function render(now) {
   lerp3(curColMetal, p.metal, cm);
   lerp3(curColAcc, p.acc, cm);
 
-  gl.clearColor(0.008, 0.004, 0.020, 1.0);
+  // Подготовка динамических сцен (Салют / Фонарики)
+  let drawCount = STATIC_COUNT;
+  if (isDynamic(activeScene)) {
+    if (activeScene === 2) updateFireworks(dt, totalTime);
+    else updateLanterns(dt, totalTime);
+    drawCount = dynCount;
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynBufs.posA);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynPosA.subarray(0, drawCount * 3));
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynBufs.col);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynCol.subarray(0, drawCount * 3));
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynBufs.meta);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynMeta.subarray(0, drawCount * 4));
+  }
+
+  gl.clearColor(0.008, 0.005, 0.024, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT);
 
   gl.uniform1f(loc.uTime, totalTime);
   gl.uniform1f(loc.uScene, activeScene);
   gl.uniform1f(loc.uOpen, openVal);
+  gl.uniform1f(loc.uShake, shakeVal);
   gl.uniform1f(loc.uTrans, trans);
+  gl.uniform1f(loc.uDirectCol, isDynamic(activeScene) ? 1.0 : 0.0);
   gl.uniform1f(loc.uDpr, DPR);
   gl.uniform1f(loc.uAspect, aspect);
   gl.uniform1f(loc.uCamDist, camDist);
@@ -1454,8 +2070,10 @@ function render(now) {
   gl.uniform3fv(loc.uColAcc, curColAcc);
   gl.uniform2fv(loc.uWaveOrigin, waveOrigin);
   gl.uniform1f(loc.uWaveAge, waveAge);
+  gl.uniform2fv(loc.uTouchNdc, touchNdc);
+  gl.uniform1f(loc.uTouchPull, touchPull);
 
-  gl.drawArrays(gl.POINTS, 0, COUNT);
+  gl.drawArrays(gl.POINTS, 0, drawCount);
   requestAnimationFrame(render);
 }
 
