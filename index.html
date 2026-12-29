@@ -7,9 +7,8 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #000000;
-    --border: rgba(255, 255, 255, 0.12);
-    --text: #f5f5f7;
+    --border: rgba(255, 255, 255, 0.14);
+    --glass: rgba(14, 11, 20, 0.66);
   }
   * {
     box-sizing: border-box;
@@ -22,18 +21,46 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
+    background: #020105;
+    color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     touch-action: none;
   }
-  canvas#stage {
+  canvas#gl {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
   }
+
+  /* Всплывающие нежные слова по тапу */
+  #whispers {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 15;
+  }
+  .whisper {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #fff0f6;
+    text-shadow: 0 0 14px rgba(255, 70, 140, 0.95), 0 0 28px rgba(255, 130, 190, 0.6);
+    white-space: nowrap;
+    animation: floatUp 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.82); }
+    18%  { opacity: 1; transform: translate(-50%, -55%) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, -185%) scale(0.95); }
+  }
+
+  .ui-layer { transition: opacity 0.4s ease; }
+  body.cinema .ui-layer { opacity: 0; pointer-events: none; }
 
   /* Верхняя панель */
   .topbar {
@@ -44,20 +71,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    z-index: 20;
+    z-index: 25;
     pointer-events: none;
   }
   .badge {
     pointer-events: auto;
-    padding: 7px 12px;
+    padding: 7px 13px;
     border-radius: 999px;
-    background: rgba(16, 16, 22, 0.68);
+    background: var(--glass);
     border: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     font-size: 12px;
-    letter-spacing: 0.3px;
-    color: rgba(255, 232, 242, 0.94);
+    color: rgba(255, 236, 244, 0.95);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -67,12 +93,12 @@
     height: 7px;
     border-radius: 50%;
     background: #ff2e63;
-    box-shadow: 0 0 9px #ff2e63;
+    box-shadow: 0 0 10px #ff2e63;
     animation: pulse 1.8s infinite;
   }
   @keyframes pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.72); }
+    50% { opacity: 0.35; transform: scale(0.72); }
   }
   .top-actions {
     display: flex;
@@ -80,15 +106,15 @@
     pointer-events: auto;
   }
   .icon-btn {
-    width: 33px;
-    height: 33px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 1px solid var(--border);
-    background: rgba(16, 16, 22, 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     color: #fff;
-    font-size: 13px;
+    font-size: 13.5px;
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -96,961 +122,1193 @@
   }
   .icon-btn:active { transform: scale(0.88); }
   .icon-btn.active {
-    border-color: rgba(255, 70, 125, 0.75);
-    background: rgba(255, 46, 99, 0.24);
+    border-color: rgba(255, 95, 155, 0.85);
+    background: rgba(255, 46, 99, 0.28);
   }
 
-  /* Нижний блок: переключатель сцен + окно кода */
-  .bottom-stack {
+  .cinema-exit {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  body.cinema .cinema-exit { opacity: 0.55; pointer-events: auto; }
+
+  /* Подпись над кнопками */
+  .story-caption {
+    position: fixed;
+    left: 18px;
+    right: 18px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .story-caption.fade { opacity: 0; transform: translateY(8px); }
+  .story-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #fff;
+    text-shadow: 0 0 22px rgba(255, 60, 125, 0.8);
+    margin-bottom: 3px;
+  }
+  .story-sub {
+    font-size: 12.5px;
+    color: rgba(255, 228, 240, 0.82);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Нижняя панель управления */
+  .bottom-bar {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 20;
-    pointer-events: none;
-  }
-  .controls-row {
+    bottom: max(14px, env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    pointer-events: auto;
+    gap: 8px;
+    z-index: 25;
   }
   .pill {
-    padding: 7px 12px;
+    padding: 9px 14px;
     border-radius: 999px;
     border: 1px solid var(--border);
-    background: rgba(16, 16, 22, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: rgba(255, 255, 255, 0.84);
-    font-size: 12px;
-    font-weight: 500;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12.5px;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: all 0.2s ease;
+    white-space: nowrap;
   }
   .pill:active { transform: scale(0.92); }
   .pill.active {
-    background: rgba(255, 46, 99, 0.25);
-    border-color: rgba(255, 105, 150, 0.8);
+    background: rgba(255, 46, 99, 0.30);
+    border-color: rgba(255, 115, 165, 0.85);
     color: #fff;
-    box-shadow: 0 0 16px rgba(255, 46, 99, 0.3);
+    box-shadow: 0 0 18px rgba(255, 46, 99, 0.38);
+  }
+  .pill.action {
+    background: linear-gradient(135deg, rgba(255, 55, 120, 0.34), rgba(255, 185, 95, 0.28));
+    border-color: rgba(255, 190, 145, 0.55);
+    color: #fff7f0;
   }
 
-  /* Окно кода macOS как на видео */
-  .code-win {
-    pointer-events: auto;
-    background: rgba(13, 14, 20, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    overflow: hidden;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
-    transition: all 0.25s ease;
-  }
-  .code-win.hidden {
-    opacity: 0;
-    transform: translateY(18px);
-    pointer-events: none;
-    height: 0;
-    border-width: 0;
-    margin: 0;
-  }
-  .code-header {
-    height: 31px;
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(255, 255, 255, 0.03);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .traffic {
-    display: flex;
-    gap: 6px;
-  }
-  .traffic span {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    display: block;
-  }
-  .t-red { background: #ff5f56; }
-  .t-yel { background: #ffbd2e; }
-  .t-grn { background: #27c93f; }
-  .code-title {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.7);
-  }
-  .code-close {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.45);
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 2px 4px;
-  }
-  .code-viewport {
-    height: 94px;
-    overflow: hidden;
-    position: relative;
-    padding: 6px 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    line-height: 1.55;
-  }
-  .code-track { will-change: transform; }
-  .code-line {
-    white-space: pre;
-    display: flex;
-    gap: 10px;
-  }
-  .ln {
-    color: rgba(255, 255, 255, 0.24);
-    min-width: 18px;
-    text-align: right;
-  }
-  .kw { color: #c792ea; }
-  .fn { color: #82aaff; }
-  .st { color: #ff7aa8; }
-  .nm { color: #f78c6c; }
-  .cm { color: #676e95; }
-
-  .hint-toast {
+  .toast {
     position: fixed;
-    top: 58px;
+    top: calc(max(12px, env(safe-area-inset-top)) + 46px);
     left: 50%;
     transform: translateX(-50%);
-    padding: 6px 13px;
+    padding: 6px 14px;
     border-radius: 999px;
     background: rgba(255, 46, 99, 0.22);
-    border: 1px solid rgba(255, 110, 155, 0.45);
-    color: #ffe5ef;
+    border: 1px solid rgba(255, 125, 175, 0.45);
+    backdrop-filter: blur(10px);
+    color: #ffe8f3;
     font-size: 11.5px;
     white-space: nowrap;
-    z-index: 25;
+    z-index: 28;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.35s ease;
   }
-  .hint-toast.show { opacity: 1; }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-<canvas id="stage"></canvas>
+<canvas id="gl"></canvas>
+<div id="whispers"></div>
 
-<div class="topbar">
+<div class="topbar ui-layer">
   <div class="badge">
     <span class="dot-live" id="dotLive"></span>
-    <span id="badgeText">для тебя 🌹</span>
+    <span id="badgeText">для Ярочки 🌹</span>
   </div>
   <div class="top-actions">
     <button class="icon-btn" id="btnPalette" title="Цвет">🎨</button>
-    <button class="icon-btn active" id="btnPetals" title="Лепестки">🌸</button>
-    <button class="icon-btn" id="btnCodeToggle" title="Код">&lt;/&gt;</button>
+    <button class="icon-btn active" id="btnAuto" title="Автоцикл">∞</button>
     <button class="icon-btn" id="btnSound" title="Музыка">🔇</button>
-    <button class="icon-btn active" id="btnAuto" title="Автосмена">∞</button>
+    <button class="icon-btn" id="btnCinema" title="Режим кино">👁️</button>
   </div>
 </div>
 
-<div class="hint-toast" id="hintToast">крути пальцем · тапай по экрану ✨</div>
+<button class="icon-btn cinema-exit" id="btnCinemaExit" title="Показать меню">👁️</button>
+<div class="toast" id="toast"></div>
 
-<div class="bottom-stack">
-  <div class="controls-row">
-    <button class="pill active" data-scene="0">🌹 Роза</button>
-    <button class="pill" data-scene="1">🦋 Бабочка</button>
-    <button class="pill" data-scene="2">❤️ Сердце</button>
-    <button class="pill" data-scene="3">🪐 Космос</button>
-  </div>
+<div class="story-caption ui-layer" id="storyCaption">
+  <div class="story-title" id="storyTitle"></div>
+  <div class="story-sub" id="storySub"></div>
+</div>
 
-  <div class="code-win" id="codeWin">
-    <div class="code-header">
-      <div class="traffic">
-        <span class="t-red"></span>
-        <span class="t-yel"></span>
-        <span class="t-grn"></span>
-      </div>
-      <div class="code-title" id="codeTitle">rose.py — bloom()</div>
-      <button class="code-close" id="codeClose">×</button>
-    </div>
-    <div class="code-viewport">
-      <div class="code-track" id="codeTrack"></div>
-    </div>
-  </div>
+<div class="bottom-bar ui-layer">
+  <button class="pill active" data-scene="0">🌹 Роза</button>
+  <button class="pill" data-scene="1">💍 Колечко</button>
+  <button class="pill action" id="btnToggleOpen">✨ Свернуть</button>
 </div>
 
 <script>
 /* ================= НАСТРОЙКИ ПОД СЕБЯ ================= */
 const CONFIG = {
   girlName: "Ярочка",
-  words: [
-    "длятебя🌹ярочка",
-    "нежная🦋ярочка",
-    "люблютебя♡ярочка",
-    "тымойкосмос★ярочка"
+  scenes: [
+    {
+      badge: "для Ярочки 🌹",
+      title: "Живая роза для тебя",
+      sub: "распускается и дышит — только ради твоей улыбки",
+      rotX: 0.28, dist: 3.45
+    },
+    {
+      badge: "для Ярочки 💍",
+      title: "Особенный подарок",
+      sub: "самое сияющее сокровище — для самой любимой",
+      rotX: 0.30, dist: 3.35
+    }
   ],
-  tapWhispers: [
-    "для тебя 🌹",
-    "красивая ✨",
-    "люблю ♡",
-    "нежная 🦋",
-    "моя родная 🤍",
-    "ты чудо ✨",
-    "Ярочка ♡"
+  whispers: [
+    "люблю тебя ♡",
+    "Ярочка ✨",
+    "самая красивая 🌹",
+    "ты моё чудо 🤍",
+    "навсегда рядом 💍",
+    "улыбнись ✨",
+    "моя родная ♡"
   ]
 };
 
-/* ================= ПАЛИТРЫ (переключаются кнопкой 🎨) ================= */
+/* ================= 5 ЛЮКСОВЫХ ПАЛИТР ================= */
 const PALETTES = [
   {
-    name: "Алая роза",
-    dot: "#ff2e63",
-    petalCol: "#ff3366",
-    // Глубокий бархатный бордовый -> сочный алый -> нежно-розовый блик
-    shade(k) {
-      if (k > 0.84) {
-        const t = (k - 0.84) / 0.16;
-        return `rgb(255,${Math.round(mix(120, 238, t))},${Math.round(mix(150, 245, t))})`;
-      }
-      return `rgb(${Math.round(mix(55, 255, k))},${Math.round(mix(4, 72, k * k))},${Math.round(mix(18, 115, k * k))})`;
-    },
-    accent: "#ff9ebb"
+    name: "Алый бархат & Золото",
+    dot: "#ff2a5f",
+    colA: [0.58, 0.03, 0.14],   // глубокий бархат
+    colB: [1.00, 0.32, 0.50],   // сочный алый блик
+    metal: [1.00, 0.80, 0.38],  // тёплое золото
+    acc: [1.00, 0.88, 0.62]
   },
   {
-    name: "Неон-розовая",
-    dot: "#ff4fa3",
-    petalCol: "#ff66b5",
-    shade(k) {
-      if (k > 0.83) {
-        const t = (k - 0.83) / 0.17;
-        return `rgb(255,${Math.round(mix(150, 246, t))},${Math.round(mix(210, 252, t))})`;
-      }
-      return `rgb(${Math.round(mix(72, 255, k))},${Math.round(mix(10, 122, k * k))},${Math.round(mix(46, 195, k))})`;
-    },
-    accent: "#ffd1eb"
+    name: "Розовый кварц & Rose Gold",
+    dot: "#ff5ca8",
+    colA: [0.68, 0.08, 0.42],
+    colB: [1.00, 0.56, 0.82],
+    metal: [1.00, 0.68, 0.62],  // розовое золото
+    acc: [1.00, 0.86, 0.94]
   },
   {
-    name: "Сапфировая",
+    name: "Сапфир & Платина",
     dot: "#38bdf8",
-    petalCol: "#60a5fa",
-    shade(k) {
-      if (k > 0.82) {
-        const t = (k - 0.82) / 0.18;
-        return `rgb(${Math.round(mix(165, 240, t))},${Math.round(mix(225, 252, t))},255)`;
-      }
-      return `rgb(${Math.round(mix(16, 115, k * k))},${Math.round(mix(28, 195, k))},${Math.round(mix(90, 255, k))})`;
-    },
-    accent: "#c084fc"
+    colA: [0.06, 0.14, 0.56],
+    colB: [0.32, 0.78, 1.00],
+    metal: [0.82, 0.90, 1.00],  // платина / белое золото
+    acc: [0.76, 0.96, 1.00]
   },
   {
-    name: "Золотая",
+    name: "Королевский аметист",
+    dot: "#c084fc",
+    colA: [0.34, 0.06, 0.58],
+    colB: [0.92, 0.44, 1.00],
+    metal: [0.92, 0.88, 1.00],  // серебро
+    acc: [1.00, 0.72, 0.96]
+  },
+  {
+    name: "Шампань & Бриллиант",
     dot: "#fbbf24",
-    petalCol: "#fcd34d",
-    shade(k) {
-      if (k > 0.83) {
-        const t = (k - 0.83) / 0.17;
-        return `rgb(255,${Math.round(mix(225, 252, t))},${Math.round(mix(155, 235, t))})`;
-      }
-      return `rgb(${Math.round(mix(85, 255, k))},${Math.round(mix(36, 198, k))},${Math.round(mix(12, 96, k * k))})`;
-    },
-    accent: "#fde68a"
+    colA: [0.58, 0.28, 0.08],
+    colB: [1.00, 0.84, 0.46],
+    metal: [1.00, 0.88, 0.54],  // чистое золото
+    acc: [1.00, 0.96, 0.82]
   }
 ];
-let paletteIdx = 0;
+let palIdx = 0;
 
-/* ================= TELEGRAM WEB APP INIT ================= */
+/* ================= TELEGRAM WEB APP ================= */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 try {
   if (tg) {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor("#000000");
-    tg.setBackgroundColor("#000000");
+    tg.setHeaderColor("#020105");
+    tg.setBackgroundColor("#020105");
   }
 } catch (_) {}
 
-function haptic(type = "light") {
+function haptic(mode = "light") {
   try {
     if (tg && tg.HapticFeedback) {
-      if (type === "success") tg.HapticFeedback.notificationOccurred("success");
-      else tg.HapticFeedback.impactOccurred(type);
+      if (mode === "success") tg.HapticFeedback.notificationOccurred("success");
+      else tg.HapticFeedback.impactOccurred(mode);
     }
   } catch (_) {}
 }
 
-/* ================= КОД ДЛЯ ОКНА СНИЗУ ================= */
-const CODE_SNIPPETS = [
-  {
-    title: "rose.py — bloom()",
-    lines: [
-      `<span class="kw">def</span> <span class="fn">rose_petal</span>(layer, i, u, v, bloom):`,
-      `    phi = <span class="nm">2.39996</span> * layer + <span class="nm">2</span> * math.pi * i / k`,
-      `    tilt = <span class="fn">mix</span>(<span class="nm">0.12</span>, OPEN[layer], <span class="fn">ease</span>(bloom))`,
-      `    curl = LIP_CURL[layer] * (u ** <span class="nm">2.6</span>) * bloom`,
-      `    wrap = v * (WIDTH[layer] / r) * <span class="fn">sin</span>(pi * u)`,
-      `    <span class="kw">return</span> <span class="fn">cyl_to_3d</span>(r, phi + wrap, y - apex)`,
-      ``,
-      `<span class="kw">def</span> <span class="fn">velvet_shade</span>(n, u):`,
-      `    diff = <span class="fn">max</span>(<span class="nm">0.0</span>, <span class="fn">dot</span>(n, LIGHT))`,
-      `    rim = (<span class="nm">1.0</span> - <span class="fn">abs</span>(n.z)) ** <span class="nm">2.2</span> * <span class="nm">0.48</span>`,
-      `    <span class="kw">return</span> (<span class="nm">0.12</span> + <span class="nm">0.78</span> * diff + rim) * (<span class="nm">0.42</span> + <span class="nm">0.58</span> * u)`,
-      ``,
-      `<span class="kw">def</span> <span class="fn">render_rose</span>(screen, t):`,
-      `    <span class="fn">draw_stem_and_leaves</span>(screen, green=<span class="st">"emerald"</span>)`,
-      `    <span class="fn">draw_petals</span>(layers=<span class="nm">5</span>, glow=<span class="nm">0.62</span>)`,
-      `<span class="cm"># роза для ${CONFIG.girlName} 🌹</span>`
-    ]
-  },
-  {
-    title: "butterfly.py — flutter()",
-    lines: [
-      `<span class="kw">def</span> <span class="fn">wing_radius</span>(theta):`,
-      `    <span class="kw">return</span> math.<span class="fn">exp</span>(math.<span class="fn">sin</span>(theta)) - <span class="nm">2</span> * math.<span class="fn">cos</span>(<span class="nm">4</span> * theta)`,
-      ``,
-      `<span class="kw">def</span> <span class="fn">butterfly_3d</span>(theta, s, t, side):`,
-      `    flap = <span class="nm">0.28</span> + <span class="nm">0.68</span> * math.<span class="fn">sin</span>(t * <span class="nm">4.0</span>)`,
-      `    r = <span class="fn">wing_radius</span>(theta) * s`,
-      `    wx = side * r * math.<span class="fn">cos</span>(theta) * math.<span class="fn">cos</span>(flap)`,
-      `    wz = r * math.<span class="fn">cos</span>(theta) * math.<span class="fn">sin</span>(flap)`,
-      `    <span class="kw">return</span> <span class="fn">Vec3</span>(wx, -r * math.<span class="fn">sin</span>(theta), wz)`,
-      `<span class="cm"># нежная как ты 🦋</span>`
-    ]
-  },
-  {
-    title: "heart.py — pulse()",
-    lines: [
-      `<span class="kw">def</span> <span class="fn">heartbeat</span>(t):`,
-      `    lub = <span class="fn">max</span>(<span class="nm">0</span>, math.<span class="fn">sin</span>(t * <span class="nm">3.1</span>)) ** <span class="nm">6</span> * <span class="nm">0.12</span>`,
-      `    dub = <span class="fn">max</span>(<span class="nm">0</span>, math.<span class="fn">sin</span>(t * <span class="nm">3.1</span> - <span class="nm">0.55</span>)) ** <span class="nm">8</span> * <span class="nm">0.07</span>`,
-      `    <span class="kw">return</span> <span class="nm">1.0</span> + lub + dub`,
-      ``,
-      `<span class="kw">def</span> <span class="fn">heart_3d</span>(u, s, side):`,
-      `    x = <span class="nm">16</span> * math.<span class="fn">sin</span>(u) ** <span class="nm">3</span> * s`,
-      `    y = -(<span class="nm">13</span> * math.<span class="fn">cos</span>(u) - <span class="nm">5</span> * math.<span class="fn">cos</span>(<span class="nm">2</span> * u)) * s`,
-      `    z = side * math.<span class="fn">sqrt</span>(<span class="nm">1</span> - s * s) * <span class="nm">8.5</span>`,
-      `    <span class="kw">return</span> <span class="fn">Vec3</span>(x, y, z) * <span class="fn">heartbeat</span>(t)`,
-      `<span class="cm"># для ${CONFIG.girlName} ❤️</span>`
-    ]
-  },
-  {
-    title: "galaxy.py — cosmos()",
-    lines: [
-      `<span class="kw">def</span> <span class="fn">saturn_rings</span>(r, theta, tilt=<span class="nm">0.42</span>):`,
-      `    x = r * math.<span class="fn">cos</span>(theta)`,
-      `    y = r * math.<span class="fn">sin</span>(theta) * math.<span class="fn">sin</span>(tilt)`,
-      `    z = r * math.<span class="fn">sin</span>(theta) * math.<span class="fn">cos</span>(tilt)`,
-      `    <span class="kw">return</span> <span class="fn">project</span>(x, y, z)`,
-      ``,
-      `<span class="kw">def</span> <span class="fn">universe</span>(screen, t):`,
-      `    <span class="fn">render_planet</span>(radius=<span class="nm">0.55</span>, spin=t * <span class="nm">0.5</span>)`,
-      `    <span class="fn">render_rings</span>(inner=<span class="nm">0.78</span>, outer=<span class="nm">1.46</span>)`,
-      `<span class="cm"># ты — вся моя вселенная 🪐</span>`
-    ]
-  }
-];
-
-const codeTitleEl = document.getElementById("codeTitle");
-const codeTrackEl = document.getElementById("codeTrack");
-let currentCodeIdx = -1;
-
-function loadCodeSnippet(idx) {
-  if (idx === currentCodeIdx) return;
-  currentCodeIdx = idx;
-  const sn = CODE_SNIPPETS[idx];
-  codeTitleEl.textContent = sn.title;
-  const all = [...sn.lines, "", ...sn.lines];
-  codeTrackEl.innerHTML = all
-    .map((line, i) => {
-      const num = (i % (sn.lines.length + 1)) + 1;
-      return `<div class="code-line"><span class="ln">${num}</span><span>${line || " "}</span></div>`;
-    })
-    .join("");
-}
-loadCodeSnippet(0);
-
-/* ================= CANVAS + 3D ASCII ENGINE ================= */
-const canvas = document.getElementById("stage");
-const ctx = canvas.getContext("2d", { alpha: false });
-const glowCanvas = document.createElement("canvas");
-const gctx = glowCanvas.getContext("2d");
-
-let W = 0, H = 0, DPR = 1;
-let COLS = 60, ROWS = 52, CELL_W = 8, CELL_H = 11, FONT_SIZE = 10;
-let zbuf, cbuf, colbuf;
-
-function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = Math.floor(W * DPR);
-  canvas.height = Math.floor(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-  glowCanvas.width = Math.max(64, Math.floor(W / 4));
-  glowCanvas.height = Math.max(64, Math.floor(H / 4));
-
-  const minDim = Math.min(W, H);
-  FONT_SIZE = Math.max(8, Math.min(13, Math.round(minDim / 40)));
-  CELL_W = FONT_SIZE * 0.64;
-  CELL_H = FONT_SIZE * 1.02;
-  COLS = Math.ceil(W / CELL_W);
-  ROWS = Math.ceil(H / CELL_H);
-
-  const size = COLS * ROWS;
-  zbuf = new Float32Array(size);
-  cbuf = new Array(size);
-  colbuf = new Array(size);
-}
-window.addEventListener("resize", resize);
-resize();
-
-/* Звёзды + падающие лепестки + всплывающие слова */
-const bgStars = Array.from({ length: 70 }, () => ({
-  x: Math.random(),
-  y: Math.random(),
-  phase: Math.random() * Math.PI * 2,
-  speed: 0.8 + Math.random() * 1.8,
-  ch: Math.random() < 0.28 ? "✦" : "·"
-}));
-
-let petalsEnabled = true;
-const fallingPetals = Array.from({ length: 28 }, () => ({
-  x: Math.random(),
-  y: Math.random(),
-  vy: 0.04 + Math.random() * 0.06,
-  vx: (Math.random() - 0.5) * 0.03,
-  sway: 0.015 + Math.random() * 0.025,
-  phase: Math.random() * Math.PI * 2,
-  size: 4 + Math.random() * 5,
-  rot: Math.random() * Math.PI * 2,
-  vrot: (Math.random() - 0.5) * 2.2
-}));
-
-let particles = [];
-let floatingWords = [];
-let whisperIdx = 0;
-
-function spawnBurst(x, y, count = 26) {
-  const pal = PALETTES[paletteIdx];
-  const chars = "♥✦♡*❀";
-  for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const spd = 45 + Math.random() * 165;
-    particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 22,
-      ch: chars[Math.floor(Math.random() * chars.length)],
-      color: Math.random() < 0.45 ? pal.accent : pal.dot,
-      life: 1.0,
-      decay: 0.72 + Math.random() * 0.65,
-      phase: Math.random() * 6.28
-    });
-  }
-  const text = CONFIG.tapWhispers[whisperIdx++ % CONFIG.tapWhispers.length];
-  floatingWords.push({
-    x: clamp(x, 70, W - 70),
-    y: clamp(y - 14, 70, H - 150),
-    vy: -32,
-    text,
-    life: 1.0
-  });
+/* Определяем стартовую сцену (если открыто через ?startapp=ring) */
+function getInitialScene() {
+  try {
+    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+    const urlParam = new URLSearchParams(location.search).get("scene") || "";
+    const key = (startParam || urlParam).toLowerCase();
+    if (key.includes("ring") || key.includes("box")) return 1;
+  } catch (_) {}
+  return 0;
 }
 
-function spawnDissolveFromBuffer() {
-  particles = [];
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const idx = y * COLS + x;
-      if (cbuf[idx]) {
-        const px = x * CELL_W;
-        const py = y * CELL_H;
-        const dx = px - W * 0.5;
-        const dy = py - H * 0.41;
-        const dist = Math.hypot(dx, dy) + 1;
-        const push = 35 + Math.random() * 95;
-        particles.push({
-          x: px,
-          y: py,
-          vx: (dx / dist) * push + (Math.random() - 0.5) * 60,
-          vy: (dy / dist) * push - 20 + (Math.random() - 0.5) * 60,
-          ch: cbuf[idx],
-          color: colbuf[idx],
-          life: 0.9 + Math.random() * 0.4,
-          decay: 0.55 + Math.random() * 0.35,
-          phase: Math.random() * 6.28
-        });
-      }
+/* ================= WEBGL ENGINE ================= */
+const canvas = document.getElementById("gl");
+const gl = canvas.getContext("webgl", {
+  antialias: false,
+  alpha: false,
+  powerPreference: "high-performance"
+});
+
+if (!gl) {
+  document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ffb3d9'>Обнови Telegram, чтобы увидеть 3D-графику WebGL 🌹</div>";
+  throw new Error("No WebGL");
+}
+
+const VS = `
+precision highp float;
+
+attribute vec3 aPosClosed;
+attribute vec3 aPosOpen;
+attribute vec3 aColor;   // x: grad(0..1), y: brightness, z: mat(0=velvet/petal, 1=emerald, 2=metal, 3=diamond, 4=magic)
+attribute vec4 aMeta;    // x: partId/stagger, y: size, z: rand1, w: rand2
+
+uniform float uTime;
+uniform float uScene;      // 0 = Rose, 1 = Ring Box
+uniform float uOpen;       // 0 = closed, 1 = open
+uniform float uTrans;      // 0 = formed, 1 = swirling starlight transition
+uniform float uDpr;
+uniform float uAspect;
+uniform float uCamDist;
+uniform vec2  uCamRot;
+
+uniform vec3 uColA;
+uniform vec3 uColB;
+uniform vec3 uColMetal;
+uniform vec3 uColAcc;
+
+uniform vec2  uWaveOrigin;
+uniform float uWaveAge;
+
+varying vec3  vColor;
+varying float vAlpha;
+varying float vSparkle;
+
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+void main() {
+  float part = aMeta.x;
+  float sz   = aMeta.y;
+  float r1   = aMeta.z;
+  float r2   = aMeta.w;
+  float mat  = aColor.z;
+
+  vec3 pos = aPosClosed;
+  float alphaMul = 1.0;
+  float extraGlow = 0.0;
+  vSparkle = 0.0;
+
+  /* ========== СЦЕНА 0: РОЗА (РАСЦВЕТАЕТ И ЗАКРЫВАЕТСЯ) ========== */
+  if (uScene < 0.5) {
+    if (part < -0.5) {
+      // Стебель, шипы и листья — лёгкое живое покачивание
+      pos = aPosClosed;
+      float sway = sin(uTime * 1.15) * 0.018 * clamp(pos.y + 1.2, 0.0, 1.5);
+      pos.x += sway;
+    } else if (part <= 1.1) {
+      // Лепестки и чашелистики — волнообразное раскрытие и закрытие
+      float stagger = part;
+      float localOpen = clamp((uOpen - stagger * 0.44) / (1.0 - stagger * 0.44), 0.0, 1.0);
+      float ease = localOpen * localOpen * (3.0 - 2.0 * localOpen);
+
+      pos = mix(aPosClosed, aPosOpen, ease);
+      // Изящная дуга при движении лепестков
+      float midArc = sin(ease * 3.14159265);
+      pos.y += midArc * 0.045 * (1.0 - stagger * 0.7);
+
+      // Лёгкое дыхание цветка в раскрытом состоянии
+      float breath = 1.0 + sin(uTime * 1.6 + pos.y * 2.5 + r1 * 2.0) * 0.012 * ease;
+      pos.xz *= breath;
+      // Едва заметное покачивание бутона вместе со стеблем
+      pos.x += sin(uTime * 1.15) * 0.022;
+      extraGlow += midArc * 0.25;
+    } else {
+      // Падающие лепестки и светящаяся аура вокруг розы
+      float cycle = fract(r2 - uTime * (0.045 + r1 * 0.035));
+      pos.x = aPosClosed.x + sin(uTime * 0.8 + r1 * 6.28) * 0.14;
+      pos.y = -1.35 + cycle * 2.65;
+      pos.z = aPosClosed.z + cos(uTime * 0.7 + r2 * 6.28) * 0.14;
+      pos.xz = rot2(uTime * 0.14) * pos.xz;
+      alphaMul = sin(cycle * 3.14159265) * 0.85;
     }
   }
-}
+  /* ========== СЦЕНА 1: КОРОБОЧКА С КОЛЕЧКОМ ========== */
+  else {
+    float openEase = uOpen * uOpen * (3.0 - 2.0 * uOpen);
 
-/* ================= 3D МАТЕМАТИКА ================= */
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const mix = (a, b, t) => a + (b - a) * t;
-const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    if (part < 0.5) {
+      // 0: Бархатное основание коробочки и подушечка
+      pos = aPosClosed;
+    } else if (part < 1.5) {
+      // 1: Откидная крышка — точное вращение на петлях (y=-0.04, z=-0.54)
+      vec3 hinge = vec3(0.0, -0.04, -0.54);
+      vec3 rel = aPosClosed - hinge;
+      float lidAng = openEase * 1.84; // ~105.5 градусов — идеально открыта!
+      float c = cos(lidAng), s = sin(lidAng);
+      pos.x = aPosClosed.x;
+      pos.y = hinge.y + rel.y * c + rel.z * s;
+      pos.z = hinge.z - rel.y * s + rel.z * c;
 
-function rot3D(x, y, z, rx, ry) {
-  const cy = Math.cos(ry), sy = Math.sin(ry);
-  const x1 = x * cy + z * sy;
-  const z1 = -x * sy + z * cy;
-  const cx = Math.cos(rx), sx = Math.sin(rx);
-  const y2 = y * cx - z1 * sx;
-  const z2 = y * sx + z1 * cx;
-  return [x1, y2, z2];
-}
-
-const LIGHT = (() => {
-  const lx = -0.45, ly = -0.72, lz = 0.52;
-  const len = Math.hypot(lx, ly, lz);
-  return [lx / len, ly / len, lz / len];
-})();
-
-function shadeNormal(nx, ny, nz) {
-  const len = Math.hypot(nx, ny, nz) || 1;
-  nx /= len; ny /= len; nz /= len;
-  if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
-  const diff = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-  const rim = Math.pow(1 - Math.abs(nz), 2.1) * 0.45;
-  return clamp(0.12 + 0.78 * diff + rim, 0, 1.15);
-}
-
-function greenShade(b) {
-  const k = clamp(b, 0, 1);
-  return `rgb(${Math.round(mix(10, 95, k * k))},${Math.round(mix(48, 225, k))},${Math.round(mix(24, 125, k))})`;
-}
-
-function clearBuffers() {
-  zbuf.fill(-9999);
-  cbuf.fill(null);
-}
-
-function put3D(x, y, z, b, scene, overrideChar = null, overrideColor = null) {
-  const fov = 3.25;
-  const dist = 3.2;
-  const scale = Math.min(W, H * 0.72) * 0.43;
-  const p = fov / (dist - z);
-  if (p <= 0) return;
-  const sx = W * 0.5 + x * p * scale;
-  const sy = H * 0.40 + y * p * scale;
-  const gx = Math.floor(sx / CELL_W);
-  const gy = Math.floor(sy / CELL_H);
-  if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return;
-  const idx = gy * COLS + gx;
-  if (z > zbuf[idx]) {
-    zbuf[idx] = z;
-    const word = CONFIG.words[scene];
-    cbuf[idx] = overrideChar || word[(gx + gy * 3) % word.length];
-    colbuf[idx] = overrideColor || PALETTES[paletteIdx].shade(clamp(b, 0, 1));
+      // Скрытое сердечко на внутренней стороне крышки загорается при открытии
+      if (mat > 3.5) {
+        alphaMul = smoothstep(0.22, 0.85, openEase);
+        extraGlow += alphaMul * 0.45;
+      }
+    } else if (part < 2.5) {
+      // 2: Кольцо с бриллиантом — мягко приподнимается и презентует грани
+      float lift = smoothstep(0.18, 0.96, openEase);
+      vec3 pivot = vec3(0.0, 0.0, 0.02);
+      vec3 rel = aPosClosed - pivot;
+      // Плавное дополнительное покручивание колечка в открытой коробочке
+      float ringSpin = sin(uTime * 1.15) * 0.42 * lift;
+      rel.xz = rot2(ringSpin) * rel.xz;
+      pos = pivot + rel;
+      pos.y += lift * 0.25 + sin(uTime * 2.0) * 0.015 * lift;
+      extraGlow += lift * 0.35;
+    } else if (part < 3.5) {
+      // 3: Волшебный свет и восходящие искорки из открытой коробочки
+      float show = smoothstep(0.15, 0.82, openEase);
+      float drift = fract(r2 + uTime * (0.14 + r1 * 0.14));
+      pos = mix(aPosClosed, aPosOpen, drift);
+      pos.x += sin(uTime * 1.8 + r1 * 6.28) * 0.06 * drift;
+      pos.z += cos(uTime * 1.6 + r2 * 6.28) * 0.06 * drift;
+      alphaMul = show * sin(drift * 3.14159265) * 0.95;
+    } else {
+      // 4: Люксовая золотая звёздная пыль вокруг коробочки
+      pos = aPosClosed;
+      pos.xz = rot2(uTime * 0.12) * pos.xz;
+      pos.y += sin(uTime * 0.9 + r1 * 6.28) * 0.09;
+      alphaMul = 0.72;
+    }
   }
+
+  /* ========== ВИХРЕВОЙ ПЕРЕХОД / ПОЯВЛЕНИЕ НА ГЛАЗАХ ========== */
+  if (uTrans > 0.001) {
+    float tr = uTrans * uTrans * (3.0 - 2.0 * uTrans);
+    float swirlAng = tr * (2.6 + r1 * 3.2) * (r2 > 0.5 ? 1.0 : -1.0);
+    pos.xz = rot2(swirlAng) * pos.xz;
+    vec3 explodeDir = normalize(vec3(r1 - 0.5, r2 - 0.5, fract(r1 * 7.3) - 0.5) + 0.001);
+    pos += explodeDir * tr * (1.8 + r1 * 1.6);
+    alphaMul *= (1.0 - tr * 0.88);
+    extraGlow += sin(tr * 3.14159265) * 0.85;
+  }
+
+  /* ========== КАМЕРА ========== */
+  vec3 camPos = pos;
+  camPos.xz = rot2(uCamRot.y) * camPos.xz;
+  camPos.yz = rot2(uCamRot.x) * camPos.yz;
+
+  float zDist = uCamDist - camPos.z;
+  float fov = 2.22;
+  vec2 ndc = vec2(camPos.x / uAspect, camPos.y) * (fov / max(0.45, zDist));
+
+  /* ========== УДАРНАЯ ВОЛНА ПО ТАПУ ========== */
+  float waveGlow = 0.0;
+  if (uWaveAge < 1.5) {
+    vec2 diff = ndc - uWaveOrigin;
+    diff.x *= uAspect;
+    float d = length(diff);
+    float radius = uWaveAge * 1.25;
+    float ring = exp(-pow((d - radius) * 7.5, 2.0)) * max(0.0, 1.0 - uWaveAge / 1.45);
+    vec2 dir = d > 0.001 ? normalize(diff) : vec2(0.0, 1.0);
+    ndc += vec2(dir.x / uAspect, dir.y) * ring * 0.14;
+    waveGlow = ring * 1.15;
+  }
+
+  float depthClip = clamp((camPos.z + 2.6) / 5.2, 0.0, 1.0);
+  gl_Position = vec4(ndc, 1.0 - depthClip * 2.0, 1.0);
+
+  /* ========== МАТЕРИАЛЫ И ЦВЕТ ========== */
+  vec3 col = mix(uColA, uColB, clamp(aColor.x, 0.0, 1.0));
+  float twinkle = 0.84 + 0.20 * sin(uTime * (2.0 + r1 * 2.8) + r2 * 6.28);
+
+  if (mat > 0.5 && mat < 1.5) {
+    // 1: Изумрудный стебель и листья розы
+    col = mix(vec3(0.04, 0.28, 0.12), vec3(0.28, 0.88, 0.44), clamp(aColor.x, 0.0, 1.0));
+  } else if (mat >= 1.5 && mat < 2.5) {
+    // 2: Благородный металл (золото / розовое золото / платина) с металлическим бликом
+    float sheen = 0.78 + 0.42 * pow(0.5 + 0.5 * sin(uCamRot.y * 2.5 + pos.x * 5.0 + pos.y * 4.0 + uTime * 1.4), 3.0);
+    col = uColMetal * sheen;
+    twinkle = 1.0;
+  } else if (mat >= 2.5 && mat < 3.5) {
+    // 3: Бриллиант и хрустальные капельки росы — с призматическим огнём и звёздными бликами!
+    float glintPhase = uTime * 4.2 + r1 * 25.0 + uCamRot.y * 4.0;
+    float glint = pow(max(0.0, sin(glintPhase)), 10.0);
+    // Призматические радужные отблески (голубой / розовый / золотой)
+    vec3 prism = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.18) + r2 * 6.28 + uTime * 2.6 + uCamRot.y * 3.0);
+    col = mix(vec3(0.95, 0.98, 1.0), prism, 0.28 + glint * 0.28);
+    extraGlow += glint * 1.15;
+    vSparkle = 0.35 + glint * 1.15;
+    sz *= (1.0 + glint * 1.35);
+    twinkle = 1.0;
+  } else if (mat >= 3.5) {
+    // 4: Волшебное сияние / скрытое сердечко / золотая аура
+    col = mix(uColB, uColAcc, clamp(aColor.x, 0.0, 1.0));
+    vSparkle = 0.28;
+  }
+
+  vColor = col * (aColor.y * twinkle + extraGlow * 0.55 + waveGlow * 0.75) + vec3(extraGlow * 0.28 + waveGlow * 0.32);
+  vAlpha = alphaMul * clamp(0.42 + aColor.y * 0.62, 0.14, 1.0);
+
+  float pSize = sz * (3.2 / max(0.75, zDist)) * uDpr * (1.0 + waveGlow * 0.75);
+  gl_PointSize = clamp(pSize, 1.4, 28.0 * uDpr);
+}
+`;
+
+const FS = `
+precision highp float;
+varying vec3  vColor;
+varying float vAlpha;
+varying float vSparkle;
+
+void main() {
+  vec2 uv = gl_PointCoord - 0.5;
+  float d = length(uv);
+  if (d > 0.5) discard;
+
+  float fade = smoothstep(0.5, 0.14, d);
+  float core = exp(-d * d * 28.0);
+  float halo = exp(-d * d * 7.0) * 0.50;
+
+  // 4-лучевой бриллиантовый звёздный блик
+  float star = (exp(-abs(uv.x) * 26.0) * exp(-abs(uv.y) * 5.2)
+              + exp(-abs(uv.y) * 26.0) * exp(-abs(uv.x) * 5.2)) * 0.95;
+
+  float intensity = (core + halo + star * vSparkle) * fade;
+  gl_FragColor = vec4(vColor * intensity, intensity * vAlpha);
+}
+`;
+
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
 }
 
-/* ================= СЦЕНА 0: РОСКОШНАЯ 3D-РОЗА СО СТЕБЛЕМ И ЛИСТЬЯМИ ================= */
-const ROSE_LAYERS = [
-  // [кол-во лепестков, базовый радиус, длина, ширина, угол раскрытия, загиб края]
-  [5,  0.04, 0.36, 0.25, 0.20, 0.14],
-  [6,  0.09, 0.46, 0.32, 0.40, 0.28],
-  [8,  0.14, 0.56, 0.40, 0.66, 0.44],
-  [10, 0.19, 0.65, 0.47, 0.92, 0.60],
-  [11, 0.24, 0.73, 0.52, 1.15, 0.72]
-];
+const prog = gl.createProgram();
+gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
 
-function rosePetalPoint(l, cfg, i, u, v, bloom) {
-  const [k, r0, len, width, openAng, lipCurl] = cfg;
-  // Внешние слои раскрываются чуть раньше, центр остаётся плотным бутоном
-  const lb = easeOutCubic(clamp(bloom * 1.32 - (4 - l) * 0.08, 0, 1));
-  const phi0 = (Math.PI * 2 * i) / k + l * 2.39996;
+const loc = {
+  aPosClosed: gl.getAttribLocation(prog, "aPosClosed"),
+  aPosOpen:   gl.getAttribLocation(prog, "aPosOpen"),
+  aColor:     gl.getAttribLocation(prog, "aColor"),
+  aMeta:      gl.getAttribLocation(prog, "aMeta"),
 
-  // Угол наклона лепестка + характерный для розы отгиб верхнего края наружу
-  const baseTilt = mix(0.08 + l * 0.04, openAng, lb);
-  const theta = baseTilt * Math.pow(u, 0.85) + lipCurl * lb * Math.pow(u, 2.7);
-  const s = u * len;
+  uTime:       gl.getUniformLocation(prog, "uTime"),
+  uScene:      gl.getUniformLocation(prog, "uScene"),
+  uOpen:       gl.getUniformLocation(prog, "uOpen"),
+  uTrans:      gl.getUniformLocation(prog, "uTrans"),
+  uDpr:        gl.getUniformLocation(prog, "uDpr"),
+  uAspect:     gl.getUniformLocation(prog, "uAspect"),
+  uCamDist:    gl.getUniformLocation(prog, "uCamDist"),
+  uCamRot:     gl.getUniformLocation(prog, "uCamRot"),
+  uColA:       gl.getUniformLocation(prog, "uColA"),
+  uColB:       gl.getUniformLocation(prog, "uColB"),
+  uColMetal:   gl.getUniformLocation(prog, "uColMetal"),
+  uColAcc:     gl.getUniformLocation(prog, "uColAcc"),
+  uWaveOrigin: gl.getUniformLocation(prog, "uWaveOrigin"),
+  uWaveAge:    gl.getUniformLocation(prog, "uWaveAge")
+};
 
-  const yBase = 0.08;
-  const spineR = r0 + s * Math.sin(theta * 0.82) + lipCurl * lb * 0.12 * u * u * u;
-  const spineY = yBase - s * Math.cos(theta * 0.76) + lipCurl * lb * 0.13 * u * u * u + l * 0.02;
+/* ================= ГЕНЕРАТОР 22 000 ЧАСТИЦ ================= */
+const COUNT = 22000;
+const TAU = Math.PI * 2;
+const rand = () => Math.random();
 
-  // Широкий округлый верх лепестка, сужающийся к основанию
-  const uShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.68)), 0.52);
-  // Обворачивание вокруг центрального бутона
-  const dPhi = v * (width / Math.max(0.22, spineR)) * uShape * 0.78;
-  const phi = phi0 + dPhi;
+function createSceneBuilder() {
+  const posClosed = new Float32Array(COUNT * 3);
+  const posOpen   = new Float32Array(COUNT * 3);
+  const color     = new Float32Array(COUNT * 3);
+  const meta      = new Float32Array(COUNT * 4);
+  let idx = 0;
 
-  // Чашеобразный изгиб и нежный «носик» в центре верхнего края лепестка
-  const cup = -(1 - v * v) * 0.055 * uShape + Math.pow(u, 3.2) * (1 - 0.65 * v * v) * 0.095 * lb;
-  const rFinal = Math.max(0.01, spineR + cup);
-  const apex = Math.pow(u, 2.4) * (1 - v * v) * 0.065;
+  return {
+    add(cx, cy, cz, ox, oy, oz, grad, bright, mat, part, sz) {
+      if (idx >= COUNT) return;
+      const i3 = idx * 3;
+      const i4 = idx * 4;
+      posClosed[i3]     = cx;
+      posClosed[i3 + 1] = cy;
+      posClosed[i3 + 2] = cz;
+      posOpen[i3]       = ox;
+      posOpen[i3 + 1]   = oy;
+      posOpen[i3 + 2]   = oz;
+      color[i3]         = grad;
+      color[i3 + 1]     = bright;
+      color[i3 + 2]     = mat;
+      meta[i4]          = part;
+      meta[i4 + 1]      = sz;
+      meta[i4 + 2]      = rand();
+      meta[i4 + 3]      = rand();
+      idx++;
+    },
+    left() { return COUNT - idx; },
+    build() { return { posClosed, posOpen, color, meta }; }
+  };
+}
 
-  return [
-    rFinal * Math.cos(phi),
-    spineY - apex + v * v * 0.035 * u,
-    rFinal * Math.sin(phi)
+/* ================= СЦЕНА 0: ЖИВАЯ 3D-РОЗА (БУТОН <-> ПОЛНЫЙ ЦВЕТ) ================= */
+function genRose() {
+  const b = createSceneBuilder();
+
+  // 1. Изящный изогнутый стебель (1400)
+  for (let i = 0; i < 1400; i++) {
+    const t = rand();
+    const y = -1.24 + t * 1.24;
+    const cx = Math.sin(t * 2.7) * 0.075;
+    const cz = Math.cos(t * 2.0) * 0.04;
+    const a = rand() * TAU;
+    const rad = 0.036 * (0.78 + 0.22 * rand()) * (1.0 - 0.14 * t);
+    const x = cx + Math.cos(a) * rad;
+    const z = cz + Math.sin(a) * rad;
+    b.add(x, y, z, x, y, z, 0.25 + 0.65 * t, 0.72 + 0.22 * Math.cos(a), 1.0, -1.0, 2.0 + rand() * 0.9);
+  }
+
+  // 2. Аккуратные шипы на стебле (200)
+  const thorns = [
+    { t: 0.26, a: 0.4 }, { t: 0.44, a: 2.8 },
+    { t: 0.62, a: -1.1 }, { t: 0.79, a: 1.9 }
   ];
-}
-
-function renderRose(st, rx, ry) {
-  const bloom = clamp((st - 0.25) / 4.2, 0, 1);
-  // Лёгкий наклон к зрителю, чтобы видеть и вихрь лепестков сверху, и весь бутон со стеблем
-  const autoRx = -0.46 + Math.sin(st * 0.45) * 0.10 + rx;
-  const autoRy = st * 0.36 + ry;
-  const eps = 0.025;
-
-  // 1. Лепестки розы (5 слоёв)
-  for (let l = 0; l < ROSE_LAYERS.length; l++) {
-    const cfg = ROSE_LAYERS[l];
-    const k = cfg[0];
-    const uSteps = l < 2 ? 12 : 15;
-    const vSteps = l < 2 ? 5 : 6;
-
-    for (let i = 0; i < k; i++) {
-      for (let ui = 1; ui <= uSteps; ui++) {
-        const u = ui / uSteps;
-        for (let vi = -vSteps; vi <= vSteps; vi++) {
-          const v = vi / vSteps;
-          const p0 = rosePetalPoint(l, cfg, i, u, v, bloom);
-          const pu = rosePetalPoint(l, cfg, i, Math.min(1, u + eps), v, bloom);
-          const pv = rosePetalPoint(l, cfg, i, u, v + eps, bloom);
-
-          const ux = pu[0] - p0[0], uy = pu[1] - p0[1], uz = pu[2] - p0[2];
-          const vx = pv[0] - p0[0], vy = pv[1] - p0[1], vz = pv[2] - p0[2];
-          const nx = uy * vz - uz * vy;
-          const ny = uz * vx - ux * vz;
-          const nz = ux * vy - uy * vx;
-
-          const rp = rot3D(p0[0], p0[1], p0[2], autoRx, autoRy);
-          const rn = rot3D(nx, ny, nz, autoRx, autoRy);
-          // Бархатная глубина в центре + светящийся край лепестков
-          const edgeGlow = Math.pow(u, 2.2) * 0.28 + (1 - Math.abs(v)) * 0.08;
-          const depth = 0.36 + 0.64 * Math.pow(u, 0.72);
-          const b = shadeNormal(rn[0], rn[1], rn[2]) * depth + edgeGlow;
-          put3D(rp[0], rp[1], rp[2], b, 0);
-        }
-      }
+  for (const th of thorns) {
+    const by = -1.24 + th.t * 1.24;
+    const bcx = Math.sin(th.t * 2.7) * 0.075;
+    const bcz = Math.cos(th.t * 2.0) * 0.04;
+    for (let i = 0; i < 50; i++) {
+      const u = rand();
+      const spread = (1 - u) * 0.02;
+      const r = 0.032 + u * 0.075;
+      const x = bcx + Math.cos(th.a) * r + (rand() - 0.5) * spread;
+      const y = by - u * 0.03 + (rand() - 0.5) * spread;
+      const z = bcz + Math.sin(th.a) * r + (rand() - 0.5) * spread;
+      b.add(x, y, z, x, y, z, 0.5 + 0.4 * u, 0.75, 1.0, -1.0, 1.7);
     }
   }
 
-  // 2. Зелёная чашечка (5 чашелистиков под бутоном)
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + 0.3;
-    for (let ui = 1; ui <= 8; ui++) {
-      const u = ui / 8;
-      const r = 0.08 + u * 0.26;
-      const y = 0.14 + u * 0.14 - Math.sin(u * Math.PI) * 0.05;
-      for (let vi = -1; vi <= 1; vi++) {
-        const phi = a + vi * 0.12 * (1 - u * 0.7);
-        const rp = rot3D(r * Math.cos(phi), y, r * Math.sin(phi), autoRx, autoRy);
-        put3D(rp[0], rp[1], rp[2], 0.55 + 0.35 * u, 0, "🌿"[0], greenShade(0.45 + 0.4 * u));
-      }
-    }
-  }
-
-  // 3. Объёмный стебель с плавным изгибом
-  for (let si = 0; si <= 34; si++) {
-    const t = si / 34;
-    const sy = 0.15 + t * 0.96;
-    const cx = Math.sin(t * 2.5) * 0.055;
-    const cz = Math.cos(t * 1.9) * 0.03;
-    const rad = 0.042 * (1 - 0.18 * t);
-    for (let ai = 0; ai < 8; ai++) {
-      const a = (ai / 8) * Math.PI * 2;
-      const nx = Math.cos(a), nz = Math.sin(a);
-      const rp = rot3D(cx + rad * nx, sy, cz + rad * nz, autoRx, autoRy);
-      const rn = rot3D(nx, 0, nz, autoRx, autoRy);
-      const b = shadeNormal(rn[0], rn[1], rn[2]);
-      put3D(rp[0], rp[1], rp[2], b, 0, "|", greenShade(b));
-    }
-  }
-
-  // 4. Два резных листа на стебле
+  // 3. Два резных листа с прожилкой (1500)
   const leaves = [
-    { y0: 0.48, dir: 1, yaw: 0.25 },
-    { y0: 0.70, dir: -1, yaw: -0.4 }
+    { y0: -0.48, dir: 1, yaw: 0.34, scale: 1.0 },
+    { y0: -0.80, dir: -1, yaw: -0.48, scale: 0.92 }
   ];
   for (const lf of leaves) {
-    for (let ui = 1; ui <= 13; ui++) {
-      const u = ui / 13;
-      const wMax = 0.16 * Math.sin(Math.PI * Math.pow(u, 0.72));
-      for (let vi = -4; vi <= 4; vi++) {
-        const v = vi / 4;
-        const lx = lf.dir * (0.04 + u * 0.52);
-        const ly = lf.y0 - u * 0.12 + u * u * 0.18 + Math.abs(v) * 0.03;
-        const lz = v * wMax + Math.sin(lf.yaw) * u * 0.25;
-        const rp = rot3D(lx, ly, lz, autoRx, autoRy);
-        const rn = rot3D(0.2 * lf.dir, -0.85, 0.45, autoRx, autoRy);
-        const b = shadeNormal(rn[0], rn[1], rn[2]) * (0.65 + 0.35 * u);
-        put3D(rp[0], rp[1], rp[2], b, 0, null, greenShade(b));
-      }
+    for (let i = 0; i < 750; i++) {
+      const u = Math.pow(rand(), 0.74);
+      const v = (rand() - 0.5) * 2.0;
+      const wMax = 0.20 * lf.scale * Math.sin(Math.PI * Math.pow(u, 0.68));
+      const lx = lf.dir * (0.04 + u * 0.64 * lf.scale);
+      const ly = lf.y0 + u * 0.16 - u * u * 0.24 + (1 - Math.abs(v)) * 0.035;
+      const lz = v * wMax + Math.sin(lf.yaw) * u * 0.28;
+      const isVein = Math.abs(v) < 0.08 || Math.abs(v) > 0.86;
+      b.add(lx, ly, lz, lx, ly, lz, u * 0.8 + (isVein ? 0.25 : 0), isVein ? 0.95 : 0.62, 1.0, -1.0, 1.9 + rand() * 0.9);
     }
   }
+
+  // 4. 5 чашелистиков: обнимают закрытый бутон и красиво отгибаются вниз при раскрытии (700)
+  for (let s = 0; s < 5; s++) {
+    const baseA = (s / 5) * TAU + 0.35;
+    for (let i = 0; i < 140; i++) {
+      const u = rand();
+      const v = (rand() - 0.5) * 2.0;
+      const phi = baseA + v * 0.17 * (1 - u * 0.75);
+
+      // Закрытое положение — прижаты к бутону вверх
+      const cr = 0.06 + Math.sin(u * Math.PI * 0.65) * 0.18;
+      const cy = -0.02 + u * 0.42;
+
+      // Открытое положение — элегантно отогнуты вниз под цветком
+      const or = 0.06 + u * 0.34;
+      const oy = -0.02 + Math.sin(u * Math.PI) * 0.06 - u * u * 0.22;
+
+      b.add(
+        Math.cos(phi) * cr, cy, Math.sin(phi) * cr,
+        Math.cos(phi) * or, oy, Math.sin(phi) * or,
+        0.35 + 0.6 * u, 0.82, 1.0, 0.0, 1.9 + rand() * 0.7
+      );
+    }
+  }
+
+  // 5. 6 СЛОЁВ ЛЕПЕСТКОВ РОЗЫ (15 600 частиц!)
+  const layers = [
+    { k: 5,  r0C: 0.02, r0O: 0.04, len: 0.40, w: 0.26, cA: 0.06, cC: -0.05, oA: 0.28, oC: 0.14, yOff: 0.000, pts: 1400, stag: 0.54 },
+    { k: 7,  r0C: 0.04, r0O: 0.08, len: 0.51, w: 0.34, cA: 0.10, cC: -0.06, oA: 0.52, oC: 0.30, yOff: 0.015, pts: 2000, stag: 0.44 },
+    { k: 9,  r0C: 0.06, r0O: 0.13, len: 0.62, w: 0.42, cA: 0.14, cC: -0.07, oA: 0.80, oC: 0.48, yOff: 0.030, pts: 2500, stag: 0.33 },
+    { k: 11, r0C: 0.08, r0O: 0.18, len: 0.73, w: 0.50, cA: 0.18, cC: -0.08, oA: 1.08, oC: 0.66, yOff: 0.045, pts: 3000, stag: 0.22 },
+    { k: 13, r0C: 0.10, r0O: 0.23, len: 0.83, w: 0.56, cA: 0.22, cC: -0.08, oA: 1.32, oC: 0.82, yOff: 0.060, pts: 3300, stag: 0.11 },
+    { k: 14, r0C: 0.12, r0O: 0.27, len: 0.91, w: 0.62, cA: 0.26, cC: -0.09, oA: 1.54, oC: 0.96, yOff: 0.075, pts: 3400, stag: 0.00 }
+  ];
+
+  function petalPt(L, li, pi, u, v, isOpen) {
+    const phi0 = (pi / L.k) * TAU + li * 2.39996;
+    const openAng = isOpen ? L.oA : L.cA;
+    const curl    = isOpen ? L.oC : L.cC;
+    const r0      = isOpen ? L.r0O : L.r0C;
+    const len     = L.len * (isOpen ? 1.0 : 0.76);
+    const width   = L.w * (isOpen ? 1.0 : 0.76);
+
+    const theta = openAng * Math.pow(u, 0.85) + curl * Math.pow(u, 2.5);
+    const s = u * len;
+    const spineR = r0 + s * Math.sin(theta * 0.84) + (isOpen ? curl * 0.12 * u * u * u : 0);
+    const spineY = 0.02 + s * Math.cos(theta * 0.78) - (isOpen ? curl * 0.13 * u * u * u : 0) - L.yOff;
+
+    const uShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.63)), 0.48);
+    const dPhi = v * (width / Math.max(0.18, spineR)) * uShape * 0.84;
+    const phi = phi0 + dPhi;
+
+    const cup = -(1 - v * v) * 0.055 * uShape + (isOpen ? Math.pow(u, 2.8) * (1 - 0.55 * v * v) * 0.088 : -Math.pow(u, 2.0) * 0.032);
+    const rFin = Math.max(0.015, spineR + cup);
+    const apex = Math.pow(u, 2.5) * (1 - v * v) * (isOpen ? 0.058 : 0.025);
+
+    return [
+      rFin * Math.cos(phi),
+      spineY + apex - v * v * 0.032 * u + 0.08,
+      rFin * Math.sin(phi)
+    ];
+  }
+
+  layers.forEach((L, li) => {
+    for (let p = 0; p < L.pts; p++) {
+      const pi = p % L.k;
+      const u = Math.pow(rand(), 0.70);
+      const v = (rand() - 0.5) * 2.0;
+
+      const pc = petalPt(L, li, pi, u, v, false);
+      const po = petalPt(L, li, pi, u, v, true);
+
+      // Хрустальные капельки росы по самому краю лепестков
+      const isDew = u > 0.93 && rand() < 0.14;
+      const rim = u > 0.88 ? 0.42 : 0.0;
+      const grad = Math.min(1.0, u * 0.86 + li * 0.03);
+      const bright = 0.34 + 0.72 * Math.pow(u, 0.82) + rim;
+
+      b.add(
+        pc[0], pc[1], pc[2],
+        po[0], po[1], po[2],
+        grad,
+        isDew ? 1.25 : bright,
+        isDew ? 3.0 : 0.0,
+        L.stag,
+        isDew ? 2.7 : (1.6 + u * 1.15)
+      );
+    }
+  });
+
+  // 6. Падающие светящиеся лепестки и золотая аура (остаток)
+  while (b.left() > 0) {
+    const a = rand() * TAU;
+    const r = 0.85 + rand() * 1.35;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    const y = (rand() - 0.5) * 2.4;
+    b.add(x, y, z, x, y, z, rand(), 0.55 + rand() * 0.5, 4.0, 2.0, 1.5 + rand() * 1.7);
+  }
+
+  return b.build();
 }
 
-/* ================= СЦЕНА 1: 3D НЕОНОВАЯ БАБОЧКА ================= */
-function renderButterfly(st, rx, ry) {
-  const intro = easeOutCubic(st / 1.4);
-  const flap = 0.22 + 0.72 * Math.sin(st * 3.8);
-  const autoRx = -0.35 + Math.sin(st * 0.5) * 0.14 + rx;
-  const autoRy = Math.sin(st * 0.45) * 0.48 + ry;
+/* ================= СЦЕНА 1: ЛЮКСОВАЯ КОРОБОЧКА + КОЛЬЦО С БРИЛЛИАНТОМ ================= */
+function genRingBox() {
+  const b = createSceneBuilder();
 
-  // Крылья (кривая бабочки, заполненная в 3D)
-  for (let ti = 0; ti <= 58; ti++) {
-    const theta = -Math.PI * 0.48 + (ti / 58) * Math.PI * 0.96;
-    const rOuter = (Math.exp(Math.sin(theta)) - 2 * Math.cos(4 * theta) + Math.pow(Math.sin((2 * theta - Math.PI) / 24), 5)) * 0.29 * intro;
-    if (rOuter <= 0.04) continue;
-
-    for (let si = 2; si <= 12; si++) {
-      const s = si / 12;
-      const r = rOuter * s;
-      const bx = r * Math.cos(theta);
-      const by = -r * Math.sin(theta) + 0.08;
-
-      for (const side of [-1, 1]) {
-        const wingAngle = flap * (0.85 + 0.15 * s);
-        const wx = side * (0.04 + bx * Math.cos(wingAngle));
-        const wz = bx * Math.sin(wingAngle);
-        const wy = by + Math.sin(st * 3.8) * 0.04;
-
-        const nx = -side * Math.sin(wingAngle);
-        const nz = Math.cos(wingAngle);
-
-        const rp = rot3D(wx, wy, wz, autoRx, autoRy);
-        const rn = rot3D(nx, 0.15, nz, autoRx, autoRy);
-        const pattern = 0.22 * Math.sin(s * 9 + theta * 3);
-        const b = shadeNormal(rn[0], rn[1], rn[2]) + pattern + (s > 0.88 ? 0.25 : 0);
-        const col = s > 0.85 ? PALETTES[paletteIdx].accent : null;
-        put3D(rp[0], rp[1], rp[2], b, 1, null, col);
-      }
-    }
+  // Хелпер скруглённого квадрата (суперэллипс для люксовой бархатной формы)
+  function squircle(angle, halfW, p = 5.0) {
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 2.0 / p) * halfW;
+    const sz = Math.sign(sa) * Math.pow(Math.abs(sa), 2.0 / p) * halfW;
+    return [sx, sz];
   }
 
-  // Тельце и усики
-  for (let bi = -10; bi <= 10; bi++) {
-    const y = bi * 0.045 * intro;
-    const rp = rot3D(0, y, 0.02, autoRx, autoRy);
-    put3D(rp[0], rp[1], rp[2], 1.0, 1, "✦", "#ffffff");
+  const HALF = 0.54;
+  const BASE_Y0 = -0.52, BASE_Y1 = -0.04;
+  const LID_Y0  = -0.04, LID_Y1  =  0.22;
+
+  /* --- PART 0: БАРХАТНОЕ ОСНОВАНИЕ КОРОБОЧКИ (6200) --- */
+  // Боковые стенки основания (2700)
+  for (let i = 0; i < 2700; i++) {
+    const a = rand() * TAU;
+    const h = rand();
+    const bevel = 1.0 - Math.pow(Math.abs(h - 0.5) * 2.0, 6.0) * 0.04;
+    const [x, z] = squircle(a, HALF * bevel, 5.0);
+    const y = BASE_Y0 + h * (BASE_Y1 - BASE_Y0);
+    const edgeHi = (h > 0.90 || h < 0.08) ? 0.35 : 0.0;
+    const shade = 0.48 + 0.35 * (0.5 + 0.5 * Math.sin(a + 0.8)) + edgeHi;
+    b.add(x, y, z, x, y, z, 0.25 + h * 0.55, shade, 0.0, 0.0, 1.85 + rand() * 0.8);
   }
-  for (const side of [-1, 1]) {
-    for (let ai = 1; ai <= 8; ai++) {
-      const t = ai / 8;
-      const ax = side * (0.04 + t * 0.22) * intro;
-      const ay = (-0.42 - t * 0.28 + t * t * 0.06) * intro;
-      const az = t * 0.12 * intro;
-      const rp = rot3D(ax, ay, az, autoRx, autoRy);
-      put3D(rp[0], rp[1], rp[2], 0.9, 1, ai === 8 ? "✦" : "·", PALETTES[paletteIdx].accent);
-    }
+
+  // Дно коробочки (700)
+  for (let i = 0; i < 700; i++) {
+    const a = rand() * TAU;
+    const rad = Math.sqrt(rand()) * HALF * 0.96;
+    const [x, z] = squircle(a, rad, 5.0);
+    b.add(x, BASE_Y0, z, x, BASE_Y0, z, 0.15, 0.42, 0.0, 0.0, 1.8);
   }
-}
 
-/* ================= СЦЕНА 2: 3D БЬЮЩЕЕСЯ СЕРДЦЕ С ОРБИТОЙ ================= */
-function renderHeart(st, rx, ry) {
-  const intro = easeOutCubic(st / 1.4);
-  const lub = Math.pow(Math.max(0, Math.sin(st * 3.1)), 6) * 0.11;
-  const dub = Math.pow(Math.max(0, Math.sin(st * 3.1 - 0.55)), 8) * 0.065;
-  const beat = (1 + lub + dub) * intro;
+  // Золотой ободок по верхнему краю основания (650)
+  for (let i = 0; i < 650; i++) {
+    const a = rand() * TAU;
+    const [x, z] = squircle(a, HALF * 0.985, 5.0);
+    const y = BASE_Y1 - 0.008 + (rand() - 0.5) * 0.018;
+    b.add(x, y, z, x, y, z, 0.9, 1.05, 2.0, 0.0, 2.1);
+  }
 
-  const autoRy = st * 0.55 + ry;
-  const autoRx = Math.sin(st * 0.4) * 0.16 + rx;
+  // Золотая кнопка-застёжка спереди (250)
+  for (let i = 0; i < 250; i++) {
+    const x = (rand() - 0.5) * 0.15;
+    const y = BASE_Y1 - 0.035 + (rand() - 0.5) * 0.055;
+    const z = HALF + 0.015 + Math.cos((x / 0.075) * 1.4) * 0.018;
+    b.add(x, y, z, x, y, z, 1.0, 1.25, 2.0, 0.0, 2.2);
+  }
 
-  for (let ui = 0; ui < 46; ui++) {
-    const u = (ui / 46) * Math.PI * 2;
+  // Мягкая внутренняя бархатная подушечка с прорезью для кольца (1900)
+  for (let i = 0; i < 1900; i++) {
+    const a = rand() * TAU;
+    const rad = Math.sqrt(rand()) * HALF * 0.90;
+    const [x, z] = squircle(a, rad, 4.5);
+    // Тёмная прорезь по центру вдоль оси X, где сидит кольцо
+    const inSlot = Math.abs(z - 0.02) < 0.045 && Math.abs(x) < 0.28;
+    const dome = (1.0 - (rad / HALF) * (rad / HALF)) * 0.065;
+    const slotDip = inSlot ? -0.055 : 0.0;
+    const y = BASE_Y1 - 0.05 + dome + slotDip;
+    b.add(x, y, z, x, y, z, inSlot ? 0.05 : 0.45 + dome * 3.0, inSlot ? 0.28 : 0.72, 0.0, 0.0, 1.85);
+  }
+
+  /* --- PART 1: ОТКИДНАЯ БАРХАТНАЯ КРЫШКА + СКРЫТОЕ СЕРДЕЧКО (5400) --- */
+  // Стенки крышки (1750)
+  for (let i = 0; i < 1750; i++) {
+    const a = rand() * TAU;
+    const h = rand();
+    const bevel = 1.0 - Math.pow(h, 4.0) * 0.05;
+    const [x, z] = squircle(a, HALF * bevel, 5.0);
+    const y = LID_Y0 + h * (LID_Y1 - LID_Y0);
+    const shade = 0.50 + 0.35 * (0.5 + 0.5 * Math.sin(a + 0.8)) + (h > 0.85 ? 0.25 : 0);
+    b.add(x, y, z, x, y, z, 0.35 + h * 0.55, shade, 0.0, 1.0, 1.85 + rand() * 0.7);
+  }
+
+  // Объёмная скруглённая верхняя грань крышки (1750)
+  for (let i = 0; i < 1750; i++) {
+    const a = rand() * TAU;
+    const rad = Math.sqrt(rand()) * HALF * 0.96;
+    const [x, z] = squircle(a, rad, 5.0);
+    const normR = rad / (HALF * 0.96);
+    const dome = Math.cos(normR * Math.PI * 0.5) * 0.048;
+    const y = LID_Y1 + dome;
+    b.add(x, y, z, x, y, z, 0.45 + (1 - normR) * 0.45, 0.58 + (1 - normR) * 0.35, 0.0, 1.0, 1.9);
+  }
+
+  // Золотой ободок по нижнему краю крышки (550)
+  for (let i = 0; i < 550; i++) {
+    const a = rand() * TAU;
+    const [x, z] = squircle(a, HALF * 0.985, 5.0);
+    const y = LID_Y0 + 0.008 + (rand() - 0.5) * 0.016;
+    b.add(x, y, z, x, y, z, 0.9, 1.05, 2.0, 1.0, 2.1);
+  }
+
+  // Внутренняя атласная подкладка крышки (600)
+  for (let i = 0; i < 600; i++) {
+    const a = rand() * TAU;
+    const rad = Math.sqrt(rand()) * HALF * 0.86;
+    const [x, z] = squircle(a, rad, 4.5);
+    b.add(x, LID_Y1 - 0.055, z, x, LID_Y1 - 0.055, z, 0.78, 0.52, 0.0, 1.0, 1.75);
+  }
+
+  // ✨ СКРЫТОЕ СВЕТЯЩЕЕСЯ СЕРДЕЧКО НА ВНУТРЕННЕЙ СТОРОНЕ КРЫШКИ (750)
+  // Верхушка сердца к +z, чтобы при открытии на 105° оно стояло ровно прямо над кольцом!
+  for (let i = 0; i < 750; i++) {
+    const u = rand() * TAU;
     const su = Math.sin(u), cu = Math.cos(u);
-    const hx = 16 * su * su * su * 0.062;
-    const hy = -(13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.062;
+    const rim = rand() < 0.72 ? (0.90 + rand() * 0.12) : Math.sqrt(rand());
+    const hx = 16 * su * su * su * 0.0145 * rim;
+    const hz = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.0145 * rim + 0.05;
+    const hy = LID_Y1 - 0.072;
+    b.add(hx, hy, hz, hx, hy, hz, 0.75 + 0.25 * rim, rim > 0.88 ? 1.25 : 0.7, 4.0, 1.0, rim > 0.88 ? 2.3 : 1.7);
+  }
 
-    for (let si = 1; si <= 11; si++) {
-      const s = si / 11;
-      const zMag = Math.sqrt(Math.max(0, 1 - s * s)) * 0.48;
-      for (const side of [-1, 1]) {
-        const px = hx * s * beat;
-        const py = hy * s * beat;
-        const pz = side * zMag * beat;
+  /* --- PART 2: КОЛЬЦО С ГРАНЁНЫМ БРИЛЛИАНТОМ (5600) --- */
+  const RING_Y = 0.06;
+  const RING_Z = 0.02;
+  const RING_R = 0.235;
 
-        const rp = rot3D(px, py, pz, autoRx, autoRy);
-        const rn = rot3D(hx * s * 0.65, hy * s * 0.65, side * (1.05 - s * 0.65), autoRx, autoRy);
-        const b = shadeNormal(rn[0], rn[1], rn[2]) + lub * 2.2;
-        put3D(rp[0], rp[1], rp[2], b, 2);
-      }
+  // 1. Золотое / платиновое кольцо (обод — 2500)
+  for (let i = 0; i < 2500; i++) {
+    const u = rand() * TAU;      // угол вдоль кольца
+    const v = rand() * TAU;      // угол сечения трубки
+    // Лёгкое изящное утолщение в верхней части у короны
+    const tube = 0.032 + 0.008 * Math.max(0, Math.sin(u));
+    const rr = RING_R + Math.cos(v) * tube;
+    const rx = Math.cos(u) * rr;
+    const ry = RING_Y + Math.sin(u) * rr;
+    const rz = RING_Z + Math.sin(v) * tube * 1.15;
+
+    // Крошечные бриллиантики-паве на плечиках кольца сверху
+    const topShoulder = (Math.sin(u) > 0.52 && Math.sin(u) < 0.93) && (Math.cos(v) > 0.72) && rand() < 0.26;
+    b.add(
+      rx, ry, rz, rx, ry, rz,
+      0.7 + 0.3 * Math.sin(v),
+      topShoulder ? 1.35 : (0.85 + 0.35 * Math.cos(v)),
+      topShoulder ? 3.0 : 2.0,
+      2.0,
+      topShoulder ? 2.4 : (1.85 + rand() * 0.65)
+    );
+  }
+
+  // 2. 6 изящных лапок-крапанов, держащих бриллиант (500)
+  for (let p = 0; p < 6; p++) {
+    const a = (p / 6) * TAU + 0.26;
+    for (let i = 0; i < 83; i++) {
+      const t = rand();
+      const r = 0.042 + Math.pow(t, 0.78) * 0.118;
+      const py = RING_Y + RING_R + 0.015 + t * 0.155;
+      const px = Math.cos(a) * r + (rand() - 0.5) * 0.012;
+      const pz = RING_Z + Math.sin(a) * r + (rand() - 0.5) * 0.012;
+      b.add(px, py, pz, px, py, pz, 0.9, 1.15, 2.0, 2.0, 2.0);
     }
   }
 
-  // Орбита из звёздной пыли вокруг сердца
-  for (let i = 0; i < 42; i++) {
-    const a = (i / 42) * Math.PI * 2 + st * 1.1;
-    const r = 1.18 * intro;
-    const ox = r * Math.cos(a);
-    const oy = r * Math.sin(a) * 0.32;
-    const oz = r * Math.sin(a);
-    const rp = rot3D(ox, oy, oz, autoRx + 0.25, autoRy);
-    put3D(rp[0], rp[1], rp[2], 0.9, 2, i % 3 === 0 ? "✦" : "·", PALETTES[paletteIdx].accent);
+  // 3. ГРАНЁНЫЙ БРИЛЛИАНТ КЛАССИЧЕСКОЙ ОГРАНКИ (2600 частиц!)
+  const DIA_BASE = RING_Y + RING_R + 0.025; // острие (калетта)
+  const DIA_GIRD = DIA_BASE + 0.125;        // пояс (рундист)
+  const DIA_TOP  = DIA_GIRD + 0.068;        // площадка сверху
+  const DIA_R    = 0.155;                   // радиус рундиста
+  const TAB_R    = 0.092;                   // радиус верхней площадки
+
+  for (let i = 0; i < 2600; i++) {
+    const zone = rand();
+    let dx, dy, dz, isFacetEdge = false;
+
+    if (zone < 0.36) {
+      // Нижний конус (павильон) с 8 чёткими гранями
+      const t = Math.pow(rand(), 0.72);
+      const isEdge = rand() < 0.35;
+      const a = isEdge ? (Math.floor(rand() * 8) / 8) * TAU : rand() * TAU;
+      // 8-угольное сечение для реалистичных граней
+      const sector = Math.cos(((a % (TAU / 8)) - TAU / 16));
+      const r = (t * DIA_R) / Math.max(0.92, sector);
+      dx = Math.cos(a) * r;
+      dy = DIA_BASE + t * (DIA_GIRD - DIA_BASE);
+      dz = RING_Z + Math.sin(a) * r;
+      isFacetEdge = isEdge;
+    } else if (zone < 0.56) {
+      // Сверкающий рундист (пояс бриллианта)
+      const a = rand() * TAU;
+      const r = DIA_R * (0.98 + 0.03 * rand());
+      dx = Math.cos(a) * r;
+      dy = DIA_GIRD + (rand() - 0.5) * 0.018;
+      dz = RING_Z + Math.sin(a) * r;
+      isFacetEdge = true;
+    } else if (zone < 0.84) {
+      // Корона (верхние скошенные грани)
+      const t = rand();
+      const isEdge = rand() < 0.40;
+      const a = isEdge ? (Math.floor(rand() * 8) / 8) * TAU : rand() * TAU;
+      const r = DIA_R * (1 - t) + TAB_R * t;
+      dx = Math.cos(a) * r;
+      dy = DIA_GIRD + t * (DIA_TOP - DIA_GIRD);
+      dz = RING_Z + Math.sin(a) * r;
+      isFacetEdge = isEdge;
+    } else if (zone < 0.96) {
+      // Плоская зеркальная площадка сверху
+      const isRim = rand() < 0.45;
+      const a = rand() * TAU;
+      const r = isRim ? TAB_R : Math.sqrt(rand()) * TAB_R;
+      dx = Math.cos(a) * r;
+      dy = DIA_TOP;
+      dz = RING_Z + Math.sin(a) * r;
+      isFacetEdge = isRim;
+    } else {
+      // Внутренняя огненная вспышка в сердце бриллианта
+      const r = rand() * 0.06;
+      const a = rand() * TAU;
+      const p = Math.acos(2 * rand() - 1);
+      dx = r * Math.sin(p) * Math.cos(a);
+      dy = DIA_GIRD + 0.01 + r * Math.cos(p) * 0.5;
+      dz = RING_Z + r * Math.sin(p) * Math.sin(a);
+      isFacetEdge = true;
+    }
+
+    b.add(
+      dx, dy, dz, dx, dy, dz,
+      rand(),
+      isFacetEdge ? 1.45 : 1.05,
+      3.0,
+      2.0,
+      isFacetEdge ? (2.4 + rand() * 1.3) : (1.7 + rand() * 0.8)
+    );
   }
+
+  /* --- PART 3: ВОЛШЕБНЫЕ ЛУЧИ СВЕТА И ИСКОРКИ ПРИ ОТКРЫТИИ (2200) --- */
+  for (let i = 0; i < 2200; i++) {
+    const a = rand() * TAU;
+    const rStart = 0.05 + rand() * 0.36;
+    const rEnd   = rStart + 0.25 + rand() * 0.55;
+    const cx = Math.cos(a) * rStart;
+    const cy = -0.02 + rand() * 0.08;
+    const cz = Math.sin(a) * rStart;
+
+    const ox = Math.cos(a) * rEnd;
+    const oy = 0.55 + rand() * 0.95;
+    const oz = Math.sin(a) * rEnd;
+
+    const isSpark = rand() < 0.22;
+    b.add(cx, cy, cz, ox, oy, oz, rand(), isSpark ? 1.3 : 0.72, isSpark ? 3.0 : 4.0, 3.0, isSpark ? 2.4 : 1.7);
+  }
+
+  /* --- PART 4: ЛЮКСОВАЯ ЗВЁЗДНАЯ ПЫЛЬ ВОКРУГ (остаток) --- */
+  while (b.left() > 0) {
+    const u = rand() * TAU;
+    const v = Math.acos(2 * rand() - 1);
+    const r = 1.15 + rand() * 1.25;
+    const x = r * Math.sin(v) * Math.cos(u);
+    const y = r * Math.cos(v) * 0.85;
+    const z = r * Math.sin(v) * Math.sin(u);
+    b.add(x, y, z, x, y, z, rand(), 0.5 + rand() * 0.55, 4.0, 4.0, 1.4 + rand() * 1.6);
+  }
+
+  return b.build();
 }
 
-/* ================= СЦЕНА 3: 3D ПЛАНЕТА С КОЛЬЦАМИ ================= */
-function renderGalaxy(st, rx, ry) {
-  const intro = easeOutCubic(st / 1.5);
-  const autoRx = 0.40 + Math.sin(st * 0.35) * 0.12 + rx;
-  const autoRy = st * 0.52 + ry;
+const SCENES_DATA = [genRose(), genRingBox()];
 
-  const R = 0.54 * intro;
-  for (let ti = 1; ti < 24; ti++) {
-    const theta = (ti / 24) * Math.PI;
-    const stheta = Math.sin(theta), ctheta = Math.cos(theta);
-    const steps = Math.max(10, Math.round(36 * stheta));
-    for (let pi = 0; pi < steps; pi++) {
-      const phi = (pi / steps) * Math.PI * 2 + st * 0.4;
-      const x = R * stheta * Math.cos(phi);
-      const y = R * ctheta;
-      const z = R * stheta * Math.sin(phi);
-      const rp = rot3D(x, y, z, autoRx, autoRy);
-      const rn = rot3D(x, y, z, autoRx, autoRy);
-      put3D(rp[0], rp[1], rp[2], shadeNormal(rn[0], rn[1], rn[2]), 3);
-    }
-  }
-
-  for (let ri = 0; ri < 14; ri++) {
-    const r = (0.76 + ri * 0.052) * intro;
-    if (ri === 6) continue;
-    for (let ai = 0; ai < 66; ai++) {
-      const a = (ai / 66) * Math.PI * 2 - st * 0.65;
-      const rp = rot3D(r * Math.cos(a), Math.sin(a * 3 + st) * 0.02, r * Math.sin(a), autoRx, autoRy);
-      const b = 0.45 + 0.5 * (0.5 + 0.5 * Math.sin(a + st));
-      const col = ri % 3 === 0 ? PALETTES[paletteIdx].accent : null;
-      put3D(rp[0], rp[1], rp[2], b, 3, null, col);
-    }
-  }
+/* ================= GPU БУФЕРЫ ================= */
+function makeBuf(arr) {
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+  return buf;
 }
 
-/* ================= УПРАВЛЕНИЕ СЦЕНАМИ И ВВОДОМ ================= */
-let activeScene = 0;
-let sceneTime = 0;
-let phase = "show";
-let nextScene = 1;
+const sceneBuffers = SCENES_DATA.map((d) => ({
+  posClosed: makeBuf(d.posClosed),
+  posOpen:   makeBuf(d.posOpen),
+  color:     makeBuf(d.color),
+  meta:      makeBuf(d.meta)
+}));
+
+function bindSceneBuffers(idx) {
+  const sb = sceneBuffers[idx];
+  const bind = (buf, attr, size) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0);
+  };
+  bind(sb.posClosed, loc.aPosClosed, 3);
+  bind(sb.posOpen,   loc.aPosOpen,   3);
+  bind(sb.color,     loc.aColor,     3);
+  bind(sb.meta,      loc.aMeta,      4);
+}
+
+/* ================= СОСТОЯНИЕ И АНИМАЦИЯ ================= */
+let activeScene = getInitialScene();
+let pendingScene = null;
+let trans = 1.0;        // Старт с эффектного появления из звёздной пыли!
+let transDir = -1;      // -1: собирается, +1: распадается для смены сцены
+
 let autoCycle = true;
-const SHOW_DURATION = 11.2;
-const DISSOLVE_DURATION = 1.9;
+let cycleClock = 0.0;   // 0..12.6 сек (открытие -> пауза -> закрытие -> пауза)
+let openVal = 0.0;      // 0 = закрыто, 1 = полностью раскрыто
+let manualTarget = 1.0;
 
-let userRotX = 0, userRotY = 0;
-let targetRotX = 0, targetRotY = 0;
-let dragging = false, lastX = 0, lastY = 0, downTime = 0;
+let camRotX = CONFIG.scenes[activeScene].rotX;
+let camRotY = activeScene === 1 ? -0.35 : 0.0;
+let targetRotX = camRotX, targetRotY = camRotY;
+let camDist = CONFIG.scenes[activeScene].dist, targetDist = camDist;
+
+let curColA     = [...PALETTES[0].colA];
+let curColB     = [...PALETTES[0].colB];
+let curColMetal = [...PALETTES[0].metal];
+let curColAcc   = [...PALETTES[0].acc];
+
+let waveOrigin = [0, 0], waveAge = 99;
+
+bindSceneBuffers(activeScene);
 
 function showToast(msg) {
-  const ht = document.getElementById("hintToast");
-  ht.textContent = msg;
-  ht.classList.add("show");
-  clearTimeout(ht._t);
-  ht._t = setTimeout(() => ht.classList.remove("show"), 2600);
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2500);
 }
 
-function switchToScene(idx, withDissolve = true) {
-  haptic("light");
-  if (withDissolve && phase === "show") {
-    nextScene = idx;
-    phase = "dissolve";
-    sceneTime = 0;
-    spawnDissolveFromBuffer();
+function updateToggleLabel() {
+  const btn = document.getElementById("btnToggleOpen");
+  if (activeScene === 0) {
+    btn.textContent = openVal > 0.5 ? "🌷 Свернуть" : "🌹 Расцвести";
   } else {
-    activeScene = idx;
-    phase = "show";
-    sceneTime = 0;
-    loadCodeSnippet(activeScene);
-    updateSceneUI();
+    btn.textContent = openVal > 0.5 ? "🎁 Закрыть" : "💍 Открыть";
   }
 }
 
-function updateSceneUI() {
+function updateSceneUI(idx) {
+  const cap = document.getElementById("storyCaption");
+  const s = CONFIG.scenes[idx];
+  cap.classList.add("fade");
+  setTimeout(() => {
+    document.getElementById("badgeText").textContent = s.badge;
+    document.getElementById("storyTitle").textContent = s.title;
+    document.getElementById("storySub").textContent = s.sub;
+    cap.classList.remove("fade");
+  }, 220);
+
   document.querySelectorAll(".pill[data-scene]").forEach((el) => {
-    el.classList.toggle("active", Number(el.dataset.scene) === activeScene);
+    el.classList.toggle("active", Number(el.dataset.scene) === idx);
   });
-  const badges = [
-    `для тебя 🌹`,
-    `нежная как ты 🦋`,
-    `моё сердце — ${CONFIG.girlName} ❤️`,
-    `ты мой космос 🪐`
-  ];
-  document.getElementById("badgeText").textContent = badges[activeScene];
+  updateToggleLabel();
 }
 
-document.querySelectorAll(".pill[data-scene]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const idx = Number(btn.dataset.scene);
-    if (idx !== activeScene || phase === "dissolve") switchToScene(idx, true);
-  });
-});
-
-/* Палитра, лепестки, окно кода, автосмена */
-document.getElementById("btnPalette").addEventListener("click", () => {
-  paletteIdx = (paletteIdx + 1) % PALETTES.length;
-  const pal = PALETTES[paletteIdx];
-  const dot = document.getElementById("dotLive");
-  dot.style.background = pal.dot;
-  dot.style.boxShadow = `0 0 9px ${pal.dot}`;
+function switchScene(idx) {
+  if (idx === activeScene && pendingScene === null) {
+    // Повторное нажатие — красивый перезапуск сборки
+    pendingScene = idx;
+    transDir = 1;
+    haptic("light");
+    return;
+  }
+  pendingScene = idx;
+  transDir = 1;
   haptic("medium");
-  showToast(`цвет: ${pal.name} ✨`);
+}
+
+updateSceneUI(activeScene);
+
+/* Кнопки интерфейса */
+document.querySelectorAll(".pill[data-scene]").forEach((btn) => {
+  btn.addEventListener("click", () => switchScene(Number(btn.dataset.scene)));
 });
 
-document.getElementById("btnPetals").addEventListener("click", (e) => {
-  petalsEnabled = !petalsEnabled;
-  e.currentTarget.classList.toggle("active", petalsEnabled);
-  haptic("light");
+document.getElementById("btnToggleOpen").addEventListener("click", () => {
+  autoCycle = false;
+  document.getElementById("btnAuto").classList.remove("active");
+  manualTarget = openVal > 0.5 ? 0.0 : 1.0;
+  haptic("medium");
+  if (activeScene === 0) {
+    showToast(manualTarget > 0.5 ? "роза расцветает 🌹" : "роза закрывает бутон 🌷");
+  } else {
+    showToast(manualTarget > 0.5 ? "открываем коробочку 💍" : "закрываем коробочку 🎁");
+  }
 });
 
-const codeWin = document.getElementById("codeWin");
-document.getElementById("codeClose").addEventListener("click", () => codeWin.classList.add("hidden"));
-document.getElementById("btnCodeToggle").addEventListener("click", () => {
-  codeWin.classList.toggle("hidden");
-  haptic("light");
-});
 document.getElementById("btnAuto").addEventListener("click", (e) => {
   autoCycle = !autoCycle;
   e.currentTarget.classList.toggle("active", autoCycle);
+  if (autoCycle) cycleClock = openVal > 0.5 ? 4.0 : 0.0;
+  haptic("light");
+  showToast(autoCycle ? "автоцикл включён ∞" : "ручной режим");
+});
+
+document.getElementById("btnPalette").addEventListener("click", () => {
+  palIdx = (palIdx + 1) % PALETTES.length;
+  const p = PALETTES[palIdx];
+  const dot = document.getElementById("dotLive");
+  dot.style.background = p.dot;
+  dot.style.boxShadow = `0 0 10px ${p.dot}`;
+  haptic("medium");
+  showToast(`цвет: ${p.name} 🎨`);
+});
+
+document.getElementById("btnCinema").addEventListener("click", () => {
+  document.body.classList.add("cinema");
+  haptic("light");
+});
+document.getElementById("btnCinemaExit").addEventListener("click", () => {
+  document.body.classList.remove("cinema");
   haptic("light");
 });
 
-/* Жесты вращения и тап-искры */
+/* ================= ВРАЩЕНИЕ, ЗУМ И ТАП-ВОЛНЫ ================= */
+const pointers = new Map();
+let lastX = 0, lastY = 0, downTime = 0, moved = 0, pinchDist = 0;
+let whisperIdx = 0;
+const whispersEl = document.getElementById("whispers");
+
+function spawnWhisper(x, y) {
+  const el = document.createElement("div");
+  el.className = "whisper";
+  el.style.left = `${Math.max(60, Math.min(window.innerWidth - 60, x))}px`;
+  el.style.top = `${Math.max(70, Math.min(window.innerHeight - 110, y))}px`;
+  el.textContent = CONFIG.whispers[whisperIdx++ % CONFIG.whispers.length];
+  whispersEl.appendChild(el);
+  setTimeout(() => el.remove(), 1950);
+}
+
 canvas.addEventListener("pointerdown", (e) => {
-  dragging = true;
-  lastX = e.clientX;
-  lastY = e.clientY;
-  downTime = performance.now();
-});
-window.addEventListener("pointermove", (e) => {
-  if (!dragging) return;
-  const dx = e.clientX - lastX;
-  const dy = e.clientY - lastY;
-  lastX = e.clientX;
-  lastY = e.clientY;
-  targetRotY += dx * 0.0085;
-  targetRotX = clamp(targetRotX + dy * 0.0085, -1.2, 1.2);
-});
-window.addEventListener("pointerup", (e) => {
-  if (!dragging) return;
-  dragging = false;
-  if (performance.now() - downTime < 220) {
-    haptic("light");
-    spawnBurst(e.clientX, e.clientY, 24);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    lastX = e.clientX; lastY = e.clientY;
+    downTime = performance.now(); moved = 0;
+  } else if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
 });
 
-setTimeout(() => showToast("крути пальцем · тапай по экрану ✨"), 1600);
+window.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    moved += Math.hypot(dx, dy);
+    targetRotY += dx * 0.008;
+    targetRotX = Math.max(-0.95, Math.min(1.25, targetRotX + dy * 0.008));
+  } else if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (pinchDist > 0) targetDist = Math.max(2.1, Math.min(5.2, targetDist - (d - pinchDist) * 0.008));
+    pinchDist = d;
+  }
+});
+
+function endPtr(e) {
+  if (!pointers.has(e.pointerId)) return;
+  const isTap = pointers.size === 1 && moved < 14 && (performance.now() - downTime) < 250;
+  pointers.delete(e.pointerId);
+  if (isTap) {
+    waveOrigin = [(e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1)];
+    waveAge = 0;
+    haptic("light");
+    spawnWhisper(e.clientX, e.clientY);
+  }
+}
+window.addEventListener("pointerup", endPtr);
+window.addEventListener("pointercancel", endPtr);
+
+setTimeout(() => showToast("крути пальцем · тапай для магии ✨"), 2000);
 
 /* ================= МУЗЫКАЛЬНАЯ ШКАТУЛКА ================= */
 let audioCtx = null, musicTimer = null, musicOn = false;
 const chords = [
-  [220.0, 261.63, 329.63, 392.0, 493.88],
-  [174.61, 220.0, 261.63, 329.63, 440.0],
-  [261.63, 329.63, 392.0, 493.88, 523.25],
-  [196.0, 246.94, 293.66, 392.0, 493.88]
+  [220.00, 261.63, 329.63, 392.00, 493.88],
+  [174.61, 220.00, 261.63, 329.63, 440.00],
+  [261.63, 329.63, 392.00, 493.88, 523.25],
+  [196.00, 246.94, 293.66, 392.00, 493.88]
 ];
-let step = 0;
+let noteStep = 0;
 
-function playNote(freq) {
+function playBell(freq) {
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
@@ -1058,12 +1316,12 @@ function playNote(freq) {
   osc.type = "sine";
   osc.frequency.setValueAtTime(freq, now);
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   osc.start(now);
-  osc.stop(now + 2.15);
+  osc.stop(now + 2.35);
 }
 
 document.getElementById("btnSound").addEventListener("click", (e) => {
@@ -1076,9 +1334,9 @@ document.getElementById("btnSound").addEventListener("click", (e) => {
     if (!audioCtx && AC) audioCtx = new AC();
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     musicTimer = setInterval(() => {
-      const chord = chords[Math.floor(step / 5) % chords.length];
-      playNote(chord[step % chord.length]);
-      step++;
+      const ch = chords[Math.floor(noteStep / 5) % chords.length];
+      playBell(ch[noteStep % ch.length]);
+      noteStep++;
     }, 520);
   } else {
     clearInterval(musicTimer);
@@ -1086,139 +1344,122 @@ document.getElementById("btnSound").addEventListener("click", (e) => {
 });
 
 /* ================= ГЛАВНЫЙ ЦИКЛ 60 FPS ================= */
+let DPR = 1, aspect = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * DPR);
+  canvas.height = Math.floor(window.innerHeight * DPR);
+  aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener("resize", resize);
+resize();
+
+gl.disable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+function lerp3(cur, tgt, k) {
+  for (let i = 0; i < 3; i++) cur[i] += (tgt[i] - cur[i]) * k;
+}
+
 let lastTime = performance.now();
 let totalTime = 0;
+let lastLabelState = -1;
 
-function loop(now) {
+function render(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   totalTime += dt;
-  sceneTime += dt;
+  waveAge += dt;
 
-  userRotX += (targetRotX - userRotX) * Math.min(1, dt * 8);
-  userRotY += (targetRotY - userRotY) * Math.min(1, dt * 8);
-  if (!dragging) targetRotX *= 0.992;
-
-  if (phase === "show" && autoCycle && sceneTime >= SHOW_DURATION) {
-    nextScene = (activeScene + 1) % 4;
-    phase = "dissolve";
-    sceneTime = 0;
-    spawnDissolveFromBuffer();
-  } else if (phase === "dissolve" && sceneTime >= DISSOLVE_DURATION) {
-    activeScene = nextScene;
-    phase = "show";
-    sceneTime = 0;
-    loadCodeSnippet(activeScene);
-    updateSceneUI();
-  }
-
-  // Прокрутка кода снизу
-  const snLines = CODE_SNIPPETS[activeScene].lines.length + 1;
-  const scrollY = (totalTime * 14) % (snLines * 17.05);
-  codeTrackEl.style.transform = `translateY(-${scrollY.toFixed(1)}px)`;
-
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(0, 0, W, H);
-
-  // Звёздочки
-  ctx.font = `600 ${FONT_SIZE}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-  ctx.textBaseline = "top";
-  for (const s of bgStars) {
-    const a = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin(totalTime * s.speed + s.phase));
-    ctx.fillStyle = `rgba(255, 200, 225, ${a.toFixed(2)})`;
-    ctx.fillText(s.ch, s.x * W, s.y * H * 0.8);
-  }
-
-  // Падающие лепестки
-  if (petalsEnabled) {
-    const pCol = PALETTES[paletteIdx].petalCol;
-    for (const p of fallingPetals) {
-      p.y += p.vy * dt;
-      p.x += (p.vx + Math.sin(totalTime * 1.4 + p.phase) * p.sway) * dt;
-      p.rot += p.vrot * dt;
-      if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
-      if (p.x < -0.05) p.x = 1.05;
-      if (p.x > 1.05) p.x = -0.05;
-
-      ctx.save();
-      ctx.translate(p.x * W, p.y * H);
-      ctx.rotate(p.rot);
-      ctx.globalAlpha = 0.38;
-      ctx.fillStyle = pCol;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+  // Вихревой переход между Розой и Колечком
+  if (transDir > 0) {
+    trans = Math.min(1.0, trans + dt * 1.45);
+    if (trans >= 1.0 && pendingScene !== null) {
+      activeScene = pendingScene;
+      pendingScene = null;
+      bindSceneBuffers(activeScene);
+      openVal = 0.0;
+      cycleClock = 0.0;
+      manualTarget = 1.0;
+      targetRotX = CONFIG.scenes[activeScene].rotX;
+      targetDist = CONFIG.scenes[activeScene].dist;
+      if (activeScene === 1) targetRotY = -0.35;
+      updateSceneUI(activeScene);
+      transDir = -1;
     }
+  } else if (transDir < 0) {
+    trans = Math.max(0.0, trans - dt * 0.95);
+    if (trans <= 0.0) transDir = 0;
   }
 
-  // Рендер 3D ASCII сцены
-  if (phase === "show") {
-    clearBuffers();
-    if (activeScene === 0) renderRose(sceneTime, userRotX, userRotY);
-    else if (activeScene === 1) renderButterfly(sceneTime, userRotX, userRotY);
-    else if (activeScene === 2) renderHeart(sceneTime, userRotX, userRotY);
-    else renderGalaxy(sceneTime, userRotX, userRotY);
-
-    ctx.font = `600 ${FONT_SIZE}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-    for (let y = 0; y < ROWS; y++) {
-      const py = y * CELL_H;
-      for (let x = 0; x < COLS; x++) {
-        const idx = y * COLS + x;
-        const ch = cbuf[idx];
-        if (!ch) continue;
-        ctx.fillStyle = colbuf[idx];
-        ctx.fillText(ch, x * CELL_W, py);
+  // Плавное раскрытие и закрытие розы / коробочки
+  if (trans < 0.35) {
+    if (autoCycle) {
+      // 0..3.8s: раскрывается | 3.8..7.8s: любуемся | 7.8..11.0s: закрывается | 11.0..12.5s: пауза
+      cycleClock = (cycleClock + dt) % 12.5;
+      if (cycleClock < 3.8) {
+        openVal = cycleClock / 3.8;
+      } else if (cycleClock < 7.8) {
+        openVal = 1.0;
+      } else if (cycleClock < 11.0) {
+        openVal = 1.0 - (cycleClock - 7.8) / 3.2;
+      } else {
+        openVal = 0.0;
       }
+    } else {
+      const diff = manualTarget - openVal;
+      openVal += Math.sign(diff) * Math.min(Math.abs(diff), dt * 0.42);
     }
   }
 
-  // Частицы (распад + тап-искры)
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt + Math.sin(totalTime * 3 + p.phase) * 18 * dt;
-    p.vx *= 0.985;
-    p.vy *= 0.985;
-    p.life -= p.decay * dt;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
-    ctx.globalAlpha = clamp(p.life, 0, 1);
-    ctx.fillStyle = p.color;
-    ctx.fillText(p.ch, p.x, p.y);
+  const labelState = openVal > 0.5 ? 1 : 0;
+  if (labelState !== lastLabelState) {
+    lastLabelState = labelState;
+    updateToggleLabel();
   }
-  ctx.globalAlpha = 1;
 
-  // Неоновый Glow-проход
-  gctx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
-  gctx.drawImage(canvas, 0, 0, glowCanvas.width, glowCanvas.height);
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = 0.58;
-  ctx.drawImage(glowCanvas, 0, 0, W, H);
-  ctx.globalAlpha = 0.25;
-  ctx.drawImage(glowCanvas, -2, -2, W + 4, H + 4);
-  ctx.restore();
-
-  // Всплывающие нежные слова от тапов (поверх glow, чтобы читались чётко)
-  ctx.font = `600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  ctx.textAlign = "center";
-  for (let i = floatingWords.length - 1; i >= 0; i--) {
-    const fw = floatingWords[i];
-    fw.y += fw.vy * dt;
-    fw.life -= 0.55 * dt;
-    if (fw.life <= 0) { floatingWords.splice(i, 1); continue; }
-    ctx.globalAlpha = clamp(fw.life, 0, 1);
-    ctx.fillStyle = "#ffeaf3";
-    ctx.fillText(fw.text, fw.x, fw.y);
+  // Плавное авто-вращение 3D-сцены
+  if (pointers.size === 0) {
+    targetRotY += dt * (activeScene === 0 ? 0.24 : 0.30);
   }
-  ctx.textAlign = "left";
-  ctx.globalAlpha = 1;
+  const sm = Math.min(1, dt * 5.5);
+  camRotX += (targetRotX - camRotX) * sm;
+  camRotY += (targetRotY - camRotY) * sm;
+  camDist += (targetDist - camDist) * sm;
 
-  requestAnimationFrame(loop);
+  // Плавная смена палитры
+  const p = PALETTES[palIdx];
+  const cm = Math.min(1, dt * 4.5);
+  lerp3(curColA, p.colA, cm);
+  lerp3(curColB, p.colB, cm);
+  lerp3(curColMetal, p.metal, cm);
+  lerp3(curColAcc, p.acc, cm);
+
+  gl.clearColor(0.008, 0.004, 0.020, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  gl.uniform1f(loc.uTime, totalTime);
+  gl.uniform1f(loc.uScene, activeScene);
+  gl.uniform1f(loc.uOpen, openVal);
+  gl.uniform1f(loc.uTrans, trans);
+  gl.uniform1f(loc.uDpr, DPR);
+  gl.uniform1f(loc.uAspect, aspect);
+  gl.uniform1f(loc.uCamDist, camDist);
+  gl.uniform2f(loc.uCamRot, camRotX, camRotY);
+  gl.uniform3fv(loc.uColA, curColA);
+  gl.uniform3fv(loc.uColB, curColB);
+  gl.uniform3fv(loc.uColMetal, curColMetal);
+  gl.uniform3fv(loc.uColAcc, curColAcc);
+  gl.uniform2fv(loc.uWaveOrigin, waveOrigin);
+  gl.uniform1f(loc.uWaveAge, waveAge);
+
+  gl.drawArrays(gl.POINTS, 0, COUNT);
+  requestAnimationFrame(render);
 }
 
-updateSceneUI();
-requestAnimationFrame(loop);
+requestAnimationFrame(render);
 </script>
 </body>
 </html>
