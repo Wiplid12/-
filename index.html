@@ -8,7 +8,7 @@
 <style>
   :root {
     --border: rgba(255, 255, 255, 0.14);
-    --glass: rgba(12, 10, 20, 0.66);
+    --glass: rgba(14, 11, 24, 0.68);
   }
   * {
     box-sizing: border-box;
@@ -21,7 +21,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #020106;
+    background: #05020d;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     touch-action: none;
@@ -34,7 +34,7 @@
     display: block;
   }
 
-  /* Всплывающие нежные слова */
+  /* Всплывающие нежные слова по тапу */
   #whispers {
     position: fixed;
     inset: 0;
@@ -54,9 +54,9 @@
     animation: floatUp 2.0s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
   @keyframes floatUp {
-    0%   { opacity: 0; transform: translate(-50%, -15%) scale(0.8); }
+    0%   { opacity: 0; transform: translate(-50%, -15%) scale(0.82); }
     18%  { opacity: 1; transform: translate(-50%, -55%) scale(1.05); }
-    100% { opacity: 0; transform: translate(-50%, -195%) scale(0.95); }
+    100% { opacity: 0; transform: translate(-50%, -190%) scale(0.95); }
   }
 
   .ui-layer { transition: opacity 0.4s ease; }
@@ -82,8 +82,8 @@
     border: 1px solid var(--border);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    font-size: 12px;
-    color: rgba(255, 240, 246, 0.96);
+    font-size: 12.5px;
+    color: rgba(255, 240, 248, 0.96);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -92,8 +92,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff2e6b;
-    box-shadow: 0 0 10px #ff2e6b;
+    background: #ff3b7f;
+    box-shadow: 0 0 10px #ff3b7f;
     animation: pulse 1.8s infinite;
   }
   @keyframes pulse {
@@ -122,8 +122,8 @@
   }
   .icon-btn:active { transform: scale(0.88); }
   .icon-btn.active {
-    border-color: rgba(255, 110, 170, 0.85);
-    background: rgba(255, 46, 107, 0.28);
+    border-color: rgba(255, 110, 175, 0.85);
+    background: rgba(255, 59, 127, 0.28);
   }
 
   .cinema-exit {
@@ -137,7 +137,7 @@
   }
   body.cinema .cinema-exit { opacity: 0.55; pointer-events: auto; }
 
-  /* Подпись и главная кнопка действия */
+  /* Нижний стек: подпись, главная кнопка, 5 вкладок */
   .bottom-stack {
     position: fixed;
     left: 10px;
@@ -157,61 +157,37 @@
   }
   .story-caption.fade { opacity: 0; transform: translateY(6px); }
   .story-title {
-    font-size: 16.5px;
+    font-size: 18px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
     color: #fff;
-    text-shadow: 0 0 22px rgba(255, 70, 140, 0.8);
+    text-shadow: 0 0 22px rgba(255, 75, 145, 0.82);
     margin-bottom: 2px;
   }
   .story-sub {
     font-size: 12px;
-    color: rgba(255, 232, 242, 0.82);
+    color: rgba(255, 232, 244, 0.84);
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
   }
 
-  .action-wrap {
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   .main-action {
-    padding: 9px 18px;
+    pointer-events: auto;
+    padding: 10px 22px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 195, 145, 0.55);
-    background: linear-gradient(135deg, rgba(255, 50, 120, 0.42), rgba(255, 175, 85, 0.32));
+    border: 1px solid rgba(255, 210, 175, 0.55);
+    background: linear-gradient(135deg, rgba(168, 92, 255, 0.65), rgba(255, 108, 152, 0.62), rgba(255, 176, 102, 0.55));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    color: #fff9f2;
-    font-size: 13px;
+    color: #fff;
+    font-size: 13.5px;
     font-weight: 700;
     letter-spacing: 0.2px;
     cursor: pointer;
-    box-shadow: 0 0 22px rgba(255, 65, 130, 0.32);
+    box-shadow: 0 0 26px rgba(255, 85, 145, 0.38);
     transition: transform 0.14s ease, box-shadow 0.2s;
   }
   .main-action:active { transform: scale(0.93); }
 
-  /* Индикатор заряда фонарика */
-  .charge-bar {
-    width: 140px;
-    height: 4px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-  .charge-bar.show { opacity: 1; }
-  .charge-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #ff7b00, #ffd866, #fff6cc);
-    box-shadow: 0 0 10px #ffcc55;
-  }
-
-  /* Нижняя лента 5 миров */
   .scene-bar {
     pointer-events: auto;
     width: 100%;
@@ -225,13 +201,13 @@
   .scene-bar::-webkit-scrollbar { display: none; }
   .pill {
     flex: 0 0 auto;
-    padding: 8px 12px;
+    padding: 8px 11px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--glass);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    color: rgba(255, 255, 255, 0.84);
+    color: rgba(255, 255, 255, 0.85);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -239,10 +215,10 @@
   }
   .pill:active { transform: scale(0.92); }
   .pill.active {
-    background: rgba(255, 46, 107, 0.30);
-    border-color: rgba(255, 120, 175, 0.88);
+    background: rgba(255, 59, 127, 0.30);
+    border-color: rgba(255, 130, 185, 0.88);
     color: #fff;
-    box-shadow: 0 0 16px rgba(255, 46, 107, 0.38);
+    box-shadow: 0 0 16px rgba(255, 59, 127, 0.38);
   }
 
   .toast {
@@ -252,8 +228,8 @@
     transform: translateX(-50%);
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(255, 46, 107, 0.24);
-    border: 1px solid rgba(255, 130, 185, 0.45);
+    background: rgba(255, 59, 127, 0.24);
+    border: 1px solid rgba(255, 140, 195, 0.45);
     backdrop-filter: blur(10px);
     color: #ffeaf4;
     font-size: 11.5px;
@@ -264,6 +240,24 @@
     transition: opacity 0.35s ease;
   }
   .toast.show { opacity: 1; }
+
+  /* Кнопка локального выбора фото, появляется ТОЛЬКО если photo.jpg ещё не загружен на GitHub */
+  .fallback-btn {
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 200, 140, 0.55);
+    background: rgba(25, 16, 36, 0.88);
+    color: #ffe6c8;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 29;
+    display: none;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -286,6 +280,8 @@
 
 <button class="icon-btn cinema-exit" id="btnCinemaExit" title="Показать меню">👁️</button>
 <div class="toast" id="toast"></div>
+<button class="fallback-btn" id="btnPickPhoto">📷 Выбрать фото (или залей photo.jpg на GitHub)</button>
+<input type="file" id="fileInput" accept="image/*" style="display:none" />
 
 <div class="bottom-stack ui-layer">
   <div class="story-caption" id="storyCaption">
@@ -293,70 +289,66 @@
     <div class="story-sub" id="storySub"></div>
   </div>
 
-  <div class="charge-bar" id="chargeBar"><div class="charge-fill" id="chargeFill"></div></div>
-
-  <div class="action-wrap">
-    <button class="main-action" id="btnMainAction">❄️ Встряхнуть шар</button>
-  </div>
+  <button class="main-action" id="btnMainAction">✨ Оживить в розах</button>
 
   <div class="scene-bar">
-    <button class="pill active" data-scene="0">❄️ Шар</button>
+    <button class="pill active" data-scene="0">📸 Фото в 3D</button>
     <button class="pill" data-scene="1">💛 Медальон</button>
-    <button class="pill" data-scene="2">🎆 Салют</button>
-    <button class="pill" data-scene="3">🥀 Купол</button>
-    <button class="pill" data-scene="4">🏮 Фонарики</button>
+    <button class="pill" data-scene="2">🌹 Роза</button>
+    <button class="pill" data-scene="3">❄️ Шар</button>
+    <button class="pill" id="btnEffect">✨ Эффект</button>
   </div>
 </div>
 
 <script>
 /* ================= НАСТРОЙКИ ПОД СЕБЯ ================= */
 const CONFIG = {
-  skyName: "ЯРОЧКА",      // Имя, которое вспыхнет в небе из салюта
-  locketText: "Я♡Д",      // Инициалы внутри золотого медальона
+  // Файлы, которые приложение автоматически ищет в твоём репозитории на GitHub
+  photoFiles: ["./photo.jpg", "./1000094590.jpg", "./photo.jpeg", "./photo.png", "./photo.JPG"],
+  // Центровка лица внутри золотого сердечка (под твоё фото 1000094590.jpg)
+  heartCrop: { u: 0.62, v: 0.35, zoom: 1.35 },
   scenes: [
     {
-      badge: "зимняя сказка ❄️",
-      title: "Снежный шар для тебя",
-      sub: "потряси телефон или нажми кнопку — внутри поднимется метель",
-      action: "❄️ Встряхнуть шар",
-      rotX: 0.16, dist: 3.45
+      badge: "для Ярочки ✨",
+      title: "Твоя улыбка в 3D ✨",
+      sub: "вращай пальцем · тапай для волн света · удерживай для магии",
+      action: "✨ Оживить в розах",
+      rotX: 0.04, dist: 3.45
     },
     {
       badge: "мой секрет 💛",
-      title: "Золотой медальон",
-      sub: "открой его, чтобы увидеть, кто живёт в моём сердце",
+      title: "Всегда в моём сердце",
+      sub: "открой золотой медальон — внутри самое дорогое",
       action: "💛 Открыть медальон",
-      rotX: 0.10, dist: 3.45
+      rotX: 0.08, dist: 3.40
     },
     {
-      badge: "всё небо твоё 🎆",
-      title: "Салют в твою честь",
-      sub: "тапай в любое место неба — ракеты полетят прямо туда",
-      action: "🎆 Залп «ЯРОЧКА»",
-      rotX: 0.04, dist: 3.35
-    },
-    {
-      badge: "вечная роза 🥀",
-      title: "Роза под хрустальным куполом",
-      sub: "проведи пальцем по стеклу — золотая пыльца потянется к тебе",
+      badge: "живая роза 🌹",
+      title: "Роза для самой красивой",
+      sub: "распускается и дышит — только ради твоей улыбки",
       action: "🌹 Расцвести / Свернуть",
-      rotX: 0.22, dist: 3.45
+      rotX: 0.26, dist: 3.45
     },
     {
-      badge: "небо желаний 🏮",
-      title: "Запусти свой фонарик",
-      sub: "удерживай палец на экране, чтобы зажечь огонь, и отпусти в небо",
-      action: "🔥 Удерживай — зажечь",
-      rotX: -0.02, dist: 3.35
+      badge: "зимняя сказка ❄️",
+      title: "Снежный шар с тобой",
+      sub: "потряси телефон или нажми кнопку — внутри поднимется метель",
+      action: "❄️ Встряхнуть шар",
+      rotX: 0.14, dist: 3.45
     }
   ],
+  effects: [
+    { name: "Звёздный портрет ✨", backing: 0.42, partAlpha: 0.92, relief: 1.0 },
+    { name: "Хрустальная 3D-карта 💎", backing: 0.95, partAlpha: 0.32, relief: 0.6 },
+    { name: "Чистый космос 🌌", backing: 0.00, partAlpha: 0.98, relief: 1.75 }
+  ],
   whispers: [
-    "люблю тебя ♡",
+    "самая красивая ★",
     "Ярочка ✨",
-    "с наступающим ❄️",
-    "самая красивая 🌹",
-    "ты моё чудо 🤍",
-    "загадай желание 🏮",
+    "люблю тебя ♡",
+    "твои глаза 🤍",
+    "ты моё чудо 🌹",
+    "звёздочка моя ★",
     "навсегда рядом 💛"
   ]
 };
@@ -364,47 +356,48 @@ const CONFIG = {
 /* ================= 5 ЛЮКСОВЫХ ПАЛИТР ================= */
 const PALETTES = [
   {
-    name: "Алый бархат & Золото",
-    dot: "#ff2a60",
-    colA: [0.58, 0.03, 0.14],
-    colB: [1.00, 0.34, 0.54],
-    metal: [1.00, 0.80, 0.36],
+    name: "Розовое золото & Бархат",
+    dot: "#ff3b7f",
+    colA: [0.60, 0.04, 0.18],
+    colB: [1.00, 0.40, 0.64],
+    metal: [1.00, 0.80, 0.38],
     acc: [1.00, 0.90, 0.62]
   },
   {
-    name: "Розовый кварц & Rose Gold",
-    dot: "#ff5ca8",
-    colA: [0.68, 0.08, 0.42],
-    colB: [1.00, 0.58, 0.84],
-    metal: [1.00, 0.68, 0.60],
-    acc: [1.00, 0.88, 0.95]
+    name: "Алая роза & Золото",
+    dot: "#ff2a55",
+    colA: [0.56, 0.02, 0.10],
+    colB: [1.00, 0.26, 0.42],
+    metal: [1.00, 0.84, 0.40],
+    acc: [1.00, 0.88, 0.56]
+  },
+  {
+    name: "Звёздная сирень",
+    dot: "#c084fc",
+    colA: [0.34, 0.06, 0.58],
+    colB: [0.94, 0.44, 1.00],
+    metal: [0.94, 0.88, 1.00],
+    acc: [1.00, 0.74, 0.96]
   },
   {
     name: "Зимний сапфир & Платина",
     dot: "#38bdf8",
     colA: [0.06, 0.18, 0.62],
     colB: [0.36, 0.82, 1.00],
-    metal: [0.84, 0.92, 1.00],
-    acc: [0.76, 0.98, 1.00]
+    metal: [0.86, 0.93, 1.00],
+    acc: [0.78, 0.98, 1.00]
   },
   {
-    name: "Королевский аметист",
-    dot: "#c084fc",
-    colA: [0.34, 0.06, 0.58],
-    colB: [0.92, 0.44, 1.00],
-    metal: [0.94, 0.88, 1.00],
-    acc: [1.00, 0.72, 0.96]
-  },
-  {
-    name: "Шампань & Бриллиант",
+    name: "Шампань & Янтарь",
     dot: "#fbbf24",
-    colA: [0.58, 0.28, 0.08],
-    colB: [1.00, 0.84, 0.46],
+    colA: [0.58, 0.26, 0.08],
+    colB: [1.00, 0.82, 0.44],
     metal: [1.00, 0.90, 0.56],
     acc: [1.00, 0.96, 0.84]
   }
 ];
 let palIdx = 0;
+let effectIdx = 0;
 
 /* ================= TELEGRAM WEB APP ================= */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -412,8 +405,8 @@ try {
   if (tg) {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor("#020106");
-    tg.setBackgroundColor("#020106");
+    tg.setHeaderColor("#05020d");
+    tg.setBackgroundColor("#05020d");
   }
 } catch (_) {}
 
@@ -431,127 +424,177 @@ function getInitialScene() {
     const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
     const qp = new URLSearchParams(location.search).get("scene") || "";
     const k = (sp || qp).toLowerCase();
-    if (k.includes("globe") || k.includes("snow") || k.includes("ny")) return 0;
     if (k.includes("locket") || k.includes("heart")) return 1;
-    if (k.includes("fire") || k.includes("salut")) return 2;
-    if (k.includes("dome") || k.includes("rose")) return 3;
-    if (k.includes("lantern") || k.includes("wish")) return 4;
+    if (k.includes("rose") || k.includes("flower")) return 2;
+    if (k.includes("globe") || k.includes("snow")) return 3;
   } catch (_) {}
   return 0;
 }
 
-/* ================= ВЕКТОРНЫЙ ШРИФТ (КИРИЛЛИЦА + ЛАТИНИЦА + ♡) ================= */
-const GLYPHS = {
-  "А": [[[0,0],[0.5,1],[1,0]], [[0.22,0.38],[0.78,0.38]]],
-  "Б": [[[0.9,1],[0,1],[0,0],[0.75,0],[0.95,0.25],[0.75,0.52],[0,0.52]]],
-  "В": [[[0,0],[0,1],[0.7,1],[0.9,0.78],[0.7,0.53],[0,0.53]], [[0.7,0.53],[0.95,0.28],[0.72,0],[0,0]]],
-  "Г": [[[0,0],[0,1],[0.9,1]]],
-  "Д": [[[0,0],[0,0.18],[1,0.18],[1,0]], [[0.18,0.18],[0.3,1],[0.82,1],[0.82,0.18]]],
-  "Е": [[[0.9,1],[0,1],[0,0],[0.9,0]], [[0,0.52],[0.75,0.52]]],
-  "Ж": [[[0,0],[1,1]], [[1,0],[0,1]], [[0.5,0],[0.5,1]]],
-  "З": [[[0.1,0.85],[0.5,1],[0.9,0.78],[0.5,0.52],[0.95,0.26],[0.5,0],[0.08,0.16]]],
-  "И": [[[0,1],[0,0],[1,1],[1,0]]],
-  "Й": [[[0,1],[0,0],[1,1],[1,0]], [[0.3,1.15],[0.5,1.08],[0.7,1.15]]],
-  "К": [[[0,0],[0,1]], [[0.92,1],[0.05,0.5],[0.95,0]]],
-  "Л": [[[0,0],[0.12,0.2],[0.35,1],[0.88,1],[0.88,0]]],
-  "М": [[[0,0],[0,1],[0.5,0.38],[1,1],[1,0]]],
-  "Н": [[[0,0],[0,1]], [[1,0],[1,1]], [[0,0.52],[1,0.52]]],
-  "О": [[[0.5,1],[0.12,0.82],[0.04,0.5],[0.12,0.18],[0.5,0],[0.88,0.18],[0.96,0.5],[0.88,0.82],[0.5,1]]],
-  "П": [[[0,0],[0,1],[1,1],[1,0]]],
-  "Р": [[[0,0],[0,1],[0.72,1],[0.95,0.75],[0.72,0.48],[0,0.48]]],
-  "С": [[[0.92,0.82],[0.55,1],[0.12,0.8],[0.04,0.5],[0.12,0.2],[0.55,0],[0.92,0.18]]],
-  "Т": [[[0,1],[1,1]], [[0.5,1],[0.5,0]]],
-  "У": [[[0.05,1],[0.5,0.45],[0.95,1]], [[0.5,0.45],[0.2,0]]],
-  "Ф": [[[0.5,0],[0.5,1]], [[0.5,0.88],[0.1,0.72],[0.1,0.34],[0.5,0.2],[0.9,0.34],[0.9,0.72],[0.5,0.88]]],
-  "Х": [[[0,0],[1,1]], [[1,0],[0,1]]],
-  "Ц": [[[0,1],[0,0.15],[0.88,0.15],[0.88,1]], [[0.88,0.15],[1,0.15],[1,0]]],
-  "Ч": [[[0.08,1],[0.08,0.58],[0.45,0.46],[0.92,0.52]], [[0.92,1],[0.92,0]]],
-  "Ш": [[[0,1],[0,0],[1,0],[1,1]], [[0.5,1],[0.5,0]]],
-  "Щ": [[[0,1],[0,0.15],[0.9,0.15],[0.9,1]], [[0.45,1],[0.45,0.15]], [[0.9,0.15],[1,0.15],[1,0]]],
-  "Ы": [[[0,1],[0,0],[0.55,0],[0.68,0.25],[0.55,0.5],[0,0.5]], [[0.92,0],[0.92,1]]],
-  "Ь": [[[0.1,1],[0.1,0],[0.72,0],[0.9,0.25],[0.72,0.5],[0.1,0.5]]],
-  "Э": [[[0.1,0.85],[0.5,1],[0.92,0.75],[0.92,0.25],[0.5,0],[0.1,0.15]], [[0.35,0.5],[0.9,0.5]]],
-  "Ю": [[[0,0],[0,1]], [[0,0.5],[0.32,0.5]], [[0.65,1],[0.35,0.78],[0.35,0.22],[0.65,0],[0.96,0.22],[0.96,0.78],[0.65,1]]],
-  "Я": [[[0.9,0],[0.9,1],[0.28,1],[0.06,0.76],[0.28,0.5],[0.9,0.5]], [[0.45,0.5],[0.05,0]]],
-  "♡": [[[0.5,0.1],[0.08,0.52],[0.05,0.8],[0.26,0.98],[0.5,0.76],[0.74,0.98],[0.95,0.8],[0.92,0.52],[0.5,0.1]]],
-  "A": [[[0,0],[0.5,1],[1,0]], [[0.22,0.38],[0.78,0.38]]],
-  "D": [[[0,0],[0,1],[0.68,0.95],[0.95,0.5],[0.68,0.05],[0,0]]],
-  "Y": [[[0.05,1],[0.5,0.48],[0.95,1]], [[0.5,0.48],[0.5,0]]],
-  "L": [[[0,1],[0,0],[0.9,0]]],
-  "V": [[[0,1],[0.5,0],[1,1]]],
-  "E": [[[0.9,1],[0,1],[0,0],[0.9,0]], [[0,0.52],[0.75,0.52]]],
-  "O": [[[0.5,1],[0.12,0.82],[0.04,0.5],[0.12,0.18],[0.5,0],[0.88,0.18],[0.96,0.5],[0.88,0.82],[0.5,1]]]
-};
-
-function sampleTextPoints(str, scale, totalPts) {
-  const chars = [...str.toUpperCase()];
-  const segs = [];
-  let totalLen = 0;
-  const spacing = 1.28;
-  const totalW = Math.max(1, chars.length * spacing - 0.28);
-
-  chars.forEach((ch, ci) => {
-    const g = GLYPHS[ch];
-    if (!g) return;
-    const ox = ci * spacing - totalW * 0.5;
-    for (const poly of g) {
-      for (let i = 0; i < poly.length - 1; i++) {
-        const x1 = (ox + poly[i][0]) * scale;
-        const y1 = (poly[i][1] - 0.5) * scale;
-        const x2 = (ox + poly[i + 1][0]) * scale;
-        const y2 = (poly[i + 1][1] - 0.5) * scale;
-        const len = Math.hypot(x2 - x1, y2 - y1);
-        segs.push({ x1, y1, x2, y2, len });
-        totalLen += len;
-      }
-    }
-  });
-
-  const pts = [];
-  if (!segs.length || totalLen <= 0) return pts;
-  for (let i = 0; i < totalPts; i++) {
-    let pick = Math.random() * totalLen;
-    let s = segs[segs.length - 1];
-    for (let j = 0; j < segs.length; j++) {
-      if (pick <= segs[j].len) { s = segs[j]; break; }
-      pick -= segs[j].len;
-    }
-    const t = Math.random();
-    pts.push([
-      s.x1 + (s.x2 - s.x1) * t + (Math.random() - 0.5) * scale * 0.04,
-      s.y1 + (s.y2 - s.y1) * t + (Math.random() - 0.5) * scale * 0.04
-    ]);
-  }
-  return pts;
-}
-
-/* ================= WEBGL ENGINE ================= */
+/* ================= WEBGL INITIALIZATION ================= */
 const canvas = document.getElementById("gl");
 const gl = canvas.getContext("webgl", {
-  antialias: false,
+  antialias: true,
   alpha: false,
   powerPreference: "high-performance"
 });
-
 if (!gl) {
-  document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ffb3d9'>Обнови Telegram для просмотра 3D ✨</div>";
+  document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ffb3d9'>Обнови Telegram для 3D WebGL ✨</div>";
   throw new Error("No WebGL");
 }
 
-const VS = `
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+function createProgram(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  return p;
+}
+
+/* ================= ШЕЙДЕР 1: ТЕКСТУРИРОВАННОЕ 3D-ФОТО (КАРТА / СЕРДЦЕ) ================= */
+const MESH_VS = `
+precision highp float;
+attribute vec3 aPos;
+attribute vec2 aUv;
+
+uniform float uTime;
+uniform float uAspect;
+uniform float uCamDist;
+uniform vec2  uCamRot;
+uniform vec3  uOffset;
+uniform float uScale;
+uniform float uSway;
+
+varying vec2 vUv;
+varying vec2 vNdc;
+
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+void main() {
+  vec3 pos = aPos * uScale + uOffset;
+  if (uSway > 0.5) {
+    float sw = sin(uTime * 1.25) * 0.04;
+    pos.xy = rot2(sw) * (pos.xy - vec2(0.0, 1.55)) + vec2(0.0, 1.55);
+  }
+
+  vec3 camPos = pos;
+  camPos.xz = rot2(uCamRot.y) * camPos.xz;
+  camPos.yz = rot2(uCamRot.x) * camPos.yz;
+
+  float zDist = uCamDist - camPos.z;
+  float fov = 2.18;
+  vec2 ndc = vec2(camPos.x / uAspect, camPos.y) * (fov / max(0.45, zDist));
+
+  vUv = aUv;
+  vNdc = ndc;
+  gl_Position = vec4(ndc, clamp(-camPos.z / 5.0, -0.99, 0.99), 1.0);
+}
+`;
+
+const MESH_FS = `
+precision highp float;
+uniform sampler2D uTex;
+uniform float uTime;
+uniform float uAlpha;
+uniform float uMode;       // 0 = rounded 3D card, 1 = heart photo
+uniform vec2  uCamRot;
+uniform vec3  uTint;
+uniform vec2  uWaveOrigin;
+uniform float uWaveAge;
+uniform float uAspect;
+
+varying vec2 vUv;
+varying vec2 vNdc;
+
+void main() {
+  vec4 tex = texture2D(uTex, vUv);
+  float mask = 1.0;
+  float rimGlow = 0.0;
+
+  if (uMode < 0.5) {
+    // Скруглённые углы и мягкий неоновый контур 3D-портрета
+    vec2 p = abs(vUv - 0.5) * 2.0;
+    vec2 q = max(p - vec2(0.82, 0.85), 0.0);
+    float corner = length(q);
+    mask = 1.0 - smoothstep(0.10, 0.17, corner);
+    float edge = max(p.x, p.y);
+    rimGlow = smoothstep(0.84, 0.98, edge) * 0.45;
+    // Мягкая виньетка на краях для слияния с частицами
+    mask *= (1.0 - smoothstep(0.88, 1.0, edge) * 0.45);
+  } else {
+    // Тёплое стекло и внутренний блик в сердце
+    float radial = length(vUv - 0.5);
+    rimGlow = smoothstep(0.28, 0.48, radial) * 0.22;
+  }
+
+  // Голографический перелив при вращении пальцем
+  float sheenPos = vUv.x * 1.4 + vUv.y * 0.9 - sin(uCamRot.y * 2.2 + uTime * 0.65) * 0.9;
+  float sheen = exp(-pow(fract(sheenPos * 0.5 + 0.5) - 0.5, 2.0) * 42.0) * 0.18;
+
+  // Свечение ударной волны по фото при тапе
+  float wave = 0.0;
+  if (uWaveAge < 1.4) {
+    vec2 d = vNdc - uWaveOrigin;
+    d.x *= uAspect;
+    float r = length(d);
+    wave = exp(-pow((r - uWaveAge * 1.25) * 7.0, 2.0)) * max(0.0, 1.0 - uWaveAge / 1.35) * 0.45;
+  }
+
+  vec3 col = tex.rgb * 1.04 + uTint * (rimGlow + sheen + wave) + vec3(sheen * 0.65 + wave * 0.35);
+  float finalA = mask * uAlpha;
+  if (finalA < 0.01) discard;
+  gl_FragColor = vec4(col, finalA);
+}
+`;
+
+const meshProg = createProgram(MESH_VS, MESH_FS);
+const mLoc = {
+  aPos:        gl.getAttribLocation(meshProg, "aPos"),
+  aUv:         gl.getAttribLocation(meshProg, "aUv"),
+  uTex:        gl.getUniformLocation(meshProg, "uTex"),
+  uTime:       gl.getUniformLocation(meshProg, "uTime"),
+  uAspect:     gl.getUniformLocation(meshProg, "uAspect"),
+  uCamDist:    gl.getUniformLocation(meshProg, "uCamDist"),
+  uCamRot:     gl.getUniformLocation(meshProg, "uCamRot"),
+  uOffset:     gl.getUniformLocation(meshProg, "uOffset"),
+  uScale:      gl.getUniformLocation(meshProg, "uScale"),
+  uSway:       gl.getUniformLocation(meshProg, "uSway"),
+  uAlpha:      gl.getUniformLocation(meshProg, "uAlpha"),
+  uMode:       gl.getUniformLocation(meshProg, "uMode"),
+  uTint:       gl.getUniformLocation(meshProg, "uTint"),
+  uWaveOrigin: gl.getUniformLocation(meshProg, "uWaveOrigin"),
+  uWaveAge:    gl.getUniformLocation(meshProg, "uWaveAge")
+};
+
+/* ================= ШЕЙДЕР 2: 24 000 3D-ЧАСТИЦ ================= */
+const PART_VS = `
 precision highp float;
 
 attribute vec3 aPosA;
 attribute vec3 aPosB;
 attribute vec3 aCol;
-attribute vec4 aMeta; // Static: (part, size, r1, r2) | Dynamic: (alpha, size, sparkle, isRefl)
+attribute vec4 aMeta; // x: part/stagger, y: size, z: r1, w: r2
 
 uniform float uTime;
-uniform float uScene;
-uniform float uOpen;
-uniform float uShake;
-uniform float uTrans;
-uniform float uDirectCol;
+uniform float uScene;       // 0=Photo, 1=Locket, 2=Rose, 3=SnowGlobe
+uniform float uOpen;        // 0..1 (Locket open / Rose bloom)
+uniform float uRoseSwirl;   // 0..1 (Фото: анимация «Оживить в розах»)
+uniform float uShake;       // 0..1 (Шар: метель)
+uniform float uTrans;       // 0..1 (переход между сценами)
+uniform float uDirectRgb;   // 1 = реальные цвета фото, 0 = люкс-материалы
+uniform float uPhotoAlpha;
+uniform float uRelief;
 uniform float uDpr;
 uniform float uAspect;
 uniform float uCamDist;
@@ -570,6 +613,7 @@ uniform float uTouchPull;
 varying vec3  vColor;
 varying float vAlpha;
 varying float vSparkle;
+varying float vDirect;
 
 mat2 rot2(float a) {
   float c = cos(a), s = sin(a);
@@ -577,166 +621,143 @@ mat2 rot2(float a) {
 }
 
 void main() {
+  float part = aMeta.x;
+  float sz   = aMeta.y;
+  float r1   = aMeta.z;
+  float r2   = aMeta.w;
+  float mat  = aCol.z;
+
   vec3 pos = aPosA;
-  float sz = aMeta.y;
-  float r1 = aMeta.z;
-  float r2 = aMeta.w;
   float alphaMul = 1.0;
   float extraGlow = 0.0;
   vSparkle = 0.0;
+  vDirect = uDirectRgb;
 
-  /* ========== ДИНАМИЧЕСКИЕ СЦЕНЫ: САЛЮТ (2) И ФОНАРИКИ (4) ========== */
-  if (uDirectCol > 0.5) {
-    alphaMul = aMeta.x;
-    vSparkle = aMeta.z;
-    if (aMeta.w > 0.5) {
-      // Живая рябь отражений на воде
-      pos.x += sin(uTime * 3.8 + pos.y * 26.0 + pos.z * 5.0) * 0.026;
-      pos.y += cos(uTime * 3.1 + pos.x * 16.0) * 0.008;
+  /* ===== СЦЕНА 0: ФОТО В 3D + ВИХРЬ РОЗ ===== */
+  if (uScene < 0.5) {
+    if (uDirectRgb > 0.5) {
+      // Реальный 3D-портрет из частиц
+      pos.z *= uRelief;
+      // Живое лёгкое дыхание
+      pos.z += sin(uTime * 1.5 + pos.x * 2.5 + pos.y * 2.0) * 0.012;
+
+      // Эффект «Оживить в розах»: частицы красиво закручиваются и собираются обратно в лицо
+      if (uRoseSwirl > 0.001) {
+        float stagger = clamp(part, 0.0, 1.0);
+        float sw = clamp((uRoseSwirl - stagger * 0.35) / 0.65, 0.0, 1.0);
+        float pulse = sin(sw * 3.14159265);
+        pos = mix(pos, aPosB, pulse * 0.82);
+        pos.xz = rot2(pulse * (2.2 + r1 * 2.4)) * pos.xz;
+        extraGlow += pulse * 0.65;
+      }
+      alphaMul = uPhotoAlpha;
+    } else {
+      // 2600 светящихся розовых лепестков и звёздочек вокруг её портрета
+      float cyc = fract(r2 - uTime * (0.04 + r1 * 0.035));
+      pos.x = aPosA.x + sin(uTime * 0.9 + r1 * 6.28) * 0.14;
+      pos.y = -1.15 + cyc * 2.45;
+      pos.z = aPosA.z + cos(uTime * 0.8 + r2 * 6.28) * 0.14;
+      pos.xz = rot2(uTime * 0.18 + uRoseSwirl * 3.2) * pos.xz;
+      alphaMul = sin(cyc * 3.14159265) * (0.78 + uRoseSwirl * 0.45);
+      extraGlow += uRoseSwirl * 0.55;
     }
   }
-  /* ========== СТАТИЧЕСКИЕ 3D-МИРЫ: ШАР (0), МЕДАЛЬОН (1), КУПОЛ (3) ========== */
+  /* ===== СЦЕНА 1: ЗОЛОТОЙ МЕДАЛЬОН С ЕЁ ФОТО ===== */
+  else if (uScene < 1.5) {
+    float openEase = uOpen * uOpen * (3.0 - 2.0 * uOpen);
+    float sway = sin(uTime * 1.25) * 0.04;
+
+    if (part < 1.5) {
+      pos = aPosA; // цепочка и задняя створка
+    } else if (part < 2.5) {
+      // Передняя створка открывается на левой петле (x = -0.66)
+      vec3 hinge = vec3(-0.66, 0.02, 0.0);
+      vec3 rel = aPosA - hinge;
+      float ang = openEase * 2.28;
+      float c = cos(ang), s = sin(ang);
+      pos.x = hinge.x + rel.x * c - rel.z * s;
+      pos.y = aPosA.y;
+      pos.z = hinge.z + rel.x * s + rel.z * c;
+    } else {
+      // Золотая аура и искорки
+      pos = aPosA;
+      pos.xz = rot2(uTime * 0.2) * pos.xz;
+      pos.y += sin(uTime * 1.1 + r1 * 6.28) * 0.08;
+      alphaMul = 0.78;
+    }
+    pos.xy = rot2(sway) * (pos.xy - vec2(0.0, 1.55)) + vec2(0.0, 1.55);
+  }
+  /* ===== СЦЕНА 2: ЖИВАЯ 6-СЛОЙНАЯ 3D-РОЗА ===== */
+  else if (uScene < 2.5) {
+    if (part < -0.5) {
+      pos = aPosA;
+      pos.x += sin(uTime * 1.15) * 0.018 * clamp(pos.y + 1.2, 0.0, 1.5);
+    } else if (part <= 1.05) {
+      float stagger = part;
+      float lo = clamp((uOpen - stagger * 0.44) / (1.0 - stagger * 0.44), 0.0, 1.0);
+      float ease = lo * lo * (3.0 - 2.0 * lo);
+      pos = mix(aPosA, aPosB, ease);
+      pos.y += sin(ease * 3.14159265) * 0.04;
+      pos.xz *= (1.0 + sin(uTime * 1.6 + pos.y * 2.5) * 0.012 * ease);
+      pos.x += sin(uTime * 1.15) * 0.02;
+      extraGlow += sin(ease * 3.14159265) * 0.22;
+    } else {
+      float cyc = fract(r2 - uTime * (0.045 + r1 * 0.035));
+      pos.x = aPosA.x + sin(uTime * 0.8 + r1 * 6.28) * 0.14;
+      pos.y = -1.3 + cyc * 2.6;
+      pos.z = aPosA.z + cos(uTime * 0.7 + r2 * 6.28) * 0.14;
+      pos.xz = rot2(uTime * 0.15) * pos.xz;
+      alphaMul = sin(cyc * 3.14159265) * 0.85;
+    }
+  }
+  /* ===== СЦЕНА 3: СНЕЖНЫЙ ШАР С ЕЁ ФОТО ВНУТРИ ===== */
   else {
-    float part = aMeta.x;
-    float mat  = aCol.z;
-
-    /* --- СЦЕНА 0: НОВОГОДНИЙ СНЕЖНЫЙ ШАР --- */
-    if (uScene < 0.5) {
-      if (part < 3.5) {
-        // 0: подставка, 1: снег-пол, 2: ёлка + гирлянда, 3: подарки и фонарь
-        pos = aPosA;
-        if (mat > 2.5 && mat < 3.5) {
-          // Мерцание гирлянды и звезды
-          extraGlow += 0.35 * (0.5 + 0.5 * sin(uTime * 4.5 + r1 * 20.0));
-        }
-      } else if (part < 4.5) {
-        // 4: Хрустальная стеклянная сфера — Fresnel-блик по краям, прозрачность в центре!
-        pos = aPosA;
-        vec3 n = aPosB;
-        n.xz = rot2(uCamRot.y) * n.xz;
-        n.yz = rot2(uCamRot.x) * n.yz;
-        float fresnel = pow(1.0 - abs(n.z), 2.15);
-        float spec = pow(max(0.0, dot(normalize(n), normalize(vec3(-0.45, 0.55, 0.70)))), 14.0);
-        alphaMul = 0.06 + fresnel * 0.78 + spec * 0.95;
-        extraGlow += spec * 1.1;
-      } else {
-        // 5: 4500 снежинок и золотых искр внутри сферы (реакция на uShake!)
-        vec3 center = vec3(0.0, 0.06, 0.0);
-        float fallRate = 0.055 + r1 * 0.065;
-        float cyc = fract(r2 - uTime * fallRate);
-        vec3 baseRel = aPosA - center;
-        // При встряхивании поднимается вихревая метель внутри шара
-        float swirl = uShake * (5.5 + r1 * 4.5) + uTime * (0.28 + uShake * 1.8);
-        baseRel.xz = rot2(swirl) * baseRel.xz;
-        float yCalm = -0.64 + cyc * 1.54;
-        float yStorm = baseRel.y + sin(uTime * 6.0 + r1 * 18.0) * 0.36;
-        vec3 rel = vec3(
-          baseRel.x + sin(uTime * 1.4 + r2 * 6.28) * (0.06 + uShake * 0.18),
-          mix(yCalm, yStorm, uShake),
-          baseRel.z + cos(uTime * 1.3 + r1 * 6.28) * (0.06 + uShake * 0.18)
-        );
-        // Держим весь снег строго внутри стеклянной сферы (R <= 0.90)
-        float lenR = length(rel);
-        if (lenR > 0.89) rel *= (0.89 / lenR);
-        if (rel.y < -0.66) rel.y = -0.66 + abs(rel.y + 0.66) * 0.25;
-        pos = center + rel;
-        extraGlow += uShake * 0.45;
-      }
-    }
-    /* --- СЦЕНА 1: ЗОЛОТОЙ МЕДАЛЬОН НА ЦЕПОЧКЕ --- */
-    else if (uScene < 1.5) {
-      float openEase = uOpen * uOpen * (3.0 - 2.0 * uOpen);
-      // Лёгкое маятниковое покачивание всего медальона
-      float sway = sin(uTime * 1.25) * 0.04;
-
-      if (part < 1.5) {
-        // 0: цепочка, 1: задняя створка + сияющие инициалы Я♡Д внутри
-        pos = aPosA;
-        if (mat > 3.5) {
-          // Инициалы мягко загораются, когда медальон открывается
-          alphaMul = smoothstep(0.15, 0.80, openEase);
-          extraGlow += alphaMul * 0.55;
-        }
-      } else if (part < 2.5) {
-        // 2: Передняя крышка — открывается на левой петле (x = -0.66)
-        vec3 hinge = vec3(-0.66, 0.02, 0.0);
-        vec3 rel = aPosA - hinge;
-        float ang = openEase * 2.28; // ~130 градусов — широко раскрыт!
-        float c = cos(ang), s = sin(ang);
-        pos.x = hinge.x + rel.x * c - rel.z * s;
-        pos.y = aPosA.y;
-        pos.z = hinge.z + rel.x * s + rel.z * c;
-      } else if (part < 3.5) {
-        // 3: Внутреннее хрустальное бьющееся сердце + золотые лучи света
-        float show = smoothstep(0.12, 0.85, openEase);
-        float tB = uTime * 3.2;
-        float beat = 1.0 + pow(max(0.0, sin(tB)), 6.0) * 0.11 + pow(max(0.0, sin(tB - 0.52)), 8.0) * 0.06;
-        vec3 heartCenter = vec3(0.0, -0.02, 0.08);
-        pos = heartCenter + (aPosA - heartCenter) * beat;
-        pos.z += show * 0.12;
-        alphaMul = show;
-        extraGlow += show * 0.45;
-      } else {
-        // 4: Золотая звёздная аура вокруг медальона
-        pos = aPosA;
-        pos.xz = rot2(uTime * 0.18) * pos.xz;
-        pos.y += sin(uTime * 1.1 + r1 * 6.28) * 0.08;
-        alphaMul = 0.72;
-      }
-      pos.xy = rot2(sway) * (pos.xy - vec2(0.0, 1.55)) + vec2(0.0, 1.55);
-    }
-    /* --- СЦЕНА 3: РОЗА ПОД СТЕКЛЯННЫМ КУПОЛОМ --- */
-    else {
-      if (part < -0.5) {
-        // Подставка, стебель, листья, упавшие лепестки на базе
-        pos = aPosA;
-      } else if (part <= 1.05) {
-        // 6-слойная живая роза (дышит и плавно раскрывается/сворачивается)
-        float stagger = part;
-        float lo = clamp((uOpen - stagger * 0.42) / (1.0 - stagger * 0.42), 0.0, 1.0);
-        float ease = lo * lo * (3.0 - 2.0 * lo);
-        pos = mix(aPosA, aPosB, ease);
-        pos.xz *= (1.0 + sin(uTime * 1.5 + pos.y * 2.5) * 0.012 * ease);
-        extraGlow += sin(ease * 3.14159265) * 0.22;
-      } else if (part < 2.5) {
-        // 2: Медленно кружащиеся опадающие лепестки внутри купола
-        float cyc = fract(r2 + uTime * (0.075 + r1 * 0.04));
-        pos = mix(aPosA, aPosB, cyc);
-        pos.x += sin(cyc * 9.0 + r1 * 6.28) * 0.11 * sin(cyc * 3.14159);
-        pos.z += cos(cyc * 8.0 + r2 * 6.28) * 0.11 * sin(cyc * 3.14159);
-        alphaMul = sin(cyc * 3.14159265);
-      } else if (part < 3.5) {
-        // 3: Хрустальный стеклянный колпак (Fresnel + блик)
-        pos = aPosA;
-        vec3 n = aPosB;
-        n.xz = rot2(uCamRot.y) * n.xz;
-        n.yz = rot2(uCamRot.x) * n.yz;
-        float fresnel = pow(1.0 - abs(n.z), 2.1);
-        float spec = pow(max(0.0, dot(normalize(n), normalize(vec3(-0.48, 0.45, 0.75)))), 14.0);
-        alphaMul = 0.05 + fresnel * 0.76 + spec * 0.95;
-        extraGlow += spec * 1.05;
-      } else {
-        // 4: Золотая волшебная пыльца внутри купола
-        pos = aPosA;
-        pos.xz = rot2(uTime * (0.25 + r1 * 0.35)) * pos.xz;
-        pos.y += sin(uTime * 1.3 + r2 * 6.28) * 0.12;
-        alphaMul = 0.85;
-      }
+    if (part < 3.5) {
+      pos = aPosA; // подставка, сугробы, золотая рамка-сердце
+    } else if (part < 4.5) {
+      // Хрустальное стекло сферы (Fresnel + блик)
+      pos = aPosA;
+      vec3 n = aPosB;
+      n.xz = rot2(uCamRot.y) * n.xz;
+      n.yz = rot2(uCamRot.x) * n.yz;
+      float fresnel = pow(1.0 - abs(n.z), 2.15);
+      float spec = pow(max(0.0, dot(normalize(n), normalize(vec3(-0.45, 0.55, 0.70)))), 14.0);
+      alphaMul = 0.05 + fresnel * 0.78 + spec * 0.95;
+      extraGlow += spec * 1.05;
+    } else {
+      // 4500 снежинок и золотых искр (вихрь при тряске!)
+      vec3 center = vec3(0.0, 0.06, 0.0);
+      float cyc = fract(r2 - uTime * (0.055 + r1 * 0.06));
+      vec3 rel = aPosA - center;
+      float swirl = uShake * (5.5 + r1 * 4.5) + uTime * (0.28 + uShake * 1.8);
+      rel.xz = rot2(swirl) * rel.xz;
+      float yCalm = -0.64 + cyc * 1.54;
+      float yStorm = rel.y + sin(uTime * 6.0 + r1 * 18.0) * 0.36;
+      rel = vec3(
+        rel.x + sin(uTime * 1.4 + r2 * 6.28) * (0.06 + uShake * 0.18),
+        mix(yCalm, yStorm, uShake),
+        rel.z + cos(uTime * 1.3 + r1 * 6.28) * (0.06 + uShake * 0.18)
+      );
+      float lr = length(rel);
+      if (lr > 0.89) rel *= (0.89 / lr);
+      if (rel.y < -0.66) rel.y = -0.66 + abs(rel.y + 0.66) * 0.25;
+      pos = center + rel;
+      extraGlow += uShake * 0.45;
     }
   }
 
-  /* ========== ВИХРЕВОЙ ПЕРЕХОД МЕЖДУ МИРАМИ ========== */
+  /* ===== ВИХРЕВОЙ ПЕРЕХОД МЕЖДУ СЦЕНАМИ ===== */
   if (uTrans > 0.001) {
     float tr = uTrans * uTrans * (3.0 - 2.0 * uTrans);
-    float sw = tr * (2.6 + r1 * 3.2) * (r2 > 0.5 ? 1.0 : -1.0);
+    float sw = tr * (2.5 + r1 * 3.0) * (r2 > 0.5 ? 1.0 : -1.0);
     pos.xz = rot2(sw) * pos.xz;
-    vec3 dir = normalize(vec3(r1 - 0.5, r2 - 0.5, fract(r1 * 9.7) - 0.5) + 0.001);
-    pos += dir * tr * 2.1;
+    vec3 dir = normalize(vec3(r1 - 0.5, r2 - 0.5, fract(r1 * 8.3) - 0.5) + 0.001);
+    pos += dir * tr * 2.0;
     alphaMul *= (1.0 - tr * 0.9);
-    extraGlow += sin(tr * 3.14159265) * 0.8;
+    extraGlow += sin(tr * 3.14159265) * 0.75;
   }
 
-  /* ========== ПРОЕКЦИЯ КАМЕРЫ ========== */
+  /* ===== КАМЕРА ===== */
   vec3 camPos = pos;
   camPos.xz = rot2(uCamRot.y) * camPos.xz;
   camPos.yz = rot2(uCamRot.x) * camPos.yz;
@@ -745,52 +766,48 @@ void main() {
   float fov = 2.18;
   vec2 ndc = vec2(camPos.x / uAspect, camPos.y) * (fov / max(0.45, zDist));
 
-  /* ========== ИНТЕРАКТИВ: ВОЛНА И ПРИТЯЖЕНИЕ ПЫЛЬЦЫ ========== */
+  /* ===== ИНТЕРАКТИВ: ВОЛНА И МАГНИТНЫЙ ВИХРЬ ===== */
   float waveGlow = 0.0;
-  if (uWaveAge < 1.45 && uDirectCol < 0.5) {
+  if (uWaveAge < 1.45) {
     vec2 diff = ndc - uWaveOrigin;
     diff.x *= uAspect;
     float d = length(diff);
     float radius = uWaveAge * 1.25;
     float ring = exp(-pow((d - radius) * 7.5, 2.0)) * max(0.0, 1.0 - uWaveAge / 1.4);
     vec2 dir = d > 0.001 ? normalize(diff) : vec2(0.0, 1.0);
-    ndc += vec2(dir.x / uAspect, dir.y) * ring * 0.13;
+    ndc += vec2(dir.x / uAspect, dir.y) * ring * 0.14;
     waveGlow = ring * 1.1;
   }
 
-  if (uTouchPull > 0.01 && uDirectCol < 0.5) {
+  if (uTouchPull > 0.01) {
     vec2 diff = uTouchNdc - ndc;
     diff.x *= uAspect;
     float d = length(diff);
-    float pull = exp(-d * 3.0) * uTouchPull;
-    // Сильнее тянется волшебная пыльца/снег (part >= 4) и стекло светится под пальцем
-    float weight = (aMeta.x >= 3.5) ? 0.34 : 0.06;
-    ndc += vec2(diff.x / uAspect, diff.y) * pull * weight;
-    waveGlow += pull * 0.72;
+    float pull = exp(-d * 2.8) * uTouchPull;
+    vec2 swirlDir = vec2(-diff.y, diff.x);
+    ndc += (vec2(diff.x / uAspect, diff.y) * 0.24 + vec2(swirlDir.x / uAspect, swirlDir.y) * 0.22) * pull;
+    waveGlow += pull * 0.65;
   }
 
-  float depthClip = clamp((camPos.z + 3.0) / 6.0, 0.0, 1.0);
-  gl_Position = vec4(ndc, 1.0 - depthClip * 2.0, 1.0);
+  gl_Position = vec4(ndc, clamp(-camPos.z / 5.0, -0.99, 0.99), 1.0);
 
-  /* ========== МАТЕРИАЛЫ И ЦВЕТ ========== */
-  if (uDirectCol > 0.5) {
-    vColor = aCol + vec3(extraGlow * 0.25);
+  /* ===== ЦВЕТ И МАТЕРИАЛЫ ===== */
+  if (uDirectRgb > 0.5) {
+    // Реальные цвета её фото + лёгкое свечение от волн и вихря роз
+    vec3 roseTint = mix(uColB, uColAcc, r1);
+    vColor = aCol * 1.06 + roseTint * (extraGlow * 0.55 + waveGlow * 0.55) + vec3(waveGlow * 0.25);
     vAlpha = clamp(alphaMul, 0.0, 1.0);
   } else {
-    float mat = aCol.z;
     vec3 col = mix(uColA, uColB, clamp(aCol.x, 0.0, 1.0));
     float tw = 0.84 + 0.20 * sin(uTime * (2.0 + r1 * 2.8) + r2 * 6.28);
 
     if (mat > 0.5 && mat < 1.5) {
-      // 1: Изумруд (ёлка, стебель, листья)
-      col = mix(vec3(0.03, 0.26, 0.11), vec3(0.24, 0.88, 0.44), clamp(aCol.x, 0.0, 1.0));
+      col = mix(vec3(0.04, 0.28, 0.12), vec3(0.26, 0.88, 0.44), clamp(aCol.x, 0.0, 1.0));
     } else if (mat >= 1.5 && mat < 2.5) {
-      // 2: Благородный металл (золото / розовое золото / платина)
-      float sheen = 0.78 + 0.44 * pow(0.5 + 0.5 * sin(uCamRot.y * 2.6 + pos.x * 5.0 + pos.y * 4.0 + uTime * 1.4), 3.0);
+      float sheen = 0.80 + 0.42 * pow(0.5 + 0.5 * sin(uCamRot.y * 2.6 + pos.x * 5.0 + pos.y * 4.0 + uTime * 1.4), 3.0);
       col = uColMetal * sheen;
       tw = 1.0;
     } else if (mat >= 2.5 && mat < 3.5) {
-      // 3: Бриллиант / звезда / огни гирлянды / искра снега
       float glint = pow(max(0.0, sin(uTime * 4.2 + r1 * 24.0 + uCamRot.y * 3.5)), 9.0);
       vec3 prism = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.18) + r2 * 6.28 + uTime * 2.4);
       col = mix(vec3(0.96, 0.98, 1.0), prism, 0.26 + glint * 0.28);
@@ -799,826 +816,94 @@ void main() {
       sz *= (1.0 + glint * 1.25);
       tw = 1.0;
     } else if (mat >= 3.5 && mat < 4.5) {
-      // 4: Волшебное сияние / инициалы / золотая пыльца
       col = mix(uColB, uColAcc, clamp(aCol.x, 0.0, 1.0));
       vSparkle = 0.35;
     } else if (mat >= 4.5) {
-      // 5: Хрустальное стекло / белоснежный снег
       col = mix(vec3(0.76, 0.90, 1.0), vec3(1.0, 0.98, 1.0), clamp(aCol.x, 0.0, 1.0));
       tw = 0.95;
     }
 
-    vColor = col * (aCol.y * tw + extraGlow * 0.55 + waveGlow * 0.72) + vec3(extraGlow * 0.26 + waveGlow * 0.30);
+    vColor = col * (aCol.y * tw + extraGlow * 0.55 + waveGlow * 0.72) + vec3(extraGlow * 0.25 + waveGlow * 0.28);
     vAlpha = clamp(alphaMul * clamp(0.42 + aCol.y * 0.62, 0.12, 1.0), 0.0, 1.0);
   }
 
-  float pSize = sz * (3.15 / max(0.75, zDist)) * uDpr * (1.0 + waveGlow * 0.65);
-  gl_PointSize = clamp(pSize, 1.3, 28.0 * uDpr);
+  float pSize = sz * (3.15 / max(0.75, zDist)) * uDpr * (1.0 + waveGlow * 0.55);
+  gl_PointSize = clamp(pSize, 1.4, 28.0 * uDpr);
 }
 `;
 
-const FS = `
+const PART_FS = `
 precision highp float;
 varying vec3  vColor;
 varying float vAlpha;
 varying float vSparkle;
+varying float vDirect;
 
 void main() {
   vec2 uv = gl_PointCoord - 0.5;
   float d = length(uv);
   if (d > 0.5) discard;
 
-  float fade = smoothstep(0.5, 0.14, d);
-  float core = exp(-d * d * 28.0);
-  float halo = exp(-d * d * 7.0) * 0.48;
-  float star = (exp(-abs(uv.x) * 26.0) * exp(-abs(uv.y) * 5.2)
-              + exp(-abs(uv.y) * 26.0) * exp(-abs(uv.x) * 5.2)) * 0.95;
-
-  float intensity = (core + halo + star * vSparkle) * fade;
-  gl_FragColor = vec4(vColor * intensity, intensity * vAlpha);
+  if (vDirect > 0.5) {
+    // Чёткая, мягкая точка для реального фото без пересвета
+    float a = smoothstep(0.5, 0.10, d) * vAlpha;
+    if (a < 0.02) discard;
+    gl_FragColor = vec4(vColor, a);
+  } else {
+    // Неоновое свечение + 4-лучевые звёздные блики
+    float fade = smoothstep(0.5, 0.14, d);
+    float core = exp(-d * d * 28.0);
+    float halo = exp(-d * d * 7.0) * 0.48;
+    float star = (exp(-abs(uv.x) * 26.0) * exp(-abs(uv.y) * 5.2)
+                + exp(-abs(uv.y) * 26.0) * exp(-abs(uv.x) * 5.2)) * 0.95;
+    float intensity = (core + halo + star * vSparkle) * fade;
+    gl_FragColor = vec4(vColor * intensity, intensity * vAlpha);
+  }
 }
 `;
 
-function compileShader(type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
-  return s;
-}
-
-const prog = gl.createProgram();
-gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
-gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
-gl.linkProgram(prog);
-gl.useProgram(prog);
-
-const loc = {
-  aPosA: gl.getAttribLocation(prog, "aPosA"),
-  aPosB: gl.getAttribLocation(prog, "aPosB"),
-  aCol:  gl.getAttribLocation(prog, "aCol"),
-  aMeta: gl.getAttribLocation(prog, "aMeta"),
-
-  uTime:       gl.getUniformLocation(prog, "uTime"),
-  uScene:      gl.getUniformLocation(prog, "uScene"),
-  uOpen:       gl.getUniformLocation(prog, "uOpen"),
-  uShake:      gl.getUniformLocation(prog, "uShake"),
-  uTrans:      gl.getUniformLocation(prog, "uTrans"),
-  uDirectCol:  gl.getUniformLocation(prog, "uDirectCol"),
-  uDpr:        gl.getUniformLocation(prog, "uDpr"),
-  uAspect:     gl.getUniformLocation(prog, "uAspect"),
-  uCamDist:    gl.getUniformLocation(prog, "uCamDist"),
-  uCamRot:     gl.getUniformLocation(prog, "uCamRot"),
-  uColA:       gl.getUniformLocation(prog, "uColA"),
-  uColB:       gl.getUniformLocation(prog, "uColB"),
-  uColMetal:   gl.getUniformLocation(prog, "uColMetal"),
-  uColAcc:     gl.getUniformLocation(prog, "uColAcc"),
-  uWaveOrigin: gl.getUniformLocation(prog, "uWaveOrigin"),
-  uWaveAge:    gl.getUniformLocation(prog, "uWaveAge"),
-  uTouchNdc:   gl.getUniformLocation(prog, "uTouchNdc"),
-  uTouchPull:  gl.getUniformLocation(prog, "uTouchPull")
+const partProg = createProgram(PART_VS, PART_FS);
+const pLoc = {
+  aPosA:       gl.getAttribLocation(partProg, "aPosA"),
+  aPosB:       gl.getAttribLocation(partProg, "aPosB"),
+  aCol:        gl.getAttribLocation(partProg, "aCol"),
+  aMeta:       gl.getAttribLocation(partProg, "aMeta"),
+  uTime:       gl.getUniformLocation(partProg, "uTime"),
+  uScene:      gl.getUniformLocation(partProg, "uScene"),
+  uOpen:       gl.getUniformLocation(partProg, "uOpen"),
+  uRoseSwirl:  gl.getUniformLocation(partProg, "uRoseSwirl"),
+  uShake:      gl.getUniformLocation(partProg, "uShake"),
+  uTrans:      gl.getUniformLocation(partProg, "uTrans"),
+  uDirectRgb:  gl.getUniformLocation(partProg, "uDirectRgb"),
+  uPhotoAlpha: gl.getUniformLocation(partProg, "uPhotoAlpha"),
+  uRelief:     gl.getUniformLocation(partProg, "uRelief"),
+  uDpr:        gl.getUniformLocation(partProg, "uDpr"),
+  uAspect:     gl.getUniformLocation(partProg, "uAspect"),
+  uCamDist:    gl.getUniformLocation(partProg, "uCamDist"),
+  uCamRot:     gl.getUniformLocation(partProg, "uCamRot"),
+  uColA:       gl.getUniformLocation(partProg, "uColA"),
+  uColB:       gl.getUniformLocation(partProg, "uColB"),
+  uColMetal:   gl.getUniformLocation(partProg, "uColMetal"),
+  uColAcc:     gl.getUniformLocation(partProg, "uColAcc"),
+  uWaveOrigin: gl.getUniformLocation(partProg, "uWaveOrigin"),
+  uWaveAge:    gl.getUniformLocation(partProg, "uWaveAge"),
+  uTouchNdc:   gl.getUniformLocation(partProg, "uTouchNdc"),
+  uTouchPull:  gl.getUniformLocation(partProg, "uTouchPull")
 };
 
-/* ================= ГЕНЕРАТОРЫ 3D-МИРОВ ================= */
-const STATIC_COUNT = 20000;
+/* ================= ГЕОМЕТРИЯ 3D-МЕШЕЙ ДЛЯ ФОТО ================= */
 const TAU = Math.PI * 2;
 const rand = () => Math.random();
+const HEART_S = 0.042;
 
-function createStaticBuilder() {
-  const posA = new Float32Array(STATIC_COUNT * 3);
-  const posB = new Float32Array(STATIC_COUNT * 3);
-  const col  = new Float32Array(STATIC_COUNT * 3);
-  const meta = new Float32Array(STATIC_COUNT * 4);
-  let idx = 0;
-  return {
-    add(ax, ay, az, bx, by, bz, grad, bright, mat, part, sz) {
-      if (idx >= STATIC_COUNT) return;
-      const i3 = idx * 3, i4 = idx * 4;
-      posA[i3] = ax; posA[i3 + 1] = ay; posA[i3 + 2] = az;
-      posB[i3] = bx; posB[i3 + 1] = by; posB[i3 + 2] = bz;
-      col[i3]  = grad; col[i3 + 1] = bright; col[i3 + 2] = mat;
-      meta[i4] = part; meta[i4 + 1] = sz; meta[i4 + 2] = rand(); meta[i4 + 3] = rand();
-      idx++;
-    },
-    left() { return STATIC_COUNT - idx; },
-    build() { return { posA, posB, col, meta }; }
-  };
-}
-
-/* ===== МИР 0: ❄️ НОВОГОДНИЙ СНЕЖНЫЙ ШАР ===== */
-function genSnowGlobe() {
-  const b = createStaticBuilder();
-  const CY = 0.06, R = 0.96;
-
-  // 1. Роскошная резная подставка (part 0, 3200)
-  for (let i = 0; i < 2400; i++) {
-    const a = rand() * TAU;
-    const h = rand();
-    const y = -1.16 + h * 0.44;
-    const profile = 0.76 - h * 0.17 + Math.sin(h * Math.PI * 3.0) * 0.025;
-    const x = Math.cos(a) * profile, z = Math.sin(a) * profile;
-    const isRing = h > 0.90 || h < 0.09 || Math.abs(h - 0.50) < 0.04;
-    b.add(x, y, z, x, y, z, 0.25 + h * 0.55, isRing ? 1.1 : 0.62, isRing ? 2.0 : 0.0, 0.0, isRing ? 2.1 : 1.85);
-  }
-  // Золотое сердечко-гравировка спереди подставки (300)
-  for (let i = 0; i < 300; i++) {
-    const u = rand() * TAU;
-    const su = Math.sin(u), cu = Math.cos(u);
-    const hx = 16 * su * su * su * 0.0085;
-    const hy = -0.94 + (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.0085;
-    const hz = Math.sqrt(Math.max(0.1, 0.69 * 0.69 - hx * hx)) + 0.015;
-    b.add(hx, hy, hz, hx, hy, hz, 0.9, 1.3, 2.0, 0.0, 2.1);
-  }
-  // Дно подставки (500)
-  for (let i = 0; i < 500; i++) {
-    const a = rand() * TAU, rr = Math.sqrt(rand()) * 0.75;
-    b.add(Math.cos(a) * rr, -1.16, Math.sin(a) * rr, 0, 0, 0, 0.2, 0.45, 2.0, 0.0, 1.7);
-  }
-
-  // 2. Снежные сугробы внутри дна шара (part 1, 1800)
-  for (let i = 0; i < 1800; i++) {
-    const a = rand() * TAU;
-    const rr = Math.sqrt(rand()) * 0.62;
-    const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
-    const drift = Math.sin(x * 4.0) * 0.03 + Math.cos(z * 4.5) * 0.025 + (1 - rr / 0.62) * 0.05;
-    const y = -0.68 + drift;
-    b.add(x, y, z, x, y, z, 0.75 + rand() * 0.25, 0.85, 5.0, 1.0, 1.9 + rand() * 0.8);
-  }
-
-  // 3. Детализированная 3D-Ёлка с 6 ярусами веток, снегом, гирляндой и звездой (part 2, 5400)
-  // Ствол (220)
-  for (let i = 0; i < 220; i++) {
-    const a = rand() * TAU, h = rand();
-    const x = Math.cos(a) * 0.055, z = Math.sin(a) * 0.055, y = -0.64 + h * 0.22;
-    b.add(x, y, z, x, y, z, 0.15, 0.55, 0.0, 2.0, 1.8);
-  }
-  // 6 ярусов хвои (3800)
-  for (let tier = 0; tier < 6; tier++) {
-    const yBase = -0.48 + tier * 0.175;
-    const hTier = 0.29 - tier * 0.018;
-    const rMax = 0.48 - tier * 0.068;
-    const pts = Math.round(820 - tier * 80);
-    for (let i = 0; i < pts; i++) {
-      const u = rand(); // 0 = край ветки, 1 = верхушка яруса
-      const a = rand() * TAU;
-      const boughWave = 1.0 + 0.16 * Math.sin(a * (7 + tier));
-      const rr = (1.0 - u) * rMax * boughWave * (0.72 + 0.28 * rand());
-      const droop = -Math.pow(1.0 - u, 2.0) * 0.06;
-      const x = Math.cos(a) * rr;
-      const y = yBase + u * hTier + droop;
-      const z = Math.sin(a) * rr;
-      const isSnowTip = u < 0.18 && rand() < 0.42;
-      b.add(x, y, z, x, y, z, isSnowTip ? 0.95 : (0.3 + 0.7 * (1 - u)), isSnowTip ? 1.05 : (0.65 + 0.35 * (1 - u)), isSnowTip ? 5.0 : 1.0, 2.0, 1.8 + rand() * 0.85);
-    }
-  }
-  // Спиральная золотая гирлянда и шарики (950)
-  for (let i = 0; i < 950; i++) {
-    const t = i / 950;
-    const y = -0.44 + t * 0.96;
-    const r = (1.0 - t) * 0.46 + 0.04;
-    const a = t * TAU * 5.2;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const isBall = i % 18 === 0;
-    b.add(x, y, z, x, y, z, isBall ? rand() : 0.9, isBall ? 1.45 : 1.05, isBall ? 3.0 : 2.0, 2.0, isBall ? 3.4 : 1.9);
-  }
-  // Сияющая 3D-звезда на макушке (430)
-  for (let i = 0; i < 430; i++) {
-    const ray = i % 5;
-    const aBase = (ray / 5) * TAU + Math.PI * 0.5;
-    const t = Math.pow(rand(), 0.7);
-    const rr = t * 0.13;
-    const x = Math.cos(aBase) * rr + (rand() - 0.5) * 0.02 * (1 - t);
-    const y = 0.62 + Math.sin(aBase) * rr + (rand() - 0.5) * 0.02 * (1 - t);
-    const z = (rand() - 0.5) * 0.04 * (1 - t);
-    b.add(x, y, z, x, y, z, 0.95, 1.5, 3.0, 2.0, 2.4 + (1 - t) * 1.4);
-  }
-
-  // 4. Подарочки под ёлкой и уютный светящийся фонарик (part 3, 1300)
-  const gifts = [
-    { cx: 0.25, cz: 0.22, s: 0.10, mat: 0.0 },
-    { cx: -0.26, cz: 0.18, s: 0.085, mat: 4.0 },
-    { cx: 0.06, cz: 0.34, s: 0.075, mat: 2.0 }
+function heartXY(u) {
+  const su = Math.sin(u), cu = Math.cos(u);
+  return [
+    16 * su * su * su * HEART_S,
+    (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * HEART_S + 0.08
   ];
-  for (const g of gifts) {
-    for (let i = 0; i < 280; i++) {
-      const face = Math.floor(rand() * 6);
-      let u = (rand() - 0.5) * 2, v = (rand() - 0.5) * 2;
-      let lx = 0, ly = 0, lz = 0;
-      if (face < 2) { lx = face ? 1 : -1; ly = u; lz = v; }
-      else if (face < 4) { ly = face === 2 ? 1 : -1; lx = u; lz = v; }
-      else { lz = face === 4 ? 1 : -1; lx = u; ly = v; }
-      const isRib = Math.abs(u) < 0.16 || Math.abs(v) < 0.16;
-      b.add(g.cx + lx * g.s, -0.62 + (ly + 1) * g.s, g.cz + lz * g.s, 0, 0, 0, 0.85, isRib ? 1.2 : 0.85, isRib ? 2.0 : g.mat, 3.0, 1.8);
-    }
-  }
-  // Уютный фонарный столб рядом с ёлкой (460)
-  for (let i = 0; i < 460; i++) {
-    const lx = -0.38, lz = -0.18;
-    if (i < 220) {
-      const h = rand();
-      b.add(lx + (rand() - 0.5) * 0.02, -0.64 + h * 0.58, lz + (rand() - 0.5) * 0.02, 0, 0, 0, 0.7, 0.9, 2.0, 3.0, 1.8);
-    } else {
-      const a = rand() * TAU, p = Math.acos(2 * rand() - 1), rr = Math.pow(rand(), 0.5) * 0.065;
-      b.add(lx + rr * Math.sin(p) * Math.cos(a), -0.02 + rr * Math.cos(p), lz + rr * Math.sin(p) * Math.sin(a), 0, 0, 0, 0.95, 1.5, 3.0, 3.0, 2.6);
-    }
-  }
-
-  // 5. Хрустальная стеклянная сфера (part 4, 3800 — нормаль в posB для Fresnel!)
-  for (let i = 0; i < 3800; i++) {
-    const u = rand() * TAU;
-    const cosP = -0.78 + rand() * 1.78; // не рисуем ниже подставки
-    const sinP = Math.sqrt(Math.max(0, 1 - cosP * cosP));
-    const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
-    b.add(nx * R, CY + ny * R, nz * R, nx, ny, nz, 0.55 + 0.45 * ny, 0.95, 5.0, 4.0, 2.0);
-  }
-
-  // 6. Снежинки и золотые блёстки внутри шара (part 5, остаток ~4500)
-  while (b.left() > 0) {
-    const u = rand() * TAU;
-    const v = Math.acos(2 * rand() - 1);
-    const rr = Math.pow(rand(), 0.45) * 0.87;
-    const x = rr * Math.sin(v) * Math.cos(u);
-    const y = CY + rr * Math.cos(v);
-    const z = rr * Math.sin(v) * Math.sin(u);
-    const isGold = rand() < 0.22;
-    b.add(x, y, z, x, y, z, isGold ? 0.95 : 0.85, isGold ? 1.3 : 1.0, isGold ? 3.0 : 5.0, 5.0, isGold ? 2.4 : (1.5 + rand() * 1.4));
-  }
-  return b.build();
 }
 
-/* ===== МИР 1: 💛 ЗОЛОТОЙ МЕДАЛЬОН НА ЦЕПОЧКЕ ===== */
-function genLocket() {
-  const b = createStaticBuilder();
-  const S = 0.042;
-  const heartXY = (u) => {
-    const su = Math.sin(u), cu = Math.cos(u);
-    return [
-      16 * su * su * su * S,
-      (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * S + 0.08
-    ];
-  };
-
-  // 1. Тонкая золотая цепочка + ушко сверху (part 0, 1600)
-  for (let i = 0; i < 1200; i++) {
-    const side = i % 2 ? 1 : -1;
-    const t = rand();
-    const x = side * (0.04 + Math.pow(t, 1.08) * 0.52);
-    const y = 0.56 + t * 1.35;
-    const link = Math.sin(t * 95.0) * 0.015;
-    b.add(x + link, y, Math.cos(t * 95.0) * 0.015, 0, 0, 0, 0.85, 1.0, 2.0, 0.0, 1.75);
-  }
-  // Ушко-колечко медальона (400)
-  for (let i = 0; i < 400; i++) {
-    const u = rand() * TAU;
-    b.add(Math.cos(u) * 0.065, 0.50 + Math.sin(u) * 0.085, (rand() - 0.5) * 0.03, 0, 0, 0, 0.9, 1.15, 2.0, 0.0, 1.9);
-  }
-
-  // 2. Задняя створка медальона + бархат + ИНИЦИАЛЫ Я♡Д внутри (part 1, 6600)
-  for (let i = 0; i < 4400; i++) {
-    const u = rand() * TAU;
-    const [hx, hy] = heartXY(u);
-    const isRim = rand() < 0.30;
-    const s = isRim ? (0.94 + rand() * 0.07) : Math.sqrt(rand()) * 0.94;
-    const x = hx * s, y = hy * s;
-    const zBack = -0.02 - Math.sqrt(Math.max(0, 1 - s * s)) * 0.16;
-    const isInner = !isRim && rand() < 0.38;
-    b.add(x, y, isInner ? -0.025 : zBack, 0, 0, 0, isInner ? 0.35 : 0.85, isInner ? 0.55 : (isRim ? 1.25 : 0.92), isInner ? 0.0 : 2.0, 1.0, isRim ? 2.1 : 1.8);
-  }
-  // Золотой шарнир слева (300)
-  for (let i = 0; i < 300; i++) {
-    const a = rand() * TAU, h = (rand() - 0.5) * 0.22;
-    b.add(-0.66 + Math.cos(a) * 0.032, 0.02 + h, Math.sin(a) * 0.032, 0, 0, 0, 0.95, 1.2, 2.0, 1.0, 1.9);
-  }
-  // ✨ Сияющие инициалы (CONFIG.locketText) внутри задней створки (1900)
-  const textPts = sampleTextPoints(CONFIG.locketText, 0.23, 1900);
-  for (const pt of textPts) {
-    b.add(pt[0], pt[1] + 0.02, 0.008, 0, 0, 0, 0.92, 1.45, 4.0, 1.0, 2.15);
-  }
-
-  // 3. Передняя откидная створка с ажурной каймой и бриллиантом (part 2, 6200)
-  for (let i = 0; i < 5300; i++) {
-    const u = rand() * TAU;
-    const [hx, hy] = heartXY(u);
-    const isRim = rand() < 0.28;
-    const isFiligree = !isRim && rand() < 0.20;
-    const s = isRim ? (0.94 + rand() * 0.07) : (isFiligree ? 0.72 + Math.sin(u * 12) * 0.04 : Math.sqrt(rand()) * 0.94);
-    const x = hx * s, y = hy * s;
-    const zFront = 0.02 + Math.sqrt(Math.max(0, 1 - s * s)) * 0.17;
-    const isBackVelvet = !isRim && !isFiligree && rand() < 0.22;
-    b.add(x, y, isBackVelvet ? 0.015 : zFront, 0, 0, 0, isBackVelvet ? 0.4 : 0.85, isFiligree ? 1.3 : (isBackVelvet ? 0.5 : 0.95), isBackVelvet ? 0.0 : 2.0, 2.0, (isRim || isFiligree) ? 2.15 : 1.8);
-  }
-  // Сияющий бриллиант в центре лицевой крышки (900)
-  for (let i = 0; i < 900; i++) {
-    const a = rand() * TAU, rr = Math.pow(rand(), 0.55) * 0.13;
-    const z = 0.19 + (1 - rr / 0.13) * 0.07;
-    b.add(Math.cos(a) * rr, 0.03 + Math.sin(a) * rr, z, 0, 0, 0, rand(), 1.45, 3.0, 2.0, 2.3 + rand() * 0.9);
-  }
-
-  // 4. Внутреннее хрустальное бьющееся сердце (part 3, 2800)
-  for (let i = 0; i < 2800; i++) {
-    const u = rand() * TAU;
-    const su = Math.sin(u), cu = Math.cos(u);
-    const shell = Math.pow(rand(), 0.28);
-    const hx = 16 * su * su * su * 0.015 * shell;
-    const hy = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.015 * shell - 0.02;
-    const hz = 0.08 + (rand() < 0.5 ? 1 : -1) * Math.sqrt(Math.max(0, 1 - shell * shell)) * 0.11;
-    b.add(hx, hy, hz, 0, 0, 0, shell, 1.25, shell > 0.85 ? 3.0 : 0.0, 3.0, 1.9 + shell * 0.9);
-  }
-
-  // 5. Золотая звёздная аура (part 4, остаток)
-  while (b.left() > 0) {
-    const u = rand() * TAU, v = Math.acos(2 * rand() - 1), rr = 1.05 + rand() * 1.15;
-    b.add(rr * Math.sin(v) * Math.cos(u), rr * Math.cos(v) * 0.85, rr * Math.sin(v) * Math.sin(u), 0, 0, 0, rand(), 0.55 + rand() * 0.55, 4.0, 4.0, 1.4 + rand() * 1.6);
-  }
-  return b.build();
-}
-
-/* ===== МИР 3: 🥀 РОЗА ПОД СТЕКЛЯННЫМ КУПОЛОМ ===== */
-function genRoseDome() {
-  const b = createStaticBuilder();
-  const BASE_Y = -0.82;
-
-  // 1. Позолоченная подставка под куполом (part -1, 2400)
-  for (let i = 0; i < 2400; i++) {
-    const a = rand() * TAU;
-    if (i < 1600) {
-      const h = rand();
-      const rr = 0.84 - h * 0.06;
-      const y = -0.98 + h * 0.16;
-      const isTrim = h > 0.86 || h < 0.12;
-      b.add(Math.cos(a) * rr, y, Math.sin(a) * rr, 0, 0, 0, 0.25 + h * 0.5, isTrim ? 1.15 : 0.55, isTrim ? 2.0 : 0.0, -1.0, isTrim ? 2.1 : 1.85);
-    } else {
-      const rr = Math.sqrt(rand()) * 0.76;
-      b.add(Math.cos(a) * rr, BASE_Y, Math.sin(a) * rr, 0, 0, 0, 0.35, 0.55, 0.0, -1.0, 1.8);
-    }
-  }
-  // Упавшие лепестки на подставке (500)
-  for (let p = 0; p < 5; p++) {
-    const pa = (p / 5) * TAU + 0.5, pr = 0.28 + rand() * 0.32;
-    const cx = Math.cos(pa) * pr, cz = Math.sin(pa) * pr;
-    for (let i = 0; i < 100; i++) {
-      const u = (rand() - 0.5) * 0.14, v = (rand() - 0.5) * 0.09;
-      b.add(cx + u, BASE_Y + 0.015 + Math.abs(v) * 0.2, cz + v, 0, 0, 0, 0.65, 0.9, 0.0, -1.0, 1.8);
-    }
-  }
-
-  // 2. Стебель и 2 листа (part -1, 1800)
-  for (let i = 0; i < 900; i++) {
-    const t = rand(), y = BASE_Y + t * 0.86;
-    const cx = Math.sin(t * 2.6) * 0.055, cz = Math.cos(t * 2.1) * 0.03;
-    const a = rand() * TAU, rad = 0.028 * (1 - 0.15 * t);
-    b.add(cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad, 0, 0, 0, 0.3 + 0.6 * t, 0.78, 1.0, -1.0, 1.85);
-  }
-  const leaves = [{ y0: -0.32, dir: 1, yaw: 0.3 }, { y0: -0.54, dir: -1, yaw: -0.4 }];
-  for (const lf of leaves) {
-    for (let i = 0; i < 450; i++) {
-      const u = Math.pow(rand(), 0.75), v = (rand() - 0.5) * 2.0;
-      const wMax = 0.14 * Math.sin(Math.PI * Math.pow(u, 0.7));
-      const lx = lf.dir * (0.03 + u * 0.44);
-      const ly = lf.y0 + u * 0.12 - u * u * 0.18;
-      const lz = v * wMax + Math.sin(lf.yaw) * u * 0.22;
-      b.add(lx, ly, lz, 0, 0, 0, u, 0.75, 1.0, -1.0, 1.8);
-    }
-  }
-
-  // 3. 6-слойная живая роза внутри купола (part 0..0.55, 9200)
-  const layers = [
-    { k: 5,  r0C: 0.02, r0O: 0.03, len: 0.29, w: 0.19, cA: 0.06, cC: -0.04, oA: 0.28, oC: 0.14, yOff: 0.00, pts: 900,  stag: 0.50 },
-    { k: 7,  r0C: 0.03, r0O: 0.06, len: 0.37, w: 0.25, cA: 0.10, cC: -0.05, oA: 0.54, oC: 0.30, yOff: 0.01, pts: 1200, stag: 0.40 },
-    { k: 9,  r0C: 0.05, r0O: 0.10, len: 0.45, w: 0.31, cA: 0.14, cC: -0.06, oA: 0.80, oC: 0.46, yOff: 0.02, pts: 1500, stag: 0.30 },
-    { k: 11, r0C: 0.06, r0O: 0.13, len: 0.53, w: 0.36, cA: 0.18, cC: -0.07, oA: 1.06, oC: 0.62, yOff: 0.03, pts: 1700, stag: 0.20 },
-    { k: 12, r0C: 0.08, r0O: 0.16, len: 0.60, w: 0.40, cA: 0.22, cC: -0.08, oA: 1.30, oC: 0.76, yOff: 0.04, pts: 1900, stag: 0.10 },
-    { k: 13, r0C: 0.09, r0O: 0.19, len: 0.65, w: 0.44, cA: 0.25, cC: -0.08, oA: 1.48, oC: 0.88, yOff: 0.05, pts: 2000, stag: 0.00 }
-  ];
-  function pPt(L, li, pi, u, v, isOpen) {
-    const phi0 = (pi / L.k) * TAU + li * 2.39996;
-    const openAng = isOpen ? L.oA : L.cA;
-    const curl    = isOpen ? L.oC : L.cC;
-    const r0      = isOpen ? L.r0O : L.r0C;
-    const len     = L.len * (isOpen ? 1.0 : 0.78);
-    const width   = L.w * (isOpen ? 1.0 : 0.78);
-    const theta = openAng * Math.pow(u, 0.85) + curl * Math.pow(u, 2.5);
-    const s = u * len;
-    const spineR = r0 + s * Math.sin(theta * 0.84) + (isOpen ? curl * 0.09 * u * u * u : 0);
-    const spineY = 0.04 + s * Math.cos(theta * 0.78) - (isOpen ? curl * 0.10 * u * u * u : 0) - L.yOff;
-    const uShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.64)), 0.48);
-    const phi = phi0 + v * (width / Math.max(0.14, spineR)) * uShape * 0.84;
-    const cup = -(1 - v * v) * 0.04 * uShape + (isOpen ? Math.pow(u, 2.8) * (1 - 0.55 * v * v) * 0.065 : -Math.pow(u, 2.0) * 0.025);
-    const rFin = Math.max(0.015, spineR + cup);
-    return [rFin * Math.cos(phi), spineY + Math.pow(u, 2.5) * (1 - v * v) * 0.04, rFin * Math.sin(phi)];
-  }
-  layers.forEach((L, li) => {
-    for (let p = 0; p < L.pts; p++) {
-      const u = Math.pow(rand(), 0.72), v = (rand() - 0.5) * 2.0;
-      const pc = pPt(L, li, p % L.k, u, v, false);
-      const po = pPt(L, li, p % L.k, u, v, true);
-      const isDew = u > 0.93 && rand() < 0.14;
-      b.add(pc[0], pc[1], pc[2], po[0], po[1], po[2], u * 0.86 + li * 0.03, isDew ? 1.3 : (0.38 + 0.72 * u + (u > 0.88 ? 0.35 : 0)), isDew ? 3.0 : 0.0, L.stag, isDew ? 2.5 : (1.6 + u));
-    }
-  });
-
-  // 4. Кружищиеся опадающие лепестки (part 2, 700)
-  for (let i = 0; i < 700; i++) {
-    const a = rand() * TAU, r0 = 0.25 + rand() * 0.18, r1 = 0.22 + rand() * 0.42;
-    b.add(Math.cos(a) * r0, 0.18 + rand() * 0.22, Math.sin(a) * r0, Math.cos(a + 1.2) * r1, BASE_Y + 0.04, Math.sin(a + 1.2) * r1, 0.75, 1.0, 0.0, 2.0, 2.3);
-  }
-
-  // 5. Хрустальный стеклянный колпак + шарик-ручка сверху (part 3, 3700)
-  const DR = 0.74, CYL_TOP = 0.22;
-  for (let i = 0; i < 3700; i++) {
-    const u = rand() * TAU;
-    if (i < 2100) {
-      // Цилиндр
-      const y = BASE_Y + rand() * (CYL_TOP - BASE_Y);
-      const nx = Math.cos(u), nz = Math.sin(u);
-      b.add(nx * DR, y, nz * DR, nx, 0.0, nz, 0.65, 0.95, 5.0, 3.0, 1.95);
-    } else if (i < 3450) {
-      // Полусфера сверху
-      const cosP = rand();
-      const sinP = Math.sqrt(1 - cosP * cosP);
-      const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
-      b.add(nx * DR, CYL_TOP + ny * DR, nz * DR, nx, ny, nz, 0.8 + 0.2 * ny, 1.0, 5.0, 3.0, 1.95);
-    } else {
-      // Хрустальный шарик на вершине купола
-      const cosP = 2 * rand() - 1, sinP = Math.sqrt(Math.max(0, 1 - cosP * cosP));
-      const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
-      b.add(nx * 0.075, CYL_TOP + DR + 0.065 + ny * 0.075, nz * 0.075, nx, ny, nz, 1.0, 1.25, 5.0, 3.0, 2.1);
-    }
-  }
-
-  // 6. Волшебная золотая пыльца внутри купола (part 4, остаток)
-  while (b.left() > 0) {
-    const a = rand() * TAU, rr = 0.14 + rand() * 0.56, y = -0.70 + rand() * 1.48;
-    b.add(Math.cos(a) * rr, y, Math.sin(a) * rr, 0, 0, 0, rand(), 0.75 + rand() * 0.55, 4.0, 4.0, 1.6 + rand() * 1.6);
-  }
-  return b.build();
-}
-
-const STATIC_SCENES = {
-  0: genSnowGlobe(),
-  1: genLocket(),
-  3: genRoseDome()
-};
-
-/* ================= ЖИВОЙ 3D-ДВИЖОК САЛЮТА НАД ВОДОЙ (МИР 2) ================= */
-const DYN_MAX = 14000;
-const dynPosA = new Float32Array(DYN_MAX * 3);
-const dynPosB = new Float32Array(DYN_MAX * 3);
-const dynCol  = new Float32Array(DYN_MAX * 3);
-const dynMeta = new Float32Array(DYN_MAX * 4);
-let dynCount = 0;
-
-function pushDyn(x, y, z, r, g, b, alpha, size, sparkle, isRefl = 0) {
-  if (dynCount >= DYN_MAX) return;
-  const i3 = dynCount * 3, i4 = dynCount * 4;
-  dynPosA[i3] = x; dynPosA[i3 + 1] = y; dynPosA[i3 + 2] = z;
-  dynCol[i3]  = r; dynCol[i3 + 1]  = g; dynCol[i3 + 2]  = b;
-  dynMeta[i4] = alpha; dynMeta[i4 + 1] = size; dynMeta[i4 + 2] = sparkle; dynMeta[i4 + 3] = isRefl;
-  dynCount++;
-}
-
-const WATER_Y = -0.46;
-const SKY_STARS = Array.from({ length: 240 }, () => ({
-  x: (rand() - 0.5) * 3.8,
-  y: WATER_Y + 0.12 + rand() * 1.85,
-  z: -1.1 - rand() * 1.0,
-  ph: rand() * TAU,
-  sz: 1.4 + rand() * 1.8
-}));
-const MOON_PTS = Array.from({ length: 280 }, () => {
-  const a = -0.8 + rand() * (Math.PI + 1.05);
-  const th = Math.sin(((a + 0.8) / (Math.PI + 1.05)) * Math.PI);
-  const rr = 0.24 - rand() * 0.095 * th;
-  return [-0.72 + Math.cos(a) * rr, 0.82 + Math.sin(a) * rr, -0.95];
-});
-
-const FW_COLORS = [
-  [1.00, 0.24, 0.52], [1.00, 0.78, 0.30], [0.35, 0.86, 1.00],
-  [0.86, 0.42, 1.00], [1.00, 0.56, 0.78], [0.45, 1.00, 0.76]
-];
-let fwRockets = [];
-let fwSparks = [];
-let fwAutoTimer = 0.3;
-
-function launchRocket(tx, ty, type = null) {
-  const col = FW_COLORS[Math.floor(rand() * FW_COLORS.length)];
-  const kinds = ["sphere", "heart", "ring", "willow"];
-  const kind = type || kinds[Math.floor(rand() * kinds.length)];
-  fwRockets.push({
-    x: tx * 0.45 + (rand() - 0.5) * 0.25,
-    y: WATER_Y + 0.02,
-    z: (rand() - 0.5) * 0.45,
-    tx, ty: Math.max(WATER_Y + 0.45, Math.min(1.05, ty)),
-    tz: (rand() - 0.5) * 0.35,
-    age: 0,
-    dur: 0.58 + rand() * 0.22,
-    col, kind
-  });
-}
-
-function explodeFirework(x, y, z, col, kind) {
-  haptic("light");
-  if (kind === "name") {
-    const pts = sampleTextPoints(CONFIG.skyName, 0.26, 460);
-    for (const p of pts) {
-      fwSparks.push({
-        x, y, z,
-        vx: (p[0] - 0) * 2.4 + (rand() - 0.5) * 0.08,
-        vy: (p[1] - 0) * 2.4 + 0.14 + (rand() - 0.5) * 0.08,
-        vz: (rand() - 0.5) * 0.18,
-        r: 1.0, g: 0.74 + rand() * 0.22, b: 0.42 + rand() * 0.42,
-        life: 1.0, decay: 0.26 + rand() * 0.08, drag: 0.935, grav: 0.04, sz: 2.8, spk: 1.15
-      });
-    }
-    return;
-  }
-  if (kind === "heart") {
-    for (let i = 0; i < 240; i++) {
-      const u = (i / 240) * TAU;
-      const su = Math.sin(u), cu = Math.cos(u);
-      const hx = 16 * su * su * su * 0.042;
-      const hy = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.042;
-      const layer = 0.75 + rand() * 0.35;
-      fwSparks.push({
-        x, y, z,
-        vx: hx * layer * 2.2, vy: hy * layer * 2.2 + 0.12, vz: (rand() - 0.5) * 0.35,
-        r: 1.0, g: 0.22 + rand() * 0.35, b: 0.55 + rand() * 0.35,
-        life: 1.0, decay: 0.36 + rand() * 0.12, drag: 0.948, grav: 0.12, sz: 2.6, spk: 1.05
-      });
-    }
-    return;
-  }
-  if (kind === "ring") {
-    const tilt = (rand() - 0.5) * 1.1;
-    for (let i = 0; i < 210; i++) {
-      const a = (i / 210) * TAU;
-      const spd = 1.05 + (rand() - 0.5) * 0.14;
-      const vx = Math.cos(a) * spd;
-      const vy = Math.sin(a) * spd * Math.cos(tilt);
-      const vz = Math.sin(a) * spd * Math.sin(tilt);
-      fwSparks.push({
-        x, y, z, vx, vy, vz,
-        r: col[0], g: col[1], b: col[2],
-        life: 1.0, decay: 0.42 + rand() * 0.15, drag: 0.955, grav: 0.18, sz: 2.5, spk: 0.9
-      });
-    }
-    return;
-  }
-  // Classic 3D Chrysanthemum / Golden Willow
-  const isWillow = kind === "willow";
-  const count = isWillow ? 250 : 280;
-  for (let i = 0; i < count; i++) {
-    const a = rand() * TAU, p = Math.acos(2 * rand() - 1);
-    const spd = (isWillow ? 0.85 : 1.15) * (0.45 + 0.65 * Math.pow(rand(), 0.4));
-    fwSparks.push({
-      x, y, z,
-      vx: Math.sin(p) * Math.cos(a) * spd,
-      vy: Math.cos(p) * spd + 0.12,
-      vz: Math.sin(p) * Math.sin(a) * spd,
-      r: isWillow ? 1.0 : col[0],
-      g: isWillow ? (0.78 + rand() * 0.18) : col[1],
-      b: isWillow ? 0.36 : col[2],
-      life: 1.0,
-      decay: isWillow ? (0.28 + rand() * 0.12) : (0.42 + rand() * 0.18),
-      drag: isWillow ? 0.962 : 0.952,
-      grav: isWillow ? 0.34 : 0.22,
-      sz: isWillow ? 2.4 : 2.5,
-      spk: isWillow ? 1.2 : 0.85
-    });
-  }
-}
-
-function launchNameFinale() {
-  haptic("success");
-  launchRocket(0.0, 0.56, "name");
-  setTimeout(() => launchRocket(-0.62, 0.72, "heart"), 260);
-  setTimeout(() => launchRocket(0.62, 0.72, "heart"), 460);
-  setTimeout(() => launchRocket(-0.35, 0.85, "willow"), 720);
-  setTimeout(() => launchRocket(0.35, 0.85, "willow"), 880);
-  showToast(`салют для ${CONFIG.skyName} 🎆`);
-}
-
-function updateFireworks(dt, totalTime) {
-  dynCount = 0;
-
-  // Звёзды + Луна + их отражения в воде
-  for (const s of SKY_STARS) {
-    const tw = 0.45 + 0.45 * Math.sin(totalTime * 2.2 + s.ph);
-    pushDyn(s.x, s.y, s.z, 0.85, 0.90, 1.0, tw * 0.7, s.sz, 0.25, 0);
-  }
-  for (const m of MOON_PTS) {
-    pushDyn(m[0], m[1], m[2], 1.0, 0.95, 0.82, 0.88, 2.2, 0.3, 0);
-    pushDyn(m[0], WATER_Y - (m[1] - WATER_Y) * 0.78, m[2], 1.0, 0.92, 0.75, 0.22, 2.2, 0.0, 1);
-  }
-  // Лунная дорожка на воде
-  for (let i = 0; i < 160; i++) {
-    const t = i / 160;
-    const wy = WATER_Y - 0.03 - t * 0.85;
-    const wx = -0.72 + Math.sin(totalTime * 2.0 + i * 0.7) * (0.06 + t * 0.14);
-    pushDyn(wx, wy, -0.4, 1.0, 0.92, 0.78, (1 - t) * 0.28, 1.8, 0.1, 1);
-  }
-  // Линия горизонта
-  for (let i = 0; i < 90; i++) {
-    const hx = -1.8 + (i / 89) * 3.6;
-    pushDyn(hx, WATER_Y, -0.8, 0.45, 0.55, 0.85, 0.18, 1.6, 0.0, 0);
-  }
-
-  // Автозапуск салютов
-  if (autoPlay) {
-    fwAutoTimer -= dt;
-    if (fwAutoTimer <= 0) {
-      const rx = (rand() - 0.5) * 1.4;
-      const ry = 0.25 + rand() * 0.65;
-      const pick = rand() < 0.18 ? "name" : (rand() < 0.45 ? "heart" : null);
-      launchRocket(pick === "name" ? 0.0 : rx, pick === "name" ? 0.52 : ry, pick);
-      fwAutoTimer = pick === "name" ? 2.6 : (0.95 + rand() * 0.85);
-    }
-  }
-
-  // Обновление ракет
-  for (let i = fwRockets.length - 1; i >= 0; i--) {
-    const r = fwRockets[i];
-    r.age += dt;
-    const t = Math.min(1, r.age / r.dur);
-    const e = 1 - Math.pow(1 - t, 2.2);
-    const cx = r.x + (r.tx - r.x) * e;
-    const cy = r.y + (r.ty - r.y) * e;
-    const cz = r.z + (r.tz - r.z) * e;
-
-    // Головка ракеты + хвостик + отражение
-    pushDyn(cx, cy, cz, 1.0, 0.95, 0.82, 1.0, 3.2, 0.9, 0);
-    pushDyn(cx, WATER_Y - (cy - WATER_Y) * 0.72, cz, 1.0, 0.85, 0.65, 0.26, 2.6, 0.0, 1);
-    for (let k = 1; k <= 5; k++) {
-      const tb = Math.max(0, t - k * 0.035);
-      const eb = 1 - Math.pow(1 - tb, 2.2);
-      pushDyn(r.x + (r.tx - r.x) * eb, r.y + (r.ty - r.y) * eb, r.z + (r.tz - r.z) * eb, 1.0, 0.75, 0.4, (1 - k / 6) * 0.7, 2.0, 0.2, 0);
-    }
-
-    if (t >= 1) {
-      explodeFirework(r.tx, r.ty, r.tz, r.col, r.kind);
-      fwRockets.splice(i, 1);
-    }
-  }
-
-  // Обновление искр + зеркальное отражение в воде
-  for (let i = fwSparks.length - 1; i >= 0; i--) {
-    const s = fwSparks[i];
-    s.x += s.vx * dt;
-    s.y += s.vy * dt;
-    s.z += s.vz * dt;
-    const damp = Math.pow(s.drag, dt * 60);
-    s.vx *= damp; s.vy = s.vy * damp - s.grav * dt; s.vz *= damp;
-    s.life -= s.decay * dt;
-    if (s.life <= 0 || s.y < WATER_Y) {
-      fwSparks.splice(i, 1);
-      continue;
-    }
-    const a = Math.min(1, s.life * 1.35);
-    pushDyn(s.x, s.y, s.z, s.r, s.g, s.b, a, s.sz * (0.65 + 0.55 * s.life), s.spk * s.life, 0);
-    // Отражение на водной глади!
-    const ry = WATER_Y - (s.y - WATER_Y) * 0.72;
-    if (ry > -1.45) {
-      pushDyn(s.x, ry, s.z, s.r * 0.9, s.g * 0.85, s.b * 0.95, a * 0.30, s.sz * 0.95, 0.15, 1);
-    }
-  }
-}
-
-/* ================= ЖИВОЙ 3D-МИР НЕБЕСНЫХ ФОНАРИКОВ (МИР 4) ================= */
-const LANTERN_WATER = -0.62;
-const skyLanterns = Array.from({ length: 34 }, () => ({
-  x: (rand() - 0.5) * 2.8,
-  y: LANTERN_WATER + 0.15 + rand() * 2.1,
-  z: -0.35 - rand() * 1.65,
-  vy: 0.055 + rand() * 0.075,
-  sc: 0.045 + rand() * 0.032,
-  ph: rand() * TAU
-}));
-
-let heroLantern = { x: 0, y: -0.18, z: 0.55, vy: 0, charge: 0, released: false, resetTimer: 0 };
-let holdingLantern = false;
-let wishSparks = [];
-
-function draw3DLantern(cx, cy, cz, sc, glow, isHero, totalTime) {
-  const pts = isHero ? 360 : 48;
-  for (let i = 0; i < pts; i++) {
-    const h = (i % 12) / 11;
-    const a = (i * 2.39996) % TAU;
-    const rad = sc * (0.64 + 0.44 * Math.sin(h * Math.PI * 0.85 + 0.15));
-    const px = cx + Math.cos(a) * rad;
-    const py = cy + (h - 0.5) * sc * 2.35;
-    const pz = cz + Math.sin(a) * rad;
-    const warm = 0.35 + glow * 0.95;
-    const r = 1.0 * warm;
-    const g = (0.38 + (1 - h) * 0.42) * warm;
-    const b = (0.10 + (1 - h) * 0.18) * warm;
-    pushDyn(px, py, pz, r, g, b, isHero ? 0.92 : 0.78, isHero ? 2.6 : 2.1, h < 0.2 ? glow * 0.6 : 0.0, 0);
-  }
-  // Живое пламя внутри фонарика
-  const flamePts = isHero ? 90 : 12;
-  for (let i = 0; i < flamePts; i++) {
-    const f = rand();
-    const fl = Math.sin(totalTime * 12 + i) * sc * 0.12;
-    const px = cx + fl + (rand() - 0.5) * sc * 0.35 * (1 - f);
-    const py = cy - sc * 0.82 + f * sc * 0.75 * (0.4 + glow * 0.8);
-    const pz = cz + (rand() - 0.5) * sc * 0.35 * (1 - f);
-    pushDyn(px, py, pz, 1.0, 0.88 - f * 0.35, 0.45 - f * 0.3, 0.25 + glow * 0.75, isHero ? 3.2 : 2.5, glow * 1.1, 0);
-  }
-  // Отражение фонарика в воде
-  if (cy > LANTERN_WATER && cy < 1.25) {
-    const ry = LANTERN_WATER - (cy - LANTERN_WATER) * 0.72;
-    pushDyn(cx, ry, cz, 1.0 * glow, 0.62 * glow, 0.25 * glow, 0.28 * glow, isHero ? 6.5 : 3.8, 0.1, 1);
-  }
-}
-
-function updateLanterns(dt, totalTime) {
-  dynCount = 0;
-
-  // Звёзды и луна
-  for (const s of SKY_STARS) {
-    const tw = 0.4 + 0.4 * Math.sin(totalTime * 2.0 + s.ph);
-    pushDyn(s.x, s.y, s.z, 0.85, 0.90, 1.0, tw * 0.65, s.sz, 0.2, 0);
-  }
-  for (const m of MOON_PTS) {
-    pushDyn(m[0], m[1], m[2], 1.0, 0.94, 0.80, 0.85, 2.2, 0.25, 0);
-  }
-
-  // Фоновые небесные фонарики
-  for (const L of skyLanterns) {
-    L.y += L.vy * dt;
-    L.x += Math.sin(totalTime * 0.65 + L.ph) * 0.03 * dt;
-    if (L.y > 1.55) {
-      L.y = LANTERN_WATER + 0.08;
-      L.x = (rand() - 0.5) * 2.8;
-    }
-    draw3DLantern(L.x, L.y, L.z, L.sc, 0.88 + 0.12 * Math.sin(totalTime * 4 + L.ph), false, totalTime);
-  }
-
-  // Главный интерактивный фонарик на переднем плане
-  const bar = document.getElementById("chargeBar");
-  const fill = document.getElementById("chargeFill");
-
-  if (!heroLantern.released) {
-    if (holdingLantern) {
-      heroLantern.charge = Math.min(1.0, heroLantern.charge + dt * 0.65);
-      bar.classList.add("show");
-      fill.style.width = `${Math.round(heroLantern.charge * 100)}%`;
-      if (rand() < 0.45) {
-        wishSparks.push({
-          x: heroLantern.x + (rand() - 0.5) * 0.16,
-          y: heroLantern.y - 0.15,
-          z: heroLantern.z + (rand() - 0.5) * 0.12,
-          vx: (rand() - 0.5) * 0.25,
-          vy: 0.35 + rand() * 0.45,
-          vz: (rand() - 0.5) * 0.2,
-          life: 1.0
-        });
-      }
-    } else {
-      if (heroLantern.charge > 0.22) {
-        // Отпускаем зажжённый фонарик в небо!
-        heroLantern.released = true;
-        heroLantern.vy = 0.22 + heroLantern.charge * 0.32;
-        heroLantern.resetTimer = 0;
-        bar.classList.remove("show");
-        haptic("success");
-        spawnWhisper(window.innerWidth * 0.5, window.innerHeight * 0.42);
-        for (let k = 0; k < 42; k++) {
-          wishSparks.push({
-            x: heroLantern.x, y: heroLantern.y - 0.08, z: heroLantern.z,
-            vx: (rand() - 0.5) * 0.8, vy: 0.2 + rand() * 0.6, vz: (rand() - 0.5) * 0.5, life: 1.0
-          });
-        }
-      } else {
-        heroLantern.charge = Math.max(0.0, heroLantern.charge - dt * 0.5);
-        bar.classList.remove("show");
-      }
-    }
-    const bob = Math.sin(totalTime * 1.8) * 0.03 + heroLantern.charge * 0.08;
-    const tremble = holdingLantern ? Math.sin(totalTime * 28) * 0.008 * heroLantern.charge : 0;
-    draw3DLantern(heroLantern.x + tremble, heroLantern.y + bob, heroLantern.z, 0.145, 0.28 + heroLantern.charge * 0.85, true, totalTime);
-  } else {
-    heroLantern.y += heroLantern.vy * dt;
-    heroLantern.x += Math.sin(totalTime * 1.5) * 0.08 * dt;
-    heroLantern.z -= 0.16 * dt;
-    heroLantern.resetTimer += dt;
-    const sc = Math.max(0.055, 0.145 - heroLantern.resetTimer * 0.025);
-    draw3DLantern(heroLantern.x, heroLantern.y, heroLantern.z, sc, 1.1, true, totalTime);
-    if (heroLantern.y > 1.65 || heroLantern.resetTimer > 4.2) {
-      heroLantern = { x: 0, y: -0.18, z: 0.55, vy: 0, charge: 0, released: false, resetTimer: 0 };
-    }
-  }
-
-  // Золотые искорки желания
-  for (let i = wishSparks.length - 1; i >= 0; i--) {
-    const p = wishSparks[i];
-    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-    p.life -= dt * 0.85;
-    if (p.life <= 0) { wishSparks.splice(i, 1); continue; }
-    pushDyn(p.x, p.y, p.z, 1.0, 0.84, 0.42, p.life, 2.4, 1.0, 0);
-  }
-}
-
-/* ================= GPU БУФЕРЫ ================= */
 function makeBuf(arr, usage = gl.STATIC_DRAW) {
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -1626,10 +911,348 @@ function makeBuf(arr, usage = gl.STATIC_DRAW) {
   return buf;
 }
 
-const staticBufs = {};
-for (const k of [0, 1, 3]) {
-  const d = STATIC_SCENES[k];
-  staticBufs[k] = {
+// 1. Вертикальная 3D-карта портрета (3:4)
+const cardMesh = {
+  pos: makeBuf(new Float32Array([
+    -0.66,  0.96, -0.02,   0.66,  0.96, -0.02,   -0.66, -0.80, -0.02,
+     0.66,  0.96, -0.02,   0.66, -0.80, -0.02,   -0.66, -0.80, -0.02
+  ])),
+  uv: makeBuf(new Float32Array([
+    0, 0,   1, 0,   0, 1,
+    1, 0,   1, 1,   0, 1
+  ])),
+  count: 6
+};
+
+// 2. Точный треугольный веер в форме сердца (1-в-1 под золотую оправу медальона и шара!)
+const heartMesh = (() => {
+  const segs = 72;
+  const pos = [];
+  const uv = [];
+  const hc = CONFIG.heartCrop;
+  const toUv = (x, y) => [
+    hc.u + (x / 0.672) * (0.5 / hc.zoom),
+    hc.v - ((y - 0.02) / 0.672) * (0.5 / hc.zoom) * 0.75
+  ];
+
+  const [cu, cv] = toUv(0, 0.02);
+  pos.push(0, 0.02, 0.008);
+  uv.push(cu, cv);
+  for (let i = 0; i <= segs; i++) {
+    const u = (i / segs) * TAU;
+    const [hx, hy] = heartXY(u);
+    const x = hx * 0.91, y = hy * 0.91;
+    pos.push(x, y, 0.008);
+    const [tu, tv] = toUv(x, y);
+    uv.push(tu, tv);
+  }
+  return {
+    pos: makeBuf(new Float32Array(pos)),
+    uv: makeBuf(new Float32Array(uv)),
+    count: segs + 2
+  };
+})();
+
+/* ================= ГЕНЕРАТОРЫ 24 000 ЧАСТИЦ ================= */
+const GRID_W = 132, GRID_H = 162;
+const PHOTO_PTS = GRID_W * GRID_H; // 21 384 частиц на фото
+const COUNT = 24000;
+
+function createBuilder() {
+  const posA = new Float32Array(COUNT * 3);
+  const posB = new Float32Array(COUNT * 3);
+  const col  = new Float32Array(COUNT * 3);
+  const meta = new Float32Array(COUNT * 4);
+  let idx = 0;
+  return {
+    add(ax, ay, az, bx, by, bz, c0, c1, c2, part, sz) {
+      if (idx >= COUNT) return;
+      const i3 = idx * 3, i4 = idx * 4;
+      posA[i3] = ax; posA[i3 + 1] = ay; posA[i3 + 2] = az;
+      posB[i3] = bx; posB[i3 + 1] = by; posB[i3 + 2] = bz;
+      col[i3]  = c0; col[i3 + 1]  = c1; col[i3 + 2]  = c2;
+      meta[i4] = part; meta[i4 + 1] = sz; meta[i4 + 2] = rand(); meta[i4 + 3] = rand();
+      idx++;
+    },
+    left() { return COUNT - idx; },
+    build() { return { posA, posB, col, meta }; }
+  };
+}
+
+/* СЦЕНА 0: ФОТО В 3D ИЗ ПИКСЕЛЕЙ + ЛЕПЕСТКИ И ЗВЁЗДЫ ВОКРУГ */
+function buildPhotoParticles(sampleCtx) {
+  const b = createBuilder();
+  const imgData = sampleCtx.getImageData(0, 0, GRID_W, GRID_H).data;
+
+  for (let py = 0; py < GRID_H; py++) {
+    for (let px = 0; px < GRID_W; px++) {
+      const k = (py * GRID_W + px) * 4;
+      const r = imgData[k] / 255;
+      const g = imgData[k + 1] / 255;
+      const bl = imgData[k + 2] / 255;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
+
+      const u = px / (GRID_W - 1);
+      const v = py / (GRID_H - 1);
+      const ex = (u - 0.5) * 2.0;
+      const ey = (v - 0.5) * 2.0;
+      const dist2 = ex * ex + ey * ey;
+
+      const x = (u - 0.5) * 1.32 + (rand() - 0.5) * 0.005;
+      const y = (0.5 - v) * 1.76 + 0.08 + (rand() - 0.5) * 0.005;
+      const z = Math.max(0, 1.0 - dist2 * 0.52) * 0.14 + (lum - 0.42) * 0.15;
+
+      // Позиция в вихре розы для кнопки «Оживить в розах»
+      const ang = Math.atan2(ey, ex) + dist2 * 2.8;
+      const rad = 0.25 + Math.sqrt(dist2) * 1.05;
+      const bx = Math.cos(ang) * rad;
+      const by = Math.sin(ang) * rad + 0.08;
+      const bz = Math.sin(ang * 3.0) * 0.45;
+
+      // Мягкое затухание на самых углах рамки
+      const cornerFade = Math.max(0.25, 1.0 - Math.max(0, Math.max(Math.abs(ex), Math.abs(ey)) - 0.88) * 6.0);
+      const sz = (2.75 + lum * 0.85) * cornerFade;
+
+      b.add(x, y, z, bx, by, bz, r, g, bl, Math.min(1, Math.sqrt(dist2) * 0.72), sz);
+    }
+  }
+
+  // 2 616 парящих лепестков роз и золотых звёздочек вокруг её портрета
+  while (b.left() > 0) {
+    const a = rand() * TAU;
+    const rad = 0.72 + rand() * 0.95;
+    const x = Math.cos(a) * rad;
+    const z = Math.sin(a) * rad * 0.75;
+    const y = (rand() - 0.5) * 2.2;
+    const isStar = rand() < 0.35;
+    b.add(x, y, z, x, y, z, rand(), isStar ? 1.25 : 0.85, isStar ? 3.0 : 0.0, 2.0, isStar ? (2.2 + rand() * 1.5) : (2.0 + rand() * 1.6));
+  }
+  return b.build();
+}
+
+/* СЦЕНА 1: ЗОЛОТОЙ МЕДАЛЬОН НА ЦЕПОЧКЕ (ДЛЯ ЕЁ ФОТО ВНУТРИ) */
+function genLocket() {
+  const b = createBuilder();
+
+  // Цепочка + ушко (part 0, 2200)
+  for (let i = 0; i < 1700; i++) {
+    const side = i % 2 ? 1 : -1;
+    const t = rand();
+    const x = side * (0.04 + Math.pow(t, 1.08) * 0.54);
+    const y = 0.56 + t * 1.38;
+    const lk = Math.sin(t * 95.0) * 0.015;
+    b.add(x + lk, y, Math.cos(t * 95.0) * 0.015, 0, 0, 0, 0.85, 1.0, 2.0, 0.0, 1.85);
+  }
+  for (let i = 0; i < 500; i++) {
+    const u = rand() * TAU;
+    b.add(Math.cos(u) * 0.068, 0.50 + Math.sin(u) * 0.088, (rand() - 0.5) * 0.03, 0, 0, 0, 0.9, 1.2, 2.0, 0.0, 2.0);
+  }
+
+  // Задняя золотая створка и ажурная рамка вокруг фото (part 1, 7800)
+  for (let i = 0; i < 7400; i++) {
+    const u = rand() * TAU;
+    const [hx, hy] = heartXY(u);
+    const isRim = rand() < 0.42;
+    const s = isRim ? (0.91 + rand() * 0.11) : Math.sqrt(rand()) * 0.92;
+    const x = hx * s, y = hy * s;
+    const zBack = isRim ? ((rand() - 0.5) * 0.06) : (-0.025 - Math.sqrt(Math.max(0, 1 - s * s)) * 0.15);
+    const isGem = isRim && Math.abs(Math.sin(u * 10.0)) > 0.94 && rand() < 0.25;
+    b.add(x, y, zBack, 0, 0, 0, 0.85, isGem ? 1.45 : (isRim ? 1.25 : 0.72), isGem ? 3.0 : 2.0, 1.0, isGem ? 2.5 : (isRim ? 2.15 : 1.75));
+  }
+  // Шарнир слева (400)
+  for (let i = 0; i < 400; i++) {
+    const a = rand() * TAU, h = (rand() - 0.5) * 0.24;
+    b.add(-0.66 + Math.cos(a) * 0.035, 0.02 + h, Math.sin(a) * 0.035, 0, 0, 0, 0.95, 1.25, 2.0, 1.0, 2.0);
+  }
+
+  // Передняя откидная створка с ажурной гравировкой и бриллиантом (part 2, 9200)
+  for (let i = 0; i < 8100; i++) {
+    const u = rand() * TAU;
+    const [hx, hy] = heartXY(u);
+    const isRim = rand() < 0.30;
+    const isFiligree = !isRim && rand() < 0.22;
+    const s = isRim ? (0.92 + rand() * 0.09) : (isFiligree ? 0.70 + Math.sin(u * 12) * 0.05 : Math.sqrt(rand()) * 0.93);
+    const x = hx * s, y = hy * s;
+    const zFront = 0.02 + Math.sqrt(Math.max(0, 1 - s * s)) * 0.17;
+    b.add(x, y, zFront, 0, 0, 0, 0.88, isFiligree ? 1.35 : (isRim ? 1.25 : 0.92), 2.0, 2.0, (isRim || isFiligree) ? 2.15 : 1.85);
+  }
+  // Бриллиант по центру лицевой крышки (1100)
+  for (let i = 0; i < 1100; i++) {
+    const a = rand() * TAU, rr = Math.pow(rand(), 0.55) * 0.13;
+    const z = 0.19 + (1 - rr / 0.13) * 0.075;
+    b.add(Math.cos(a) * rr, 0.03 + Math.sin(a) * rr, z, 0, 0, 0, rand(), 1.45, 3.0, 2.0, 2.4 + rand() * 0.9);
+  }
+
+  // Розовые лепестки и золотая пыльца вокруг медальона (part 3, остаток)
+  while (b.left() > 0) {
+    const u = rand() * TAU, v = Math.acos(2 * rand() - 1), rr = 0.95 + rand() * 1.25;
+    const isPetal = rand() < 0.4;
+    b.add(rr * Math.sin(v) * Math.cos(u), rr * Math.cos(v) * 0.85, rr * Math.sin(v) * Math.sin(u), 0, 0, 0, rand(), 0.65 + rand() * 0.55, isPetal ? 0.0 : 4.0, 3.0, 1.5 + rand() * 1.7);
+  }
+  return b.build();
+}
+
+/* СЦЕНА 2: 6-СЛОЙНАЯ ЖИВАЯ РОЗА */
+function genRose() {
+  const b = createBuilder();
+
+  for (let i = 0; i < 1500; i++) {
+    const t = rand(), y = -1.24 + t * 1.24;
+    const cx = Math.sin(t * 2.7) * 0.075, cz = Math.cos(t * 2.0) * 0.04;
+    const a = rand() * TAU, rad = 0.036 * (0.78 + 0.22 * rand()) * (1.0 - 0.14 * t);
+    b.add(cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad, 0, 0, 0, 0.25 + 0.65 * t, 0.78, 1.0, -1.0, 2.0);
+  }
+  const leaves = [{ y0: -0.48, dir: 1, yaw: 0.34 }, { y0: -0.80, dir: -1, yaw: -0.48 }];
+  for (const lf of leaves) {
+    for (let i = 0; i < 800; i++) {
+      const u = Math.pow(rand(), 0.74), v = (rand() - 0.5) * 2.0;
+      const wMax = 0.20 * Math.sin(Math.PI * Math.pow(u, 0.68));
+      const lx = lf.dir * (0.04 + u * 0.62);
+      const ly = lf.y0 + u * 0.16 - u * u * 0.24 + (1 - Math.abs(v)) * 0.035;
+      const lz = v * wMax + Math.sin(lf.yaw) * u * 0.28;
+      b.add(lx, ly, lz, 0, 0, 0, u, 0.78, 1.0, -1.0, 1.9);
+    }
+  }
+
+  const layers = [
+    { k: 5,  r0C: 0.02, r0O: 0.04, len: 0.40, w: 0.26, cA: 0.06, cC: -0.05, oA: 0.28, oC: 0.14, yOff: 0.000, pts: 1550, stag: 0.54 },
+    { k: 7,  r0C: 0.04, r0O: 0.08, len: 0.51, w: 0.34, cA: 0.10, cC: -0.06, oA: 0.52, oC: 0.30, yOff: 0.015, pts: 2250, stag: 0.44 },
+    { k: 9,  r0C: 0.06, r0O: 0.13, len: 0.62, w: 0.42, cA: 0.14, cC: -0.07, oA: 0.80, oC: 0.48, yOff: 0.030, pts: 2800, stag: 0.33 },
+    { k: 11, r0C: 0.08, r0O: 0.18, len: 0.73, w: 0.50, cA: 0.18, cC: -0.08, oA: 1.08, oC: 0.66, yOff: 0.045, pts: 3350, stag: 0.22 },
+    { k: 13, r0C: 0.10, r0O: 0.23, len: 0.83, w: 0.56, cA: 0.22, cC: -0.08, oA: 1.32, oC: 0.82, yOff: 0.060, pts: 3750, stag: 0.11 },
+    { k: 14, r0C: 0.12, r0O: 0.27, len: 0.91, w: 0.62, cA: 0.26, cC: -0.09, oA: 1.54, oC: 0.96, yOff: 0.075, pts: 3900, stag: 0.00 }
+  ];
+  function pPt(L, li, pi, u, v, isOpen) {
+    const phi0 = (pi / L.k) * TAU + li * 2.39996;
+    const openAng = isOpen ? L.oA : L.cA;
+    const curl    = isOpen ? L.oC : L.cC;
+    const r0      = isOpen ? L.r0O : L.r0C;
+    const len     = L.len * (isOpen ? 1.0 : 0.76);
+    const width   = L.w * (isOpen ? 1.0 : 0.76);
+    const theta = openAng * Math.pow(u, 0.85) + curl * Math.pow(u, 2.5);
+    const s = u * len;
+    const spineR = r0 + s * Math.sin(theta * 0.84) + (isOpen ? curl * 0.12 * u * u * u : 0);
+    const spineY = 0.02 + s * Math.cos(theta * 0.78) - (isOpen ? curl * 0.13 * u * u * u : 0) - L.yOff;
+    const uShape = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.63)), 0.48);
+    const phi = phi0 + v * (width / Math.max(0.18, spineR)) * uShape * 0.84;
+    const cup = -(1 - v * v) * 0.055 * uShape + (isOpen ? Math.pow(u, 2.8) * (1 - 0.55 * v * v) * 0.088 : -Math.pow(u, 2.0) * 0.032);
+    const rFin = Math.max(0.015, spineR + cup);
+    return [rFin * Math.cos(phi), spineY + Math.pow(u, 2.5) * (1 - v * v) * (isOpen ? 0.058 : 0.025) - v * v * 0.032 * u + 0.08, rFin * Math.sin(phi)];
+  }
+  layers.forEach((L, li) => {
+    for (let p = 0; p < L.pts; p++) {
+      const u = Math.pow(rand(), 0.70), v = (rand() - 0.5) * 2.0;
+      const pc = pPt(L, li, p % L.k, u, v, false);
+      const po = pPt(L, li, p % L.k, u, v, true);
+      const isDew = u > 0.93 && rand() < 0.14;
+      b.add(pc[0], pc[1], pc[2], po[0], po[1], po[2], u * 0.86 + li * 0.03, isDew ? 1.28 : (0.34 + 0.72 * Math.pow(u, 0.82) + (u > 0.88 ? 0.42 : 0)), isDew ? 3.0 : 0.0, L.stag, isDew ? 2.7 : (1.6 + u * 1.15));
+    }
+  });
+  while (b.left() > 0) {
+    const a = rand() * TAU, rr = 0.85 + rand() * 1.35;
+    b.add(Math.cos(a) * rr, (rand() - 0.5) * 2.4, Math.sin(a) * rr, 0, 0, 0, rand(), 0.6 + rand() * 0.5, 4.0, 2.0, 1.5 + rand() * 1.7);
+  }
+  return b.build();
+}
+
+/* СЦЕНА 3: СНЕЖНЫЙ ШАР С ЕЁ ФОТО В ЗОЛОТОМ СЕРДЦЕ */
+function genSnowGlobe() {
+  const b = createBuilder();
+  const CY = 0.06, R = 0.96;
+
+  // Подставка (part 0, 3800)
+  for (let i = 0; i < 3800; i++) {
+    const a = rand() * TAU, h = rand();
+    const y = -1.16 + h * 0.44;
+    const prof = 0.76 - h * 0.17 + Math.sin(h * Math.PI * 3.0) * 0.025;
+    const isTrim = h > 0.90 || h < 0.09 || Math.abs(h - 0.5) < 0.04;
+    b.add(Math.cos(a) * prof, y, Math.sin(a) * prof, 0, 0, 0, 0.25 + h * 0.55, isTrim ? 1.15 : 0.62, isTrim ? 2.0 : 0.0, 0.0, isTrim ? 2.15 : 1.85);
+  }
+
+  // Сугробы внутри шара (part 1, 2200)
+  for (let i = 0; i < 2200; i++) {
+    const a = rand() * TAU, rr = Math.sqrt(rand()) * 0.63;
+    const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+    const y = -0.68 + Math.sin(x * 4.0) * 0.03 + (1 - rr / 0.63) * 0.05;
+    b.add(x, y, z, 0, 0, 0, 0.8 + rand() * 0.2, 0.88, 5.0, 1.0, 1.9 + rand() * 0.8);
+  }
+
+  // Золотая рамка-сердце в центре шара вокруг её фото + подпорка (part 2, 4200)
+  for (let i = 0; i < 3600; i++) {
+    const u = rand() * TAU;
+    const [hx, hy] = heartXY(u);
+    const s = (0.91 + rand() * 0.12) * 0.78;
+    const x = hx * s;
+    const y = hy * s + 0.04;
+    const z = (rand() - 0.5) * 0.07;
+    const isGem = Math.abs(Math.sin(u * 10.0)) > 0.93 && rand() < 0.25;
+    b.add(x, y, z, 0, 0, 0, 0.9, isGem ? 1.5 : 1.22, isGem ? 3.0 : 2.0, 2.0, isGem ? 2.6 : 2.1);
+  }
+  for (let i = 0; i < 600; i++) {
+    const h = rand(), a = rand() * TAU, rr = 0.055 * (1.2 - h * 0.4);
+    b.add(Math.cos(a) * rr, -0.66 + h * 0.22, Math.sin(a) * rr, 0, 0, 0, 0.85, 1.05, 2.0, 2.0, 1.9);
+  }
+
+  // Хрустальная стеклянная сфера (part 4, 4600)
+  for (let i = 0; i < 4600; i++) {
+    const u = rand() * TAU;
+    const cosP = -0.78 + rand() * 1.78;
+    const sinP = Math.sqrt(Math.max(0, 1 - cosP * cosP));
+    const nx = sinP * Math.cos(u), ny = cosP, nz = sinP * Math.sin(u);
+    b.add(nx * R, CY + ny * R, nz * R, nx, ny, nz, 0.55 + 0.45 * ny, 0.95, 5.0, 4.0, 2.0);
+  }
+
+  // Снежинки и золотые искры внутри шара (part 5, остаток ~9200)
+  while (b.left() > 0) {
+    const u = rand() * TAU, v = Math.acos(2 * rand() - 1), rr = Math.pow(rand(), 0.45) * 0.87;
+    const isGold = rand() < 0.25;
+    b.add(rr * Math.sin(v) * Math.cos(u), CY + rr * Math.cos(v), rr * Math.sin(v) * Math.sin(u), 0, 0, 0, isGold ? 0.95 : 0.88, isGold ? 1.3 : 1.0, isGold ? 3.0 : 5.0, 5.0, isGold ? 2.4 : (1.5 + rand() * 1.4));
+  }
+  return b.build();
+}
+
+/* ================= ЗАГРУЗКА ФОТО И ТЕКСТУРЫ ================= */
+const photoTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, photoTex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+function drawCoverCrop(ctx, img, w, h) {
+  const targetRatio = 0.75; // 3:4
+  const imgRatio = img.width / img.height;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (imgRatio > targetRatio) {
+    sw = img.height * targetRatio;
+    sx = (img.width - sw) * 0.5;
+  } else {
+    sh = img.width / targetRatio;
+    sy = (img.height - sh) * 0.35;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+}
+
+function makeFallbackCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.5, w * 0.7);
+  g.addColorStop(0, "#ff7eb6");
+  g.addColorStop(0.55, "#7c2d6e");
+  g.addColorStop(1, "#160722");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#fff0f6";
+  ctx.font = `bold ${Math.round(w * 0.22)}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("♡", w * 0.5, h * 0.48);
+  return c;
+}
+
+function makeSceneBufs(d) {
+  return {
     posA: makeBuf(d.posA),
     posB: makeBuf(d.posB),
     col:  makeBuf(d.col),
@@ -1637,24 +1260,64 @@ for (const k of [0, 1, 3]) {
   };
 }
 
-const dynBufs = {
-  posA: makeBuf(dynPosA, gl.DYNAMIC_DRAW),
-  posB: makeBuf(dynPosB, gl.DYNAMIC_DRAW),
-  col:  makeBuf(dynCol,  gl.DYNAMIC_DRAW),
-  meta: makeBuf(dynMeta, gl.DYNAMIC_DRAW)
-};
+// Инициализируем сцены сразу (сцена 0 обновится за доли секунды, как загрузится фото)
+const fbSample = makeFallbackCanvas(GRID_W, GRID_H);
+const sceneBufs = [
+  makeSceneBufs(buildPhotoParticles(fbSample.getContext("2d"))),
+  makeSceneBufs(genLocket()),
+  makeSceneBufs(genRose()),
+  makeSceneBufs(genSnowGlobe())
+];
+gl.bindTexture(gl.TEXTURE_2D, photoTex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, makeFallbackCanvas(512, 512));
 
-function bindBuffers(b) {
-  const set = (buf, attr, size) => {
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.enableVertexAttribArray(attr);
-    gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0);
-  };
-  set(b.posA, loc.aPosA, 3);
-  set(b.posB, loc.aPosB, 3);
-  set(b.col,  loc.aCol,  3);
-  set(b.meta, loc.aMeta, 4);
+function applyLoadedPhoto(img) {
+  // 1. Чёткая текстура 1024x1024 для 3D-карты, медальона и шара
+  const texC = document.createElement("canvas");
+  texC.width = 1024; texC.height = 1024;
+  drawCoverCrop(texC.getContext("2d"), img, 1024, 1024);
+  gl.bindTexture(gl.TEXTURE_2D, photoTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texC);
+
+  // 2. Пересобираем 21 384 частицы из реальных пикселей её фото
+  const sampC = document.createElement("canvas");
+  sampC.width = GRID_W; sampC.height = GRID_H;
+  const sctx = sampC.getContext("2d");
+  drawCoverCrop(sctx, img, GRID_W, GRID_H);
+  const d = buildPhotoParticles(sctx);
+
+  const b0 = sceneBufs[0];
+  gl.bindBuffer(gl.ARRAY_BUFFER, b0.posA); gl.bufferData(gl.ARRAY_BUFFER, d.posA, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b0.posB); gl.bufferData(gl.ARRAY_BUFFER, d.posB, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b0.col);  gl.bufferData(gl.ARRAY_BUFFER, d.col,  gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b0.meta); gl.bufferData(gl.ARRAY_BUFFER, d.meta, gl.STATIC_DRAW);
+
+  document.getElementById("btnPickPhoto").style.display = "none";
 }
+
+function tryLoadPhotoList(idx = 0) {
+  if (idx >= CONFIG.photoFiles.length) {
+    document.getElementById("btnPickPhoto").style.display = "block";
+    return;
+  }
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => applyLoadedPhoto(img);
+  img.onerror = () => tryLoadPhotoList(idx + 1);
+  img.src = CONFIG.photoFiles[idx] + "?v=" + Date.now();
+}
+tryLoadPhotoList(0);
+
+document.getElementById("btnPickPhoto").addEventListener("click", () => {
+  document.getElementById("fileInput").click();
+});
+document.getElementById("fileInput").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { applyLoadedPhoto(img); showToast("фото загружено ✨"); };
+  img.src = URL.createObjectURL(file);
+});
 
 /* ================= СОСТОЯНИЕ И УПРАВЛЕНИЕ ================= */
 let activeScene = getInitialScene();
@@ -1663,7 +1326,8 @@ let trans = 1.0, transDir = -1;
 let autoPlay = true;
 let cycleClock = 0.0;
 let openVal = 0.0, manualOpen = 1.0;
-let shakeVal = 0.85; // Снежный шар стартует с красивой лёгкой метели!
+let roseSwirl = 0.0, swirlActive = false;
+let shakeVal = 0.85;
 
 let camRotX = CONFIG.scenes[activeScene].rotX;
 let camRotY = 0.0;
@@ -1677,8 +1341,6 @@ let curColAcc   = [...PALETTES[0].acc];
 
 let waveOrigin = [0, 0], waveAge = 99;
 let touchNdc = [0, 0], touchPull = 0, targetPull = 0;
-
-function isDynamic(idx) { return idx === 2 || idx === 4; }
 
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -1702,67 +1364,59 @@ function updateUI(idx) {
   document.querySelectorAll(".pill[data-scene]").forEach((el) => {
     el.classList.toggle("active", Number(el.dataset.scene) === idx);
   });
-  document.getElementById("chargeBar").classList.remove("show");
 }
 
 function switchScene(idx) {
   if (idx === activeScene && pendingScene === null) return;
   pendingScene = idx;
   transDir = 1;
-  holdingLantern = false;
   haptic("medium");
 }
-
-if (!isDynamic(activeScene)) bindBuffers(staticBufs[activeScene]);
-else bindBuffers(dynBufs);
 updateUI(activeScene);
 
-/* ================= АКСЕЛЕРОМЕТР (ТРЯСКА СНЕЖНОГО ШАРА) ================= */
+/* Акселерометр для снежного шара */
 let motionAttached = false;
-function attachShakeSensor() {
+function attachShake() {
   if (motionAttached) return;
   motionAttached = true;
   window.addEventListener("devicemotion", (e) => {
-    if (activeScene !== 0) return;
+    if (activeScene !== 3) return;
     const acc = e.accelerationIncludingGravity || e.acceleration;
     if (!acc) return;
-    const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-    if (mag > 18.5) {
-      triggerSnowShake();
-    }
+    if (Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) > 18.5) triggerSnowShake();
   });
 }
-if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission !== "function") {
-  attachShakeSensor();
-}
+if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission !== "function") attachShake();
 
 function triggerSnowShake() {
   shakeVal = 1.0;
   haptic("medium");
-  showToast("метель внутри шара ❄️✨");
+  showToast("метель вокруг тебя ❄️✨");
   if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
-    DeviceMotionEvent.requestPermission().then((res) => { if (res === "granted") attachShakeSensor(); }).catch(() => {});
+    DeviceMotionEvent.requestPermission().then((r) => { if (r === "granted") attachShake(); }).catch(() => {});
   }
 }
 
-/* ================= КНОПКИ ИНТЕРФЕЙСА ================= */
+/* Кнопки */
 document.querySelectorAll(".pill[data-scene]").forEach((btn) => {
   btn.addEventListener("click", () => switchScene(Number(btn.dataset.scene)));
 });
 
-const mainActionBtn = document.getElementById("btnMainAction");
-mainActionBtn.addEventListener("pointerdown", () => {
-  if (activeScene === 4) {
-    holdingLantern = true;
-    haptic("light");
-  }
+document.getElementById("btnEffect").addEventListener("click", () => {
+  effectIdx = (effectIdx + 1) % CONFIG.effects.length;
+  if (activeScene !== 0) switchScene(0);
+  haptic("light");
+  showToast(CONFIG.effects[effectIdx].name);
 });
-window.addEventListener("pointerup", () => { holdingLantern = false; });
-window.addEventListener("pointercancel", () => { holdingLantern = false; });
 
-mainActionBtn.addEventListener("click", () => {
+document.getElementById("btnMainAction").addEventListener("click", () => {
   if (activeScene === 0) {
-    triggerSnowShake();
+    swirlActive = true;
+    roseSwirl = 0.002;
+    waveOrigin = [0, 0];
+    waveAge = 0;
+    haptic("success");
+    showToast("оживляем в розах 🌹✨");
   } else if (activeScene === 1) {
     autoPlay = false;
     document.getElementById("btnAuto").classList.remove("active");
@@ -1770,13 +1424,13 @@ mainActionBtn.addEventListener("click", () => {
     haptic("medium");
     showToast(manualOpen > 0.5 ? "открываем медальон 💛" : "закрываем медальон 💛");
   } else if (activeScene === 2) {
-    launchNameFinale();
-  } else if (activeScene === 3) {
     autoPlay = false;
     document.getElementById("btnAuto").classList.remove("active");
     manualOpen = openVal > 0.5 ? 0.0 : 1.0;
     haptic("medium");
-    showToast(manualOpen > 0.5 ? "роза расцветает 🌹" : "роза сворачивает бутон 🌷");
+    showToast(manualOpen > 0.5 ? "роза расцветает 🌹" : "роза сворачивается 🌷");
+  } else {
+    triggerSnowShake();
   }
 });
 
@@ -1806,10 +1460,9 @@ document.getElementById("btnCinemaExit").addEventListener("click", () => {
   haptic("light");
 });
 
-/* ================= ЖЕСТЫ: ВРАЩЕНИЕ, ЗУМ, ТАП, УДЕРЖАНИЕ ================= */
+/* Жесты */
 const pointers = new Map();
-let lastX = 0, lastY = 0, downTime = 0, moved = 0, pinchDist = 0;
-let holdTimer = null, whisperIdx = 0;
+let lastX = 0, lastY = 0, downTime = 0, moved = 0, pinchDist = 0, holdTimer = null, whisperIdx = 0;
 const whispersEl = document.getElementById("whispers");
 
 function spawnWhisper(x, y) {
@@ -1821,10 +1474,7 @@ function spawnWhisper(x, y) {
   whispersEl.appendChild(el);
   setTimeout(() => el.remove(), 2050);
 }
-
-function toNdc(x, y) {
-  return [(x / window.innerWidth) * 2 - 1, -((y / window.innerHeight) * 2 - 1)];
-}
+function toNdc(x, y) { return [(x / window.innerWidth) * 2 - 1, -((y / window.innerHeight) * 2 - 1)]; }
 
 canvas.addEventListener("pointerdown", (e) => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1832,23 +1482,12 @@ canvas.addEventListener("pointerdown", (e) => {
     lastX = e.clientX; lastY = e.clientY;
     downTime = performance.now(); moved = 0;
     touchNdc = toNdc(e.clientX, e.clientY);
-
-    if (activeScene === 4) {
-      holdingLantern = true;
-      haptic("light");
-      return;
-    }
     clearTimeout(holdTimer);
     holdTimer = setTimeout(() => {
-      if (moved < 14 && pointers.size === 1 && !isDynamic(activeScene)) {
-        targetPull = 1.0;
-        haptic("light");
-      }
+      if (moved < 14 && pointers.size === 1) { targetPull = 1.0; haptic("light"); }
     }, 240);
   } else if (pointers.size === 2) {
-    clearTimeout(holdTimer);
-    targetPull = 0;
-    holdingLantern = false;
+    clearTimeout(holdTimer); targetPull = 0;
     const pts = [...pointers.values()];
     pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
@@ -1862,10 +1501,9 @@ window.addEventListener("pointermove", (e) => {
     lastX = e.clientX; lastY = e.clientY;
     moved += Math.hypot(dx, dy);
     touchNdc = toNdc(e.clientX, e.clientY);
-    if (activeScene !== 4 && targetPull < 0.5) {
-      const limitY = isDynamic(activeScene) ? 0.45 : 999;
-      targetRotY = Math.max(-limitY, Math.min(limitY, targetRotY + dx * 0.0075));
-      targetRotX = Math.max(-0.55, Math.min(0.95, targetRotX + dy * 0.0075));
+    if (targetPull < 0.5) {
+      targetRotY += dx * 0.0075;
+      targetRotX = Math.max(-0.75, Math.min(0.95, targetRotX + dy * 0.0075));
     }
   } else if (pointers.size === 2) {
     const pts = [...pointers.values()];
@@ -1880,30 +1518,18 @@ function releasePtr(e) {
   clearTimeout(holdTimer);
   const isTap = pointers.size === 1 && moved < 15 && (performance.now() - downTime) < 260;
   pointers.delete(e.pointerId);
-  if (pointers.size === 0) {
-    targetPull = 0;
-    holdingLantern = false;
-  }
+  if (pointers.size === 0) targetPull = 0;
   if (isTap) {
-    const ndc = toNdc(e.clientX, e.clientY);
-    if (activeScene === 2) {
-      // Запуск салюта точно в точку касания!
-      const tx = ndc[0] * aspect * (camDist / 2.18);
-      const ty = ndc[1] * (camDist / 2.18);
-      launchRocket(tx, ty);
-      haptic("light");
-    } else if (!isDynamic(activeScene)) {
-      waveOrigin = ndc;
-      waveAge = 0;
-      haptic("light");
-      spawnWhisper(e.clientX, e.clientY);
-    }
+    waveOrigin = toNdc(e.clientX, e.clientY);
+    waveAge = 0;
+    haptic("light");
+    spawnWhisper(e.clientX, e.clientY);
   }
 }
 window.addEventListener("pointerup", releasePtr);
 window.addEventListener("pointercancel", releasePtr);
 
-/* ================= МУЗЫКАЛЬНАЯ ШКАТУЛКА ================= */
+/* Музыкальная шкатулка */
 let audioCtx = null, musicTimer = null, musicOn = false;
 const chords = [
   [220.00, 261.63, 329.63, 392.00, 493.88],
@@ -1912,7 +1538,6 @@ const chords = [
   [196.00, 246.94, 293.66, 392.00, 493.88]
 ];
 let noteStep = 0;
-
 function playBell(freq) {
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
@@ -1928,7 +1553,6 @@ function playBell(freq) {
   osc.start(now);
   osc.stop(now + 2.35);
 }
-
 document.getElementById("btnSound").addEventListener("click", (e) => {
   musicOn = !musicOn;
   e.currentTarget.textContent = musicOn ? "🔊" : "🔇";
@@ -1943,12 +1567,10 @@ document.getElementById("btnSound").addEventListener("click", (e) => {
       playBell(ch[noteStep % ch.length]);
       noteStep++;
     }, 520);
-  } else {
-    clearInterval(musicTimer);
-  }
+  } else clearInterval(musicTimer);
 });
 
-/* ================= ГЛАВНЫЙ ЦИКЛ 60 FPS ================= */
+/* ================= РЕНДЕР 60 FPS ================= */
 let DPR = 1, aspect = 1;
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -1962,9 +1584,43 @@ resize();
 
 gl.disable(gl.DEPTH_TEST);
 gl.enable(gl.BLEND);
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
 function lerp3(cur, tgt, k) { for (let i = 0; i < 3; i++) cur[i] += (tgt[i] - cur[i]) * k; }
+
+function drawPhotoMesh(mesh, mode, alpha, scale, ox, oy, oz, sway, totalTime) {
+  if (alpha < 0.01) return;
+  gl.useProgram(meshProg);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  if (pLoc.aCol >= 0) gl.disableVertexAttribArray(pLoc.aCol);
+  if (pLoc.aMeta >= 0) gl.disableVertexAttribArray(pLoc.aMeta);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.pos);
+  gl.enableVertexAttribArray(mLoc.aPos);
+  gl.vertexAttribPointer(mLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.uv);
+  gl.enableVertexAttribArray(mLoc.aUv);
+  gl.vertexAttribPointer(mLoc.aUv, 2, gl.FLOAT, false, 0, 0);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, photoTex);
+  gl.uniform1i(mLoc.uTex, 0);
+  gl.uniform1f(mLoc.uTime, totalTime);
+  gl.uniform1f(mLoc.uAspect, aspect);
+  gl.uniform1f(mLoc.uCamDist, camDist);
+  gl.uniform2f(mLoc.uCamRot, camRotX, camRotY);
+  gl.uniform3f(mLoc.uOffset, ox, oy, oz);
+  gl.uniform1f(mLoc.uScale, scale);
+  gl.uniform1f(mLoc.uSway, sway);
+  gl.uniform1f(mLoc.uAlpha, alpha);
+  gl.uniform1f(mLoc.uMode, mode);
+  gl.uniform3fv(mLoc.uTint, curColB);
+  gl.uniform2fv(mLoc.uWaveOrigin, waveOrigin);
+  gl.uniform1f(mLoc.uWaveAge, waveAge);
+
+  gl.drawArrays(mode < 0.5 ? gl.TRIANGLES : gl.TRIANGLE_FAN, 0, mesh.count);
+}
 
 let lastTime = performance.now();
 let totalTime = 0;
@@ -1974,38 +1630,39 @@ function render(now) {
   lastTime = now;
   totalTime += dt;
   waveAge += dt;
-
-  // Затухание метели в снежном шаре
   shakeVal = Math.max(0.0, shakeVal - dt * 0.24);
 
-  // Вихревой переход между мирами
+  if (swirlActive) {
+    roseSwirl += dt * 0.34;
+    if (roseSwirl >= 1.0) { roseSwirl = 0.0; swirlActive = false; }
+  }
+
+  // Переход между сценами
   if (transDir > 0) {
     trans = Math.min(1.0, trans + dt * 1.55);
     if (trans >= 1.0 && pendingScene !== null) {
       activeScene = pendingScene;
       pendingScene = null;
       openVal = 0.0; cycleClock = 0.0; manualOpen = 1.0;
-      if (activeScene === 0) shakeVal = 0.85;
-      if (activeScene === 2) { fwRockets = []; fwSparks = []; fwAutoTimer = 0.2; }
+      if (activeScene === 3) shakeVal = 0.85;
       targetRotX = CONFIG.scenes[activeScene].rotX;
       targetRotY = 0.0;
       targetDist = CONFIG.scenes[activeScene].dist;
-      bindBuffers(isDynamic(activeScene) ? dynBufs : staticBufs[activeScene]);
       updateUI(activeScene);
       transDir = -1;
     }
   } else if (transDir < 0) {
-    trans = Math.max(0.0, trans - dt * 1.05);
+    trans = Math.max(0.0, trans - dt * 1.0);
     if (trans <= 0.0) transDir = 0;
   }
 
-  // Автоцикл открытия/закрытия для Медальона (1) и Розы под куполом (3)
-  if (activeScene === 1 || activeScene === 3) {
+  // Автоцикл для Медальона (1) и Розы (2)
+  if (activeScene === 1 || activeScene === 2) {
     if (autoPlay && trans < 0.3) {
       cycleClock = (cycleClock + dt) % 12.6;
       if (cycleClock < 3.6) openVal = cycleClock / 3.6;
-      else if (cycleClock < 8.0) openVal = 1.0;
-      else if (cycleClock < 11.2) openVal = 1.0 - (cycleClock - 8.0) / 3.2;
+      else if (cycleClock < 8.2) openVal = 1.0;
+      else if (cycleClock < 11.2) openVal = 1.0 - (cycleClock - 8.2) / 3.0;
       else openVal = 0.0;
     } else {
       const diff = manualOpen - openVal;
@@ -2013,67 +1670,98 @@ function render(now) {
     }
   }
 
-  // Камера
+  // Плавное автопокачивание / вращение камеры
   if (pointers.size === 0) {
-    if (!isDynamic(activeScene)) {
-      targetRotY += dt * (activeScene === 1 ? 0.16 : 0.25);
+    if (activeScene === 0) {
+      targetRotY = Math.sin(totalTime * 0.48) * 0.28;
+      targetRotX = 0.04 + Math.cos(totalTime * 0.36) * 0.08;
+    } else if (activeScene === 1) {
+      targetRotY = Math.sin(totalTime * 0.42) * 0.36;
     } else {
-      targetRotY *= 0.96;
-      targetRotX += (CONFIG.scenes[activeScene].rotX - targetRotX) * dt * 2.0;
+      targetRotY += dt * 0.24;
     }
   }
-  const sm = Math.min(1, dt * 5.5);
+  const sm = Math.min(1, dt * 5.2);
   camRotX += (targetRotX - camRotX) * sm;
   camRotY += (targetRotY - camRotY) * sm;
   camDist += (targetDist - camDist) * sm;
   touchPull += (targetPull - touchPull) * Math.min(1, dt * 7);
 
-  // Палитра
-  const p = PALETTES[palIdx];
+  const pal = PALETTES[palIdx];
   const cm = Math.min(1, dt * 4.5);
-  lerp3(curColA, p.colA, cm);
-  lerp3(curColB, p.colB, cm);
-  lerp3(curColMetal, p.metal, cm);
-  lerp3(curColAcc, p.acc, cm);
+  lerp3(curColA, pal.colA, cm);
+  lerp3(curColB, pal.colB, cm);
+  lerp3(curColMetal, pal.metal, cm);
+  lerp3(curColAcc, pal.acc, cm);
 
-  // Подготовка динамических сцен (Салют / Фонарики)
-  let drawCount = STATIC_COUNT;
-  if (isDynamic(activeScene)) {
-    if (activeScene === 2) updateFireworks(dt, totalTime);
-    else updateLanterns(dt, totalTime);
-    drawCount = dynCount;
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBufs.posA);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynPosA.subarray(0, drawCount * 3));
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBufs.col);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynCol.subarray(0, drawCount * 3));
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBufs.meta);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynMeta.subarray(0, drawCount * 4));
-  }
-
-  gl.clearColor(0.008, 0.005, 0.024, 1.0);
+  gl.clearColor(0.020, 0.008, 0.048, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT);
 
-  gl.uniform1f(loc.uTime, totalTime);
-  gl.uniform1f(loc.uScene, activeScene);
-  gl.uniform1f(loc.uOpen, openVal);
-  gl.uniform1f(loc.uShake, shakeVal);
-  gl.uniform1f(loc.uTrans, trans);
-  gl.uniform1f(loc.uDirectCol, isDynamic(activeScene) ? 1.0 : 0.0);
-  gl.uniform1f(loc.uDpr, DPR);
-  gl.uniform1f(loc.uAspect, aspect);
-  gl.uniform1f(loc.uCamDist, camDist);
-  gl.uniform2f(loc.uCamRot, camRotX, camRotY);
-  gl.uniform3fv(loc.uColA, curColA);
-  gl.uniform3fv(loc.uColB, curColB);
-  gl.uniform3fv(loc.uColMetal, curColMetal);
-  gl.uniform3fv(loc.uColAcc, curColAcc);
-  gl.uniform2fv(loc.uWaveOrigin, waveOrigin);
-  gl.uniform1f(loc.uWaveAge, waveAge);
-  gl.uniform2fv(loc.uTouchNdc, touchNdc);
-  gl.uniform1f(loc.uTouchPull, touchPull);
+  const transVis = Math.max(0, 1.0 - trans * 1.4);
+  const eff = CONFIG.effects[effectIdx];
 
-  gl.drawArrays(gl.POINTS, 0, drawCount);
+  /* ===== ПРОХОД 1: ЧЁТКОЕ 3D-ФОТО (ПОДЛОЖКА / МЕДАЛЬОН / ШАР) ===== */
+  if (activeScene === 0 && eff.backing > 0.01) {
+    const swFade = 1.0 - Math.sin(roseSwirl * Math.PI) * 0.95;
+    drawPhotoMesh(cardMesh, 0.0, eff.backing * transVis * swFade, 1.0, 0, 0, 0, 0.0, totalTime);
+  } else if (activeScene === 1) {
+    const openEase = openVal * openVal * (3.0 - 2.0 * openVal);
+    const locketA = Math.max(0, Math.min(1, (openEase - 0.14) / 0.52)) * transVis;
+    drawPhotoMesh(heartMesh, 1.0, locketA, 1.0, 0, 0, 0, 1.0, totalTime);
+  } else if (activeScene === 3) {
+    drawPhotoMesh(heartMesh, 1.0, 0.92 * transVis, 0.78, 0, 0.04, 0, 0.0, totalTime);
+  }
+
+  /* ===== ПРОХОД 2: 24 000 3D-ЧАСТИЦ ===== */
+  gl.useProgram(partProg);
+  const sb = sceneBufs[activeScene];
+  const bindP = (buf, attr, size) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0);
+  };
+  bindP(sb.posA, pLoc.aPosA, 3);
+  bindP(sb.posB, pLoc.aPosB, 3);
+  bindP(sb.col,  pLoc.aCol,  3);
+  bindP(sb.meta, pLoc.aMeta, 4);
+
+  gl.uniform1f(pLoc.uTime, totalTime);
+  gl.uniform1f(pLoc.uScene, activeScene);
+  gl.uniform1f(pLoc.uOpen, openVal);
+  gl.uniform1f(pLoc.uRoseSwirl, roseSwirl);
+  gl.uniform1f(pLoc.uShake, shakeVal);
+  gl.uniform1f(pLoc.uTrans, trans);
+  gl.uniform1f(pLoc.uPhotoAlpha, eff.partAlpha);
+  gl.uniform1f(pLoc.uRelief, eff.relief);
+  gl.uniform1f(pLoc.uDpr, DPR);
+  gl.uniform1f(pLoc.uAspect, aspect);
+  gl.uniform1f(pLoc.uCamDist, camDist);
+  gl.uniform2f(pLoc.uCamRot, camRotX, camRotY);
+  gl.uniform3fv(pLoc.uColA, curColA);
+  gl.uniform3fv(pLoc.uColB, curColB);
+  gl.uniform3fv(pLoc.uColMetal, curColMetal);
+  gl.uniform3fv(pLoc.uColAcc, curColAcc);
+  gl.uniform2fv(pLoc.uWaveOrigin, waveOrigin);
+  gl.uniform1f(pLoc.uWaveAge, waveAge);
+  gl.uniform2fv(pLoc.uTouchNdc, touchNdc);
+  gl.uniform1f(pLoc.uTouchPull, touchPull);
+
+  if (activeScene === 0) {
+    // 1) Реальные частицы её портрета (обычное смешивание — чистые цвета без пересвета)
+    gl.uniform1f(pLoc.uDirectRgb, 1.0);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.POINTS, 0, PHOTO_PTS);
+
+    // 2) Неоновые лепестки роз и звёзды вокруг портрета (аддитивное свечение)
+    gl.uniform1f(pLoc.uDirectRgb, 0.0);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.drawArrays(gl.POINTS, PHOTO_PTS, COUNT - PHOTO_PTS);
+  } else {
+    gl.uniform1f(pLoc.uDirectRgb, 0.0);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.drawArrays(gl.POINTS, 0, COUNT);
+  }
+
   requestAnimationFrame(render);
 }
 
