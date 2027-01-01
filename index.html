@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>питомцы для Ярочки 🐱🐭</title>
+<title>я рядом, Ярочка 🤍</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --border: rgba(255, 255, 255, 0.14);
-    --glass: rgba(16, 13, 26, 0.72);
+    --border: rgba(255, 226, 210, 0.16);
+    --glass: rgba(18, 12, 22, 0.72);
   }
   * {
     box-sizing: border-box;
@@ -21,17 +21,42 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #0c0916;
-    color: #fff;
+    background: #08050f;
+    color: #fff8f5;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     touch-action: none;
   }
-  canvas#stage {
+  canvas#gl {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
+  }
+
+  /* Всплывающие слова поддержки */
+  #whispers {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 16;
+  }
+  .whisper {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #fff3eb;
+    text-shadow: 0 0 16px rgba(255, 165, 120, 0.9), 0 0 30px rgba(255, 115, 145, 0.55);
+    white-space: nowrap;
+    animation: floatSoft 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  @keyframes floatSoft {
+    0%   { opacity: 0; transform: translate(-50%, -10%) scale(0.86); }
+    18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+    100% { opacity: 0; transform: translate(-50%, -170%) scale(0.96); }
   }
 
   /* Верхняя панель */
@@ -48,29 +73,29 @@
   }
   .badge {
     pointer-events: auto;
-    padding: 7px 13px;
+    padding: 7px 14px;
     border-radius: 999px;
     background: var(--glass);
     border: 1px solid var(--border);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    font-size: 12px;
-    color: rgba(255, 240, 248, 0.96);
+    font-size: 12.5px;
+    color: rgba(255, 240, 232, 0.95);
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
   }
-  .dot-live {
+  .dot-warm {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff4f8b;
-    box-shadow: 0 0 10px #ff4f8b;
-    animation: pulse 1.8s infinite;
+    background: #ffb27d;
+    box-shadow: 0 0 10px #ffb27d;
+    animation: warmPulse 2.4s infinite ease-in-out;
   }
-  @keyframes pulse {
+  @keyframes warmPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.72); }
+    50% { opacity: 0.45; transform: scale(0.75); }
   }
   .top-actions {
     display: flex;
@@ -78,298 +103,294 @@
     pointer-events: auto;
   }
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 35px;
+    height: 35px;
     border-radius: 50%;
     border: 1px solid var(--border);
     background: var(--glass);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    color: #fff;
+    color: #fff6f0;
     font-size: 14px;
     display: grid;
     place-items: center;
     cursor: pointer;
-    transition: transform 0.14s ease, background 0.2s, border-color 0.2s;
+    transition: transform 0.15s ease, background 0.2s, border-color 0.2s;
   }
   .icon-btn:active { transform: scale(0.88); }
   .icon-btn.active {
-    border-color: rgba(255, 115, 175, 0.85);
-    background: rgba(255, 65, 130, 0.28);
+    border-color: rgba(255, 185, 135, 0.78);
+    background: rgba(255, 145, 115, 0.24);
   }
 
-  /* Статусы питомца */
-  .pet-stats {
+  /* Центральная подсказка для режима дыхания */
+  .breath-guide {
     position: fixed;
-    top: calc(max(12px, env(safe-area-inset-top)) + 44px);
-    left: 12px;
-    right: 12px;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    z-index: 22;
+    top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+    left: 20px;
+    right: 20px;
+    text-align: center;
+    z-index: 20;
     pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
   }
-  .stat-chip {
+  .breath-guide.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .breath-phase {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff4ec;
+    text-shadow: 0 0 24px rgba(255, 175, 130, 0.85);
+    margin-bottom: 4px;
+  }
+  .breath-sub {
+    font-size: 13px;
+    color: rgba(255, 232, 222, 0.78);
+  }
+
+  /* Карточка с тёплыми словами */
+  .note-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 4, 12, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(18, 14, 30, 0.7);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    font-size: 11.5px;
-    color: #f3e8ff;
-  }
-  .bar-mini {
-    width: 44px;
-    height: 5px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 99px;
-    transition: width 0.35s ease;
-  }
-  .bar-love { background: linear-gradient(90deg, #ff4f8b, #ff99be); }
-  .bar-food { background: linear-gradient(90deg, #f59e0b, #fcd34d); }
-
-  /* Облачко фраз */
-  .speech {
-    position: fixed;
-    top: calc(max(12px, env(safe-area-inset-top)) + 82px);
-    left: 50%;
-    transform: translateX(-50%) translateY(6px);
-    padding: 8px 16px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: #fff6fa;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-    max-width: 84vw;
-    z-index: 23;
+    justify-content: center;
+    padding: 20px;
+    z-index: 35;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition: opacity 0.4s ease;
   }
-  .speech.show {
+  .note-overlay.open {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .note-card {
+    width: min(88vw, 350px);
+    padding: 24px 22px 20px;
+    border-radius: 22px;
+    background: rgba(22, 14, 26, 0.90);
+    border: 1px solid rgba(255, 195, 165, 0.32);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 140, 125, 0.16);
+    text-align: center;
+  }
+  .note-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffdfc8;
+    margin-bottom: 12px;
+  }
+  .note-body {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: rgba(255, 244, 238, 0.92);
+    white-space: pre-line;
+    margin-bottom: 18px;
+  }
+  .note-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 200, 165, 0.5);
+    background: linear-gradient(135deg, rgba(255, 118, 138, 0.72), rgba(255, 178, 118, 0.62));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .note-btn:active { transform: scale(0.97); }
+  .note-close {
+    background: none;
+    border: none;
+    color: rgba(255, 230, 220, 0.6);
+    font-size: 12.5px;
+    padding: 6px 12px;
+    cursor: pointer;
   }
 
-  /* Нижний стек управления */
+  /* Нижний стек */
   .bottom-stack {
     position: fixed;
     left: 10px;
     right: 10px;
-    bottom: max(12px, env(safe-area-inset-bottom));
+    bottom: max(14px, env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     z-index: 25;
     pointer-events: none;
   }
-
-  .actions-row {
-    pointer-events: auto;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px;
+  .caption {
+    text-align: center;
+    padding: 0 14px;
+    transition: opacity 0.4s ease;
   }
-  .act-btn {
-    padding: 8px 12px;
+  .caption.fade { opacity: 0; }
+  .cap-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #fff6f0;
+    text-shadow: 0 0 22px rgba(255, 150, 125, 0.7);
+    margin-bottom: 2px;
+  }
+  .cap-sub {
+    font-size: 12px;
+    color: rgba(255, 234, 224, 0.8);
+  }
+
+  .main-btn {
+    pointer-events: auto;
+    padding: 10px 22px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(22, 18, 36, 0.8);
+    border: 1px solid rgba(255, 206, 170, 0.55);
+    background: linear-gradient(135deg, rgba(255, 108, 138, 0.52), rgba(255, 176, 112, 0.46));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    color: #fff;
+    color: #fffaf6;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 26px rgba(255, 140, 120, 0.30);
+    transition: transform 0.14s ease;
+  }
+  .main-btn:active { transform: scale(0.94); }
+
+  .scene-bar {
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: rgba(255, 240, 232, 0.82);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.14s ease, background 0.2s, border-color 0.2s;
-    white-space: nowrap;
-  }
-  .act-btn:active { transform: scale(0.92); }
-  .act-btn.active {
-    background: rgba(255, 59, 107, 0.38);
-    border-color: rgba(255, 130, 175, 0.9);
-    box-shadow: 0 0 16px rgba(255, 59, 107, 0.4);
-  }
-
-  /* Переключатель Шотландец / Шиншилла */
-  .mode-switch {
-    pointer-events: auto;
-    display: flex;
-    gap: 6px;
-    padding: 4px;
-    border-radius: 999px;
-    background: rgba(12, 10, 22, 0.84);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(14px);
-  }
-  .tab-pill {
-    padding: 8px 16px;
-    border-radius: 999px;
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
     transition: all 0.2s ease;
   }
-  .tab-pill.active {
-    background: linear-gradient(135deg, rgba(255, 68, 132, 0.45), rgba(155, 90, 255, 0.38));
+  .pill:active { transform: scale(0.93); }
+  .pill.active {
+    background: rgba(255, 130, 135, 0.28);
+    border-color: rgba(255, 188, 155, 0.85);
     color: #fff;
-    box-shadow: 0 0 14px rgba(255, 68, 132, 0.32);
+    box-shadow: 0 0 18px rgba(255, 140, 130, 0.30);
   }
 </style>
 </head>
 <body>
 
-<canvas id="stage"></canvas>
+<canvas id="gl"></canvas>
+<div id="whispers"></div>
 
 <div class="topbar">
   <div class="badge">
-    <span class="dot-live" id="dotLive"></span>
-    <span id="badgeText">шотландец для Ярочки 🐱</span>
+    <span class="dot-warm"></span>
+    <span id="badgeText">я рядом, Ярочка 🤍</span>
   </div>
   <div class="top-actions">
-    <button class="icon-btn" id="btnHat" title="Образ">🎀</button>
-    <button class="icon-btn active" id="btnSound" title="Звук">🔊</button>
+    <button class="icon-btn" id="btnNote" title="Тёплые слова">💌</button>
+    <button class="icon-btn" id="btnSound" title="Спокойная музыка">🔇</button>
   </div>
 </div>
 
-<div class="pet-stats">
-  <div class="stat-chip">
-    <span>🤍</span>
-    <div class="bar-mini"><div class="bar-fill bar-love" id="barLove" style="width:85%"></div></div>
-  </div>
-  <div class="stat-chip">
-    <span id="foodIcon">🐟</span>
-    <div class="bar-mini"><div class="bar-fill bar-food" id="barFood" style="width:78%"></div></div>
-  </div>
-  <div class="stat-chip" id="petCounter">🐾 0</div>
+<div class="breath-guide" id="breathGuide">
+  <div class="breath-phase" id="breathPhase">Медленный вдох...</div>
+  <div class="breath-sub" id="breathSub">просто дыши вместе со светом</div>
 </div>
 
-<div class="speech" id="petSpeech">муррр... погладь меня 🤍</div>
+<div class="note-overlay" id="noteOverlay">
+  <div class="note-card">
+    <div class="note-title">Ярочка, я рядом 🤍</div>
+    <div class="note-body" id="noteBody"></div>
+    <button class="note-btn" id="btnCardHug">🫂 Почувствовать объятие</button>
+    <button class="note-close" id="btnCardClose">вернуться к свету</button>
+  </div>
+</div>
 
 <div class="bottom-stack">
-  <!-- Кнопки для Шотландца -->
-  <div class="actions-row" id="catActions">
-    <button class="act-btn" data-treat="🐟">🐟 Рыбка</button>
-    <button class="act-btn" data-treat="🥛">🥛 Молочко</button>
-    <button class="act-btn" id="btnBrush">🪮 Щётка</button>
-    <button class="act-btn" id="btnYarn">🧶 Клубок</button>
-    <button class="act-btn" id="btnLaser">🔴 Лазер</button>
-    <button class="act-btn" id="btnSquish">🫂 Тискать</button>
-    <button class="act-btn" id="btnCatSleep">🌙 Спать</button>
+  <div class="caption" id="caption">
+    <div class="cap-title" id="capTitle"></div>
+    <div class="cap-sub" id="capSub"></div>
   </div>
 
-  <!-- Кнопки для Шиншиллы -->
-  <div class="actions-row" id="chinActions" style="display:none">
-    <button class="act-btn" data-ctreat="🍎">🍎 Яблочко</button>
-    <button class="act-btn" data-ctreat="🫐">🫐 Ягодка</button>
-    <button class="act-btn" data-ctreat="🌿">🌿 Веточка</button>
-    <button class="act-btn" id="btnSand">🛁 Песок</button>
-    <button class="act-btn" id="btnWheel">🎡 Колесо</button>
-    <button class="act-btn" id="btnPaw">🐾 Дай лапку</button>
-    <button class="act-btn" id="btnChinSleep">🌙 Спать</button>
-  </div>
+  <button class="main-btn" id="btnMain">🫂 Обнять крепко</button>
 
-  <!-- Переключатель питомцев -->
-  <div class="mode-switch">
-    <button class="tab-pill active" data-tab="cat">🐱 Шотландец</button>
-    <button class="tab-pill" data-tab="chin">🐭 Шиншилла</button>
+  <div class="scene-bar">
+    <button class="pill active" data-scene="0">🫂 Объятия</button>
+    <button class="pill" data-scene="1">🌬️ Подыши</button>
+    <button class="pill" data-scene="2">✨ Отпустить</button>
   </div>
 </div>
 
 <script>
-/* ================= НАСТРОЙКИ ПОД СЕБЯ ================= */
+/* ================= ТЁПЛЫЕ СЛОВА ДЛЯ ЯРОЧКИ ================= */
 const CONFIG = {
-  girlName: "Ярочка",
-  chinchillaName: "Шуша",
-  hats: ["без аксессуара", "розовый бантик 🎀", "золотая корона 👑", "новогодняя шапочка 🎅", "цветочек 🌸"],
-  catLines: {
-    purr: [
-      "мурррр... ещё погладь 🤍",
-      "как тепло от твоих рук ✨",
-      "ты самая нежная, Ярочка 🐾",
-      "ой, за ушком — самое то! 😻",
-      "мур-мур... я всегда рядом 🤍"
-    ],
-    brush: [
-      "шёрстка блестит! муррр ✨",
-      "как приятно расчёсываться 😻",
-      "ой, я теперь самый пушистый 🤍"
-    ],
-    feed: [
-      "ням-ням! очень вкусно 😋",
-      "мурр, спасибо за вкусняшку 🤍",
-      "животик счастлив ✨"
-    ],
-    boop: [
-      "чмок в носик! 💋✨",
-      "мяу! щекотно же 😻",
-      "ловлю твой поцелуйчик 🤍"
-    ],
-    squish: [
-      "мяу! затискала всего 😻",
-      "обнимашкиии 🫂🤍",
-      "я твой плюшевый комочек 🐾"
-    ]
-  },
-  chinLines: {
-    pet: [
-      "пи-пи! почеши под подбородком 🤍",
-      "ой, как мягко... не останавливайся ✨",
-      "самая пушистая шубка для Ярочки 🐭",
-      "мур-пи! люблю твои ручки 🤍",
-      "ушки в восторге! ✨"
-    ],
-    feed: [
-      "хрум-хрум! обожаю вкусняшки 😋",
-      "держу обеими лапками! ням 🍎",
-      "пи-пи! спасибо, Ярочка 🤍",
-      "самое вкусное угощение ✨"
-    ],
-    sand: [
-      "ураа! песчаная ванна! 🛁✨",
-      "кручусь-верчусь в песочке! 🌪️",
-      "теперь мех как облачко ☁️🤍"
-    ],
-    wheel: [
-      "тыг-дыг в деревянном колесе! 🎡",
-      "смотри как быстро бегу! ⚡🐾",
-      "ночной марафон пушистика ✨"
-    ],
-    paw: [
-      "дай пять маленькой лапкой! 🐾🤍",
-      "жму твой пальчик! пи-пи ✨",
-      "моя розовая лапка — тебе 🤍"
-    ]
-  }
+  noteText:
+    "Можно не держаться и просто поплакать, солнышко. Тебе не нужно быть сильной прямо сейчас.\n\n" +
+    "Я держу тебя за руку, даже через экран. Всё плохое обязательно пройдёт, а я никуда не уйду — я всегда на твоей стороне.\n\n" +
+    "Сделай глубокий вдох. Я очень сильно тебя люблю 🤍",
+  scenes: [
+    {
+      badge: "я рядом, Ярочка 🤍",
+      title: "Обнимаю тебя крепко-крепко",
+      sub: "крути пальцем · нажимай на экран, чтобы почувствовать тепло",
+      action: "🫂 Обнять крепко",
+      rotX: 0.10, dist: 3.45
+    },
+    {
+      badge: "подыши со мной 🌬️",
+      title: "Тихий свет для тебя",
+      sub: "следуй за цветком — дыши медленно, я рядом",
+      action: "🤍 Обнять и согреть",
+      rotX: 0.32, dist: 3.55
+    },
+    {
+      badge: "отпускаем грусть ✨",
+      title: "Преврати слёзки в свет",
+      sub: "води пальцем или нажми кнопку — грусть улетит к звёздам",
+      action: "✨ Отпустить всю грусть",
+      rotX: 0.04, dist: 3.50
+    }
+  ],
+  whispers: [
+    "я рядом 🤍",
+    "не плачь, моя родная",
+    "обнимаю крепко 🫂",
+    "ты не одна ✨",
+    "я держу тебя за руку",
+    "всё будет хорошо 🤍",
+    "люблю тебя, Ярочка",
+    "дыши спокойно ✨",
+    "я всегда с тобой 🤍"
+  ]
 };
 
-/* ================= TELEGRAM WEB APP + HAPTIC ================= */
+document.getElementById("noteBody").textContent = CONFIG.noteText;
+
+/* ================= TELEGRAM WEB APP + МЯГКАЯ ВИБРАЦИЯ ================= */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 try {
   if (tg) {
     tg.ready();
     tg.expand();
-    tg.setHeaderColor("#0c0916");
-    tg.setBackgroundColor("#0c0916");
+    tg.setHeaderColor("#08050f");
+    tg.setBackgroundColor("#08050f");
   }
 } catch (_) {}
 
@@ -382,23 +403,570 @@ function haptic(mode = "light") {
   } catch (_) {}
 }
 
-function getInitialTab() {
-  try {
-    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
-    const qp = new URLSearchParams(location.search).get("scene") || "";
-    const k = (sp || qp).toLowerCase();
-    if (k.includes("chin") || k.includes("shush") || k.includes("shin")) return "chin";
-  } catch (_) {}
-  return "cat";
+function hapticHeartbeat() {
+  haptic("medium");
+  setTimeout(() => haptic("light"), 210);
+  setTimeout(() => haptic("light"), 900);
+  setTimeout(() => haptic("soft" in {} ? "light" : "light"), 1110);
 }
 
-/* ================= WEB AUDIO (МУРЧАНИЕ, МЯУ, ПИСК ШИНШИЛЛЫ, ХРУСТ) ================= */
-let audioCtx = null;
-let soundOn = true;
-let purrNodes = null;
+/* ================= WEBGL ================= */
+const canvas = document.getElementById("gl");
+const gl = canvas.getContext("webgl", {
+  antialias: false,
+  alpha: false,
+  powerPreference: "high-performance"
+});
+
+if (!gl) {
+  document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ffdfc8'>Я рядом, Ярочка 🤍</div>";
+  throw new Error("No WebGL");
+}
+
+const VS = `
+precision highp float;
+
+attribute vec3 aStartPos;
+attribute vec3 aEndPos;
+attribute vec3 aStartCol;
+attribute vec3 aEndCol;
+attribute float aSize;
+attribute vec3 aRand;
+
+uniform float uTime;
+uniform float uMorph;
+uniform float uScene;
+uniform float uBreath;
+uniform float uHug;
+uniform float uHeal;
+uniform float uDpr;
+uniform float uAspect;
+uniform float uCamDist;
+uniform vec2  uCamRot;
+uniform vec2  uWaveOrigin;
+uniform float uWaveAge;
+uniform vec2  uTouchNdc;
+uniform float uTouchPull;
+
+varying vec3  vColor;
+varying float vAlpha;
+varying float vSpark;
+
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+void main() {
+  float delay = aRand.x * 0.42;
+  float lt = clamp((uMorph - delay) / 0.58, 0.0, 1.0);
+  float ease = 1.0 - pow(1.0 - lt, 3.0);
+
+  vec3 pos = mix(aStartPos, aEndPos, ease);
+  float swirl = sin(lt * 3.14159265) * 0.85;
+  pos.xz = rot2(swirl * (1.2 + aRand.y * 1.8)) * pos.xz;
+  pos.y += swirl * (aRand.z - 0.5) * 0.5;
+
+  vec3 cData = mix(aStartCol, aEndCol, ease);
+  float role = cData.z;
+  float settle = smoothstep(0.45, 1.0, lt);
+  float extraGlow = sin(lt * 3.14159265) * 0.45;
+  vSpark = 0.0;
+
+  /* ===== СЦЕНА 0: ТЁПЛЫЕ ОБЪЯТИЯ (СЕРДЦЕ + ОБНИМАЮЩИЕ ЛЕНТЫ) ===== */
+  if (uScene < 0.5) {
+    float tB = uTime * 2.55;
+    float lub = pow(max(0.0, sin(tB)), 6.0) * 0.075;
+    float dub = pow(max(0.0, sin(tB - 0.52)), 8.0) * 0.045;
+    if (role < 0.5) {
+      pos *= (1.0 + (lub + dub + uHug * 0.14) * settle);
+      extraGlow += (lub * 2.2 + uHug * 0.75) * settle;
+    } else if (role < 1.5) {
+      // Две золотые ленты плавно вращаются и прижимаются ближе при объятии
+      pos.xz = rot2(uTime * 0.22 * settle) * pos.xz;
+      pos *= (1.0 - uHug * 0.16 * settle);
+      pos.y += sin(uTime * 1.3 + aRand.y * 6.28) * 0.03 * settle;
+      extraGlow += uHug * 0.65 * settle;
+    } else {
+      pos.xz = rot2(uTime * 0.10 * settle) * pos.xz;
+      pos.y += sin(uTime * 0.9 + aRand.x * 6.28) * 0.08 * settle;
+    }
+  }
+  /* ===== СЦЕНА 1: ПОДЫШИ СО МНОЙ (ДЫШАЩИЙ 3D-ЦВЕТОК СВЕТА) ===== */
+  else if (uScene < 1.5) {
+    float sc = mix(0.68, 1.24, uBreath);
+    pos *= mix(1.0, sc, settle);
+    pos.xz = rot2((uBreath * 0.45 + uTime * 0.12) * settle) * pos.xz;
+    extraGlow += (uBreath * 0.45 + uHug * 0.55) * settle;
+  }
+  /* ===== СЦЕНА 2: ОТПУСТИТЬ ГРУСТЬ (СЛЁЗКИ -> ЗОЛОТОЙ СВЕТ ВВЕРХ) ===== */
+  else {
+    float turned = clamp(uHeal * 1.35 - aRand.x * 0.45, 0.0, 1.0);
+    if (role > 1.5) {
+      float fallCyc = fract(aRand.y - uTime * (0.07 + aRand.z * 0.06));
+      float riseCyc = fract(aRand.y + uTime * (0.09 + aRand.z * 0.08));
+      float yFall = -1.35 + fallCyc * 2.75;
+      float yRise = -1.25 + riseCyc * 2.75;
+      pos.y = mix(yFall, yRise, turned);
+      pos.x += sin(uTime * 1.2 + aRand.x * 6.28) * (0.05 + turned * 0.14);
+      pos.z += cos(uTime * 1.0 + aRand.z * 6.28) * (0.05 + turned * 0.14);
+      extraGlow += turned * 0.55;
+      vSpark = turned * 0.65;
+    } else {
+      pos.xz = rot2(uTime * 0.14 * settle) * pos.xz;
+      pos.y += sin(uTime * 1.0 + aRand.y * 6.28) * 0.06 * settle;
+    }
+  }
+
+  /* ===== ПРОЕКЦИЯ КАМЕРЫ ===== */
+  vec3 camPos = pos;
+  camPos.xz = rot2(uCamRot.y) * camPos.xz;
+  camPos.yz = rot2(uCamRot.x) * camPos.yz;
+
+  float zDist = uCamDist - camPos.z;
+  float fov = 2.18;
+  vec2 ndc = vec2(camPos.x / uAspect, camPos.y) * (fov / max(0.45, zDist));
+
+  /* ===== ТЁПЛАЯ ВОЛНА И ПРИТЯЖЕНИЕ К ПАЛЬЦУ ===== */
+  float touchWarm = 0.0;
+  if (uWaveAge < 1.65) {
+    vec2 df = ndc - uWaveOrigin;
+    df.x *= uAspect;
+    float d = length(df);
+    float ring = exp(-pow((d - uWaveAge * 1.15) * 6.5, 2.0)) * max(0.0, 1.0 - uWaveAge / 1.6);
+    vec2 dir = d > 0.001 ? normalize(df) : vec2(0.0, 1.0);
+    ndc += vec2(dir.x / uAspect, dir.y) * ring * 0.12;
+    touchWarm += ring * 1.05;
+  }
+
+  if (uTouchPull > 0.01) {
+    vec2 df = uTouchNdc - ndc;
+    df.x *= uAspect;
+    float d = length(df);
+    float pull = exp(-d * 2.5) * uTouchPull;
+    vec2 swirlDir = vec2(-df.y, df.x);
+    ndc += (vec2(df.x / uAspect, df.y) * 0.25 + vec2(swirlDir.x / uAspect, swirlDir.y) * 0.20) * pull;
+    touchWarm += pull * 0.85;
+  }
+
+  float depthClip = clamp((camPos.z + 2.8) / 5.6, 0.0, 1.0);
+  gl_Position = vec4(ndc, 1.0 - depthClip * 2.0, 1.0);
+
+  /* ===== МЯГКАЯ УЮТНАЯ ПАЛИТРА ===== */
+  vec3 warmRose  = mix(vec3(0.78, 0.18, 0.36), vec3(1.00, 0.62, 0.68), clamp(cData.x, 0.0, 1.0));
+  vec3 honeyGold = mix(vec3(1.00, 0.64, 0.34), vec3(1.00, 0.92, 0.72), clamp(cData.x, 0.0, 1.0));
+  vec3 tearBlue  = mix(vec3(0.32, 0.56, 0.94), vec3(0.72, 0.86, 1.00), clamp(cData.x, 0.0, 1.0));
+
+  vec3 col = warmRose;
+  if (role > 0.5 && role < 1.5) {
+    col = honeyGold;
+    vSpark = 0.25;
+  } else if (role >= 1.5) {
+    float turned = (uScene > 1.5) ? clamp(uHeal * 1.35 - aRand.x * 0.45 + touchWarm, 0.0, 1.0) : 1.0;
+    col = mix(tearBlue, honeyGold, turned);
+  }
+
+  float tw = 0.82 + 0.22 * sin(uTime * (1.6 + aRand.y * 2.4) + aRand.z * 6.28);
+  vColor = col * (cData.y * tw + extraGlow * 0.5 + touchWarm * 0.65) + vec3(1.0, 0.88, 0.78) * (extraGlow * 0.20 + touchWarm * 0.28);
+  vAlpha = clamp(0.45 + cData.y * 0.55, 0.15, 1.0);
+
+  float pSize = aSize * (3.15 / max(0.75, zDist)) * uDpr * (1.0 + touchWarm * 0.6 + uHug * 0.25);
+  gl_PointSize = clamp(pSize, 1.4, 26.0 * uDpr);
+}
+`;
+
+const FS = `
+precision highp float;
+varying vec3  vColor;
+varying float vAlpha;
+varying float vSpark;
+
+void main() {
+  vec2 uv = gl_PointCoord - 0.5;
+  float d = length(uv);
+  if (d > 0.5) discard;
+
+  float fade = smoothstep(0.5, 0.14, d);
+  float core = exp(-d * d * 24.0);
+  float halo = exp(-d * d * 6.2) * 0.52;
+  float star = (exp(-abs(uv.x) * 24.0) * exp(-abs(uv.y) * 5.0)
+              + exp(-abs(uv.y) * 24.0) * exp(-abs(uv.x) * 5.0)) * 0.85;
+  float inten = (core + halo + star * vSpark) * fade;
+  gl_FragColor = vec4(vColor * inten, inten * vAlpha);
+}
+`;
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const loc = {
+  aStartPos:   gl.getAttribLocation(prog, "aStartPos"),
+  aEndPos:     gl.getAttribLocation(prog, "aEndPos"),
+  aStartCol:   gl.getAttribLocation(prog, "aStartCol"),
+  aEndCol:     gl.getAttribLocation(prog, "aEndCol"),
+  aSize:       gl.getAttribLocation(prog, "aSize"),
+  aRand:       gl.getAttribLocation(prog, "aRand"),
+  uTime:       gl.getUniformLocation(prog, "uTime"),
+  uMorph:      gl.getUniformLocation(prog, "uMorph"),
+  uScene:      gl.getUniformLocation(prog, "uScene"),
+  uBreath:     gl.getUniformLocation(prog, "uBreath"),
+  uHug:        gl.getUniformLocation(prog, "uHug"),
+  uHeal:       gl.getUniformLocation(prog, "uHeal"),
+  uDpr:        gl.getUniformLocation(prog, "uDpr"),
+  uAspect:     gl.getUniformLocation(prog, "uAspect"),
+  uCamDist:    gl.getUniformLocation(prog, "uCamDist"),
+  uCamRot:     gl.getUniformLocation(prog, "uCamRot"),
+  uWaveOrigin: gl.getUniformLocation(prog, "uWaveOrigin"),
+  uWaveAge:    gl.getUniformLocation(prog, "uWaveAge"),
+  uTouchNdc:   gl.getUniformLocation(prog, "uTouchNdc"),
+  uTouchPull:  gl.getUniformLocation(prog, "uTouchPull")
+};
+
+/* ================= ГЕНЕРАЦИЯ 3 УСПОКАИВАЮЩИХ 3D-СЦЕН (18 000 ЧАСТИЦ) ================= */
+const COUNT = 18000;
+const TAU = Math.PI * 2;
+const R = () => Math.random();
+
+function builder() {
+  const pos = new Float32Array(COUNT * 3);
+  const col = new Float32Array(COUNT * 3);
+  const sz  = new Float32Array(COUNT);
+  let idx = 0;
+  return {
+    add(x, y, z, grad, bright, role, size) {
+      if (idx >= COUNT) return;
+      const i3 = idx * 3;
+      pos[i3] = x; pos[i3 + 1] = y; pos[i3 + 2] = z;
+      col[i3] = grad; col[i3 + 1] = bright; col[i3 + 2] = role;
+      sz[idx] = size;
+      idx++;
+    },
+    fillAura(role = 1.0) {
+      while (idx < COUNT) {
+        const u = R() * TAU, v = Math.acos(2 * R() - 1), rr = 1.25 + R() * 1.4;
+        this.add(rr * Math.sin(v) * Math.cos(u), rr * Math.cos(v) * 0.85, rr * Math.sin(v) * Math.sin(u), R(), 0.42 + R() * 0.45, role, 1.4 + R() * 1.5);
+      }
+      return { pos, col, sz };
+    }
+  };
+}
+
+/* 0: 🫂 Тёплое сердце в золотых объятьях */
+function genEmbrace() {
+  const b = builder();
+  // Тёплое объёмное сердце (9600)
+  for (let i = 0; i < 9600; i++) {
+    const u = R() * TAU;
+    const su = Math.sin(u), cu = Math.cos(u);
+    const hx = 16 * su * su * su * 0.056;
+    const hy = (13 * cu - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 0.056 + 0.12;
+    const shell = R() < 0.82 ? Math.pow(R(), 0.25) : R() * 0.72;
+    const side = R() < 0.5 ? 1 : -1;
+    const z = side * Math.sqrt(Math.max(0, 1 - shell * shell)) * 0.46;
+    b.add(hx * shell, hy * shell, z, shell, 0.46 + 0.62 * shell, 0.0, 1.8 + shell * 1.2);
+  }
+  // Две мягкие золотые ленты-объятия вокруг сердца (5600)
+  for (let arm = 0; arm < 2; arm++) {
+    const phase = arm * Math.PI;
+    const tilt = arm === 0 ? 0.44 : -0.44;
+    for (let i = 0; i < 2800; i++) {
+      const t = R() * TAU;
+      const band = (R() - 0.5) * 0.22;
+      const rr = 1.06 + Math.sin(t * 2.0) * 0.08 + (R() - 0.5) * 0.05;
+      let x = Math.cos(t + phase) * rr;
+      let y = Math.sin(t * 2.0) * 0.26 + band + 0.08;
+      let z = Math.sin(t + phase) * rr;
+      const y1 = y * Math.cos(tilt) - z * Math.sin(tilt);
+      const z1 = y * Math.sin(tilt) + z * Math.cos(tilt);
+      b.add(x, y1, z1, 0.5 + 0.5 * Math.sin(t), 0.72 + (Math.abs(band) > 0.09 ? 0.35 : 0), 1.0, 1.7 + R() * 1.2);
+    }
+  }
+  return b.fillAura(1.0);
+}
+
+/* 1: 🌬️ Дышащий 3D-цветок света */
+function genBreathLotus() {
+  const b = builder();
+  // Тёплое ядро света (3200)
+  for (let i = 0; i < 3200; i++) {
+    const u = R() * TAU, v = Math.acos(2 * R() - 1), rr = Math.pow(R(), 0.55) * 0.36;
+    b.add(rr * Math.sin(v) * Math.cos(u), rr * Math.cos(v) * 0.85, rr * Math.sin(v) * Math.sin(u), 1.0 - rr / 0.36, 1.05, 1.0, 2.0 + R() * 1.3);
+  }
+  // 4 яруса лепестков лотоса (12 200)
+  const rings = [
+    { k: 8,  r0: 0.22, len: 0.55, w: 0.34, open: 0.65, pts: 2400, role: 0.0 },
+    { k: 10, r0: 0.30, len: 0.72, w: 0.42, open: 0.98, pts: 3000, role: 0.0 },
+    { k: 12, r0: 0.36, len: 0.88, w: 0.46, open: 1.28, pts: 3400, role: 1.0 },
+    { k: 14, r0: 0.42, len: 1.02, w: 0.50, open: 1.52, pts: 3400, role: 0.0 }
+  ];
+  rings.forEach((L, li) => {
+    for (let i = 0; i < L.pts; i++) {
+      const pi = i % L.k;
+      const u = Math.pow(R(), 0.72);
+      const v = (R() - 0.5) * 2.0;
+      const phi0 = (pi / L.k) * TAU + li * 0.42;
+      const shape = Math.sin(Math.PI * Math.pow(u, 0.7));
+      const ang = L.open * u;
+      const rr = L.r0 + u * L.len * Math.sin(ang);
+      const yy = -0.15 + u * L.len * Math.cos(ang) + (1 - v * v) * 0.08 * shape;
+      const phi = phi0 + v * (L.w / Math.max(0.25, rr)) * shape * 0.65;
+      b.add(rr * Math.cos(phi), yy, rr * Math.sin(phi), u, 0.45 + 0.68 * u, L.role, 1.7 + u * 1.1);
+    }
+  });
+  return b.fillAura(1.0);
+}
+
+/* 2: ✨ Отпустить грусть (капельки превращаются в золотые звёзды) */
+function genRelease() {
+  const b = builder();
+  // Тёплый звёздный полумесяц-оберег наверху (3200)
+  for (let i = 0; i < 3200; i++) {
+    const a = -0.82 + R() * (Math.PI + 1.1);
+    const th = Math.sin(((a + 0.82) / (Math.PI + 1.1)) * Math.PI);
+    const rr = 0.52 - R() * 0.20 * th;
+    b.add(-0.55 + Math.cos(a) * rr, 0.58 + Math.sin(a) * rr, (R() - 0.5) * 0.12 - 0.25, 0.9, 1.1, 1.0, 2.0 + R() * 1.1);
+  }
+  // 14 800 капелек-звёздочек, которые от касаний становятся тёплым золотым светом и улетают вверх
+  while (true) {
+    const u = R() * TAU;
+    const rad = 0.12 + Math.pow(R(), 0.62) * 1.45;
+    const x = Math.cos(u) * rad;
+    const y = (R() - 0.5) * 2.5;
+    const z = Math.sin(u) * rad;
+    const prev = b.add(x, y, z, R(), 0.62 + R() * 0.5, 2.0, 1.7 + R() * 1.5);
+    // Остановим, когда массив заполнен
+    if (b.fillAura === null) break;
+    // Проверим проще через цикл фиксированной длины ниже
+    break;
+  }
+  for (let i = 0; i < COUNT - 3200; i++) {
+    const u = R() * TAU;
+    const rad = 0.12 + Math.pow(R(), 0.62) * 1.45;
+    b.add(Math.cos(u) * rad, (R() - 0.5) * 2.5, Math.sin(u) * rad, R(), 0.62 + R() * 0.5, 2.0, 1.7 + R() * 1.5);
+  }
+  return b.fillAura(2.0);
+}
+
+const SCENES = [genEmbrace(), genBreathLotus(), genRelease()];
+
+function mkBuf(arr) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+  return b;
+}
+
+const randArr = new Float32Array(COUNT * 3);
+for (let i = 0; i < randArr.length; i++) randArr[i] = R();
+const randBuf = mkBuf(randArr);
+
+const sBufs = SCENES.map((s) => ({
+  pos: mkBuf(s.pos),
+  col: mkBuf(s.col),
+  sz:  mkBuf(s.sz)
+}));
+
+function bindAttr(buf, attr, size) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(attr);
+  gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0);
+}
+bindAttr(randBuf, loc.aRand, 3);
+
+/* ================= СОСТОЯНИЕ И ЛОГИКА ================= */
+let activeScene = 0;
+let morph = 0.0;
+let hugVal = 0.0, hugTimer = 0.0;
+let healVal = 0.0, targetHeal = 0.0;
+let breathClock = 0.0, lastBreathStage = -1;
+
+let camRotX = CONFIG.scenes[0].rotX, camRotY = 0;
+let tgtRotX = camRotX, tgtRotY = 0;
+let camDist = CONFIG.scenes[0].dist, tgtDist = camDist;
+let waveOrigin = [0, 0], waveAge = 99;
+let touchNdc = [0, 0], touchPull = 0, tgtPull = 0;
+
+function bindSceneTransition(fromIdx, toIdx) {
+  bindAttr(sBufs[fromIdx].pos, loc.aStartPos, 3);
+  bindAttr(sBufs[fromIdx].col, loc.aStartCol, 3);
+  bindAttr(sBufs[toIdx].pos,   loc.aEndPos,   3);
+  bindAttr(sBufs[toIdx].col,   loc.aEndCol,   3);
+  bindAttr(sBufs[toIdx].sz,    loc.aSize,     1);
+
+  activeScene = toIdx;
+  morph = 0.0;
+  tgtRotX = CONFIG.scenes[toIdx].rotX;
+  tgtDist = CONFIG.scenes[toIdx].dist;
+  if (toIdx === 2) { healVal = 0.0; targetHeal = 0.0; }
+  if (toIdx === 1) { breathClock = 0.0; lastBreathStage = -1; }
+  updateUI(toIdx);
+}
+
+function updateUI(idx) {
+  const s = CONFIG.scenes[idx];
+  const cap = document.getElementById("caption");
+  cap.classList.add("fade");
+  setTimeout(() => {
+    document.getElementById("badgeText").textContent = s.badge;
+    document.getElementById("capTitle").textContent = s.title;
+    document.getElementById("capSub").textContent = s.sub;
+    document.getElementById("btnMain").textContent = s.action;
+    cap.classList.remove("fade");
+  }, 180);
+  document.getElementById("breathGuide").classList.toggle("show", idx === 1);
+  document.querySelectorAll(".pill[data-scene]").forEach((p) => {
+    p.classList.toggle("active", Number(p.dataset.scene) === idx);
+  });
+}
+
+// Стартуем сразу на сцене «Объятия» с мягким появлением
+bindSceneTransition(2, 0);
+
+const whispersEl = document.getElementById("whispers");
+let wIdx = 0;
+function spawnWhisper(x, y, custom = null) {
+  const el = document.createElement("div");
+  el.className = "whisper";
+  el.style.left = `${Math.max(70, Math.min(window.innerWidth - 70, x))}px`;
+  el.style.top = `${Math.max(90, Math.min(window.innerHeight - 140, y))}px`;
+  el.textContent = custom || CONFIG.whispers[wIdx++ % CONFIG.whispers.length];
+  whispersEl.appendChild(el);
+  setTimeout(() => el.remove(), 2450);
+}
+
+function triggerHug(msg = "крепко-крепко обнимаю тебя 🫂🤍") {
+  hugTimer = 2.4;
+  waveOrigin = [0, 0];
+  waveAge = 0;
+  hapticHeartbeat();
+  playSoftChord();
+  spawnWhisper(window.innerWidth * 0.5, window.innerHeight * 0.40, msg);
+}
+
+/* ================= КНОПКИ ================= */
+document.querySelectorAll(".pill[data-scene]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const idx = Number(btn.dataset.scene);
+    if (idx !== activeScene) {
+      haptic("light");
+      bindSceneTransition(activeScene, idx);
+    }
+  });
+});
+
+document.getElementById("btnMain").addEventListener("click", () => {
+  if (activeScene === 2) {
+    targetHeal = 1.0;
+    waveOrigin = [0, 0];
+    waveAge = 0;
+    haptic("success");
+    playSoftChord();
+    spawnWhisper(window.innerWidth * 0.5, window.innerHeight * 0.42, "вся грусть улетает к звёздам ✨🤍");
+  } else {
+    triggerHug();
+  }
+});
+
+const overlay = document.getElementById("noteOverlay");
+document.getElementById("btnNote").addEventListener("click", () => {
+  overlay.classList.add("open");
+  haptic("light");
+});
+document.getElementById("btnCardClose").addEventListener("click", () => {
+  overlay.classList.remove("open");
+});
+overlay.addEventListener("click", (e) => {
+  if (e.target === overlay) overlay.classList.remove("open");
+});
+document.getElementById("btnCardHug").addEventListener("click", () => {
+  overlay.classList.remove("open");
+  triggerHug("я держу тебя, Ярочка 🤍");
+});
+
+/* ================= ЖЕСТЫ ================= */
+const ptrs = new Map();
+let lastX = 0, lastY = 0, downT = 0, moved = 0, pinchD = 0, holdT = null;
+function toNdc(x, y) { return [(x / window.innerWidth) * 2 - 1, -((y / window.innerHeight) * 2 - 1)]; }
+
+canvas.addEventListener("pointerdown", (e) => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) {
+    lastX = e.clientX; lastY = e.clientY; downT = performance.now(); moved = 0;
+    touchNdc = toNdc(e.clientX, e.clientY);
+    clearTimeout(holdT);
+    holdT = setTimeout(() => {
+      if (moved < 16 && ptrs.size === 1) {
+        tgtPull = 1.0;
+        if (activeScene === 2) targetHeal = Math.min(1.0, targetHeal + 0.35);
+        haptic("light");
+      }
+    }, 220);
+  } else if (ptrs.size === 2) {
+    clearTimeout(holdT); tgtPull = 0;
+    const pts = [...ptrs.values()];
+    pinchD = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) {
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY; moved += Math.hypot(dx, dy);
+    touchNdc = toNdc(e.clientX, e.clientY);
+    if (activeScene === 2) {
+      tgtPull = 0.85;
+      targetHeal = Math.min(1.0, targetHeal + 0.008);
+    } else if (tgtPull < 0.5) {
+      tgtRotY += dx * 0.007;
+      tgtRotX = Math.max(-0.8, Math.min(0.95, tgtRotX + dy * 0.007));
+    }
+  } else if (ptrs.size === 2) {
+    const pts = [...ptrs.values()];
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (pinchD > 0) tgtDist = Math.max(2.2, Math.min(5.2, tgtDist - (d - pinchD) * 0.008));
+    pinchD = d;
+  }
+});
+
+function releasePtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  clearTimeout(holdT);
+  const tap = ptrs.size === 1 && moved < 15 && (performance.now() - downT) < 260;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size === 0) tgtPull = 0;
+  if (tap) {
+    waveOrigin = toNdc(e.clientX, e.clientY);
+    waveAge = 0;
+    if (activeScene === 2) targetHeal = Math.min(1.0, targetHeal + 0.25);
+    haptic("light");
+    spawnWhisper(e.clientX, e.clientY);
+  }
+}
+window.addEventListener("pointerup", releasePtr);
+window.addEventListener("pointercancel", releasePtr);
+
+/* ================= ТИХАЯ УСПОКАИВАЮЩАЯ КОЛЫБЕЛЬНАЯ ================= */
+let audioCtx = null, musicTimer = null, musicOn = false;
+const LULLABY = [
+  [174.61, 220.00, 261.63, 329.63],
+  [196.00, 246.94, 293.66, 392.00],
+  [220.00, 261.63, 329.63, 392.00],
+  [164.81, 220.00, 246.94, 329.63]
+];
+let lStep = 0;
 
 function ensureAudio() {
-  if (!soundOn) return null;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   if (!audioCtx) audioCtx = new AC();
@@ -406,1419 +974,144 @@ function ensureAudio() {
   return audioCtx;
 }
 
-function setPurrSound(active) {
-  const ctx = active ? ensureAudio() : audioCtx;
-  if (!ctx) return;
-  if (!purrNodes) {
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    const master = ctx.createGain();
-    osc1.type = "sawtooth"; osc1.frequency.value = 26;
-    osc2.type = "triangle"; osc2.frequency.value = 52;
-    lfo.type = "sine"; lfo.frequency.value = 1.6;
-    lfoGain.gain.value = 0.035;
-    filter.type = "lowpass"; filter.frequency.value = 155;
-    master.gain.value = 0.0001;
-    lfo.connect(lfoGain); lfoGain.connect(master.gain);
-    osc1.connect(filter); osc2.connect(filter);
-    filter.connect(master); master.connect(ctx.destination);
-    osc1.start(); osc2.start(); lfo.start();
-    purrNodes = { master };
-  }
-  const now = ctx.currentTime;
-  purrNodes.master.gain.cancelScheduledValues(now);
-  purrNodes.master.gain.setTargetAtTime(active && soundOn ? 0.068 : 0.0001, now, 0.14);
-}
-
-function playMeow(high = false) {
-  const ctx = ensureAudio();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = "triangle";
-  const base = high ? 640 : 510;
-  osc.frequency.setValueAtTime(base, now);
-  osc.frequency.exponentialRampToValueAtTime(base * 1.36, now + 0.11);
-  osc.frequency.exponentialRampToValueAtTime(base * 0.85, now + 0.32);
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(0.055, now + 0.045);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-  osc.connect(g); g.connect(ctx.destination);
-  osc.start(now); osc.stop(now + 0.36);
-}
-
-function playChirp(happy = true) {
-  const ctx = ensureAudio();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const notes = happy ? [1150, 1480] : [920, 1180];
-  notes.forEach((f, idx) => {
-    const t0 = now + idx * 0.095;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(f, t0);
-    osc.frequency.exponentialRampToValueAtTime(f * 1.28, t0 + 0.065);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.045, t0 + 0.018);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.085);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t0); osc.stop(t0 + 0.09);
-  });
-}
-
-function playCrunch() {
-  const ctx = ensureAudio();
-  if (!ctx) return;
-  const len = Math.floor(ctx.sampleRate * 0.075);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-  const src = ctx.createBufferSource();
-  const flt = ctx.createBiquadFilter();
-  const g = ctx.createGain();
-  src.buffer = buf;
-  flt.type = "bandpass"; flt.frequency.value = 1700;
-  g.gain.value = 0.09;
-  src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-  src.start();
-}
-
-function playKissPop() {
-  const ctx = ensureAudio();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
+function playSoftNote(freq, vol = 0.032, dur = 3.0) {
+  if (!musicOn) return;
+  const ac = ensureAudio();
+  if (!ac) return;
+  const now = ac.currentTime;
+  const osc = ac.createOscillator();
+  const flt = ac.createBiquadFilter();
+  const g = ac.createGain();
   osc.type = "sine";
-  osc.frequency.setValueAtTime(420, now);
-  osc.frequency.exponentialRampToValueAtTime(1180, now + 0.075);
+  osc.frequency.setValueAtTime(freq, now);
+  flt.type = "lowpass"; flt.frequency.setValueAtTime(900, now);
   g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-  osc.connect(g); g.connect(ctx.destination);
-  osc.start(now); osc.stop(now + 0.1);
+  g.gain.exponentialRampToValueAtTime(vol, now + 0.18);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(flt); flt.connect(g); g.connect(ac.destination);
+  osc.start(now); osc.stop(now + dur + 0.05);
 }
 
-/* ================= СОСТОЯНИЕ, СОХРАНЕНИЕ И CANVAS ================= */
-const canvas = document.getElementById("stage");
-const ctx = canvas.getContext("2d");
-let W = 0, H = 0, DPR = 1;
+function playSoftChord() {
+  if (!musicOn) return;
+  const ch = LULLABY[0];
+  ch.forEach((f, i) => setTimeout(() => playSoftNote(f, 0.025, 2.8), i * 110));
+}
+
+document.getElementById("btnSound").addEventListener("click", (e) => {
+  musicOn = !musicOn;
+  e.currentTarget.textContent = musicOn ? "🔊" : "🔇";
+  e.currentTarget.classList.toggle("active", musicOn);
+  haptic("light");
+  clearInterval(musicTimer);
+  if (musicOn) {
+    ensureAudio();
+    playSoftChord();
+    musicTimer = setInterval(() => {
+      if (!musicOn) return;
+      const ch = LULLABY[Math.floor(lStep / 4) % LULLABY.length];
+      playSoftNote(ch[lStep % ch.length], 0.030, 3.2);
+      lStep++;
+    }, 760);
+  }
+});
+
+/* ================= ЦИКЛ 60 FPS ================= */
+let DPR = 1, aspect = 1;
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = Math.floor(W * DPR);
-  canvas.height = Math.floor(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  canvas.width = Math.floor(window.innerWidth * DPR);
+  canvas.height = Math.floor(window.innerHeight * DPR);
+  aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  gl.viewport(0, 0, canvas.width, canvas.height);
 }
 window.addEventListener("resize", resize);
 resize();
 
-function loadState(key, defLove, defFood) {
-  try {
-    const d = JSON.parse(localStorage.getItem(key) || "{}");
-    return {
-      love: typeof d.love === "number" ? d.love : defLove,
-      food: typeof d.food === "number" ? d.food : defFood,
-      pets: typeof d.pets === "number" ? d.pets : 0,
-      hat:  typeof d.hat  === "number" ? d.hat  : 0
-    };
-  } catch (_) {
-    return { love: defLove, food: defFood, pets: 0, hat: 0 };
-  }
-}
-function saveState(key, st) {
-  try {
-    localStorage.setItem(key, JSON.stringify({
-      love: Math.round(st.love), food: Math.round(st.food), pets: st.pets, hat: st.hat
-    }));
-  } catch (_) {}
-}
-
-let activeTab = getInitialTab();
-let speechTimer = null;
-function petSay(msg) {
-  const el = document.getElementById("petSpeech");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(speechTimer);
-  speechTimer = setTimeout(() => el.classList.remove("show"), 2900);
-}
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-const bgStars = Array.from({ length: 48 }, () => ({
-  x: Math.random(), y: Math.random() * 0.62,
-  r: 0.7 + Math.random() * 1.5, ph: Math.random() * 6.28
-}));
-
-// Тёплое праздничное боке на фоне комнаты шиншиллы (как на твоих фото!)
-const chinBokeh = Array.from({ length: 22 }, () => ({
-  x: Math.random(), y: 0.06 + Math.random() * 0.48,
-  r: 10 + Math.random() * 24,
-  col: pick(["rgba(80,175,255,0.14)", "rgba(255,195,120,0.13)", "rgba(255,140,195,0.12)", "rgba(180,220,255,0.12)"]),
-  ph: Math.random() * 6.28
-}));
-
-/* ================= СОСТОЯНИЕ КОТИКА ================= */
-const sCat = loadState("yarochka_cat_v2", 84, 78);
-const cat = {
-  ...sCat,
-  sleeping: false,
-  tool: "hand", // hand | brush | laser | yarn
-  ptrX: 0, ptrY: 0,
-  petting: false,
-  purr: 0,
-  squish: 0, squishVel: 0,
-  eatTimer: 0,
-  boopTimer: 0,
-  blinkT: 2.4, blinkD: 0,
-  earT: 0, earSide: 1,
-  lastHap: 0, lastLine: 0,
-  yarn: { x: 0, y: 0, vx: 110, vy: -80, r: 22, rot: 0, dragging: false },
-  treats: [],
-  particles: [],
-  zzz: []
-};
-
-/* ================= СОСТОЯНИЕ ШИНШИЛЛЫ ================= */
-const sChin = loadState("yarochka_chin_v2", 88, 80);
-const chin = {
-  ...sChin,
-  sleeping: false,
-  sandTimer: 0,
-  wheelOn: false,
-  wheelAngle: 0,
-  pawTimer: 0,
-  pawPrint: { x: 0, y: 0, alpha: 0 },
-  holdingTreat: null, // { emoji, timer }
-  ptrX: 0, ptrY: 0,
-  petting: false,
-  bliss: 0,
-  squish: 0, squishVel: 0,
-  blinkT: 2.8, blinkD: 0,
-  earT: 0, earSide: 1,
-  lastHap: 0, lastLine: 0, lastCrunch: 0,
-  treats: [],
-  dust: [],
-  particles: [],
-  zzz: []
-};
-
-function currentPet() { return activeTab === "cat" ? cat : chin; }
-function updateStatsUI() {
-  const p = currentPet();
-  document.getElementById("barLove").style.width = `${Math.round(p.love)}%`;
-  document.getElementById("barFood").style.width = `${Math.round(p.food)}%`;
-  document.getElementById("petCounter").textContent = `🐾 ${p.pets}`;
-  document.getElementById("foodIcon").textContent = activeTab === "cat" ? "🐟" : "🍎";
-}
-
-function getCenter() {
-  const sc = Math.min(W / 390, H / 720, 1.18);
-  return { cx: W * 0.5, cy: H * 0.50, sc };
-}
-
-function spawnParticles(list, x, y, count = 5, pool = ["🤍", "💕", "✨", "🐾"]) {
-  for (let i = 0; i < count; i++) {
-    list.push({
-      x: x + (Math.random() - 0.5) * 44,
-      y: y + (Math.random() - 0.5) * 24,
-      vx: (Math.random() - 0.5) * 52,
-      vy: -48 - Math.random() * 58,
-      ch: pick(pool),
-      size: 14 + Math.random() * 8,
-      life: 1.0
-    });
-  }
-}
-
-/* ================= ОБЩИЕ АКСЕССУАРЫ (БАНТИК / КОРОНА / ШАПКА / ЦВЕТОК) ================= */
-function drawHat(hatIdx, x, y, scale = 1) {
-  if (!hatIdx) return;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  if (hatIdx === 1) {
-    // Розовый бантик
-    ctx.fillStyle = "#ff5c9c";
-    ctx.beginPath();
-    ctx.ellipse(-14, 0, 14, 9, -0.25, 0, Math.PI * 2);
-    ctx.ellipse(14, 0, 14, 9, 0.25, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ff8fc0";
-    ctx.beginPath();
-    ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (hatIdx === 2) {
-    // Золотая корона
-    const cg = ctx.createLinearGradient(-18, -22, 18, 4);
-    cg.addColorStop(0, "#fde047");
-    cg.addColorStop(0.5, "#f59e0b");
-    cg.addColorStop(1, "#fcd34d");
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.moveTo(-20, 6);
-    ctx.lineTo(-24, -14);
-    ctx.lineTo(-9, -4);
-    ctx.lineTo(0, -20);
-    ctx.lineTo(9, -4);
-    ctx.lineTo(24, -14);
-    ctx.lineTo(20, 6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#ff3b7f";
-    ctx.beginPath();
-    ctx.arc(0, -2, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (hatIdx === 3) {
-    // Новогодняя шапочка
-    ctx.fillStyle = "#e11d48";
-    ctx.beginPath();
-    ctx.moveTo(-26, 4);
-    ctx.quadraticCurveTo(-4, -36, 28, -14);
-    ctx.quadraticCurveTo(10, -8, 22, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(-28, -2, 54, 11, 6);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(29, -12, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (hatIdx === 4) {
-    // Нежный цветочек
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      ctx.fillStyle = "#ffb3d9";
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9, 7, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath();
-    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-/* =========================================================================
-   РЕНДЕР 1: 🐱 СЕРЕНЬКИЙ ШОТЛАНДЕЦ (С КЛУБКОМ, ЩЁТКОЙ И ЧМОКОМ В НОСИК)
-   ========================================================================= */
-function isOnCat(x, y) {
-  const { cx, cy, sc } = getCenter();
-  const dx = (x - cx) / (118 * sc);
-  const dy = (y - (cy - 6 * sc)) / (135 * sc);
-  return dx * dx + dy * dy <= 1.25;
-}
-
-function isOnCatNose(x, y) {
-  const { cx, cy, sc } = getCenter();
-  return Math.hypot(x - cx, y - (cy - 26 * sc)) < 26 * sc;
-}
-
-function drawCatScene(dt, t) {
-  const { cx, cy, sc } = getCenter();
-
-  // Физика котика
-  cat.squishVel += (-cat.squish * 42 - cat.squishVel * 6.5) * dt;
-  cat.squish += cat.squishVel * dt;
-  if (!cat.petting) cat.purr = Math.max(0, cat.purr - dt * 0.52);
-  if (cat.eatTimer > 0) cat.eatTimer = Math.max(0, cat.eatTimer - dt);
-  if (cat.boopTimer > 0) cat.boopTimer = Math.max(0, cat.boopTimer - dt);
-
-  cat.blinkT -= dt;
-  if (cat.blinkT <= 0) { cat.blinkD = 0.16; cat.blinkT = 2.6 + Math.random() * 3.0; }
-  if (cat.blinkD > 0) cat.blinkD = Math.max(0, cat.blinkD - dt);
-  if (Math.random() < dt * 0.35) { cat.earT = 1; cat.earSide = Math.random() < 0.5 ? -1 : 1; }
-  cat.earT = Math.max(0, cat.earT - dt * 4.5);
-  if (cat.sleeping && Math.random() < dt * 1.4) {
-    cat.zzz.push({ x: cx + 48 * sc, y: cy - 88 * sc, life: 1.0, sz: 14 + Math.random() * 6 });
-  }
-
-  // Физика клубка
-  if (cat.tool === "yarn") {
-    const y = cat.yarn;
-    if (!y.dragging) {
-      y.vy += 520 * dt;
-      y.x += y.vx * dt;
-      y.y += y.vy * dt;
-      y.rot += y.vx * 0.025 * dt;
-
-      const floorY = cy + 118 * sc;
-      if (y.y > floorY) { y.y = floorY; y.vy = -Math.abs(y.vy) * 0.68; y.vx *= 0.96; }
-      if (y.x < y.r + 12) { y.x = y.r + 12; y.vx = Math.abs(y.vx) * 0.8; }
-      if (y.x > W - y.r - 12) { y.x = W - y.r - 12; y.vx = -Math.abs(y.vx) * 0.8; }
-
-      // Котик сам весело отбивает клубок лапкой, если тот подкатился близко!
-      const distCat = Math.hypot(y.x - cx, y.y - (cy + 70 * sc));
-      if (distCat < 78 * sc && Math.abs(y.vx) < 260) {
-        y.vx = (y.x < cx ? -1 : 1) * (170 + Math.random() * 140);
-        y.vy = -210 - Math.random() * 110;
-        cat.squishVel = 3.5;
-        cat.love = Math.min(100, cat.love + 1.5);
-        updateStatsUI();
-        haptic("light");
-        spawnParticles(cat.particles, y.x, y.y, 3, ["✨", "🐾"]);
-      }
-    }
-  }
-
-  // Фон
-  const bg = ctx.createRadialGradient(cx, cy - 30 * sc, 20, cx, cy, Math.max(W, H) * 0.78);
-  bg.addColorStop(0, cat.sleeping ? "#19122b" : "#2a1f42");
-  bg.addColorStop(0.55, "#120c20");
-  bg.addColorStop(1, "#07050e");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  for (const s of bgStars) {
-    const a = 0.14 + 0.34 * (0.5 + 0.5 * Math.sin(t * 1.8 + s.ph));
-    ctx.fillStyle = `rgba(255, 222, 240, ${a.toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Подушка под котиком
-  const padGrad = ctx.createRadialGradient(cx, cy + 108 * sc, 10, cx, cy + 112 * sc, 150 * sc);
-  padGrad.addColorStop(0, "rgba(255, 118, 178, 0.25)");
-  padGrad.addColorStop(0.6, "rgba(130, 80, 170, 0.12)");
-  padGrad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = padGrad;
-  ctx.beginPath(); ctx.ellipse(cx, cy + 112 * sc, 150 * sc, 42 * sc, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Куда смотрит котик
-  let tx = cat.ptrX || cx, ty = cat.ptrY || cy;
-  if (cat.tool === "yarn") { tx = cat.yarn.x; ty = cat.yarn.y; }
-  else if (cat.treats.length) { tx = cat.treats[0].x; ty = cat.treats[0].y; }
-  const lookX = Math.max(-1, Math.min(1, (tx - cx) / (190 * sc)));
-  const lookY = Math.max(-1, Math.min(1, (ty - (cy - 40 * sc)) / (190 * sc)));
-
-  const breath = Math.sin(t * (cat.sleeping ? 1.5 : 2.6)) * 0.018;
-  const sx = 1.0 + cat.squish * 0.11 - breath * 0.5;
-  const sy = 1.0 - cat.squish * 0.09 + breath;
-
-  ctx.save();
-  ctx.translate(cx, cy + 102 * sc);
-  ctx.scale(sx * sc, sy * sc);
-  ctx.translate(0, -102);
-
-  // Хвостик
-  const wagSpd = (cat.tool === "laser" || cat.tool === "yarn") ? 5.2 : (cat.purr > 0.2 ? 3.0 : 1.5);
-  const tailWag = Math.sin(t * wagSpd) * (cat.tool === "laser" ? 22 : 12);
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineWidth = 26; ctx.strokeStyle = "#6c7584";
-  ctx.beginPath(); ctx.moveTo(58, 84); ctx.quadraticCurveTo(126, 78 + tailWag * 0.4, 114 + tailWag * 0.6, 14 + tailWag); ctx.stroke();
-  ctx.lineWidth = 18; ctx.strokeStyle = "#8a94a4";
-  ctx.beginPath(); ctx.moveTo(60, 82); ctx.quadraticCurveTo(122, 74 + tailWag * 0.4, 112 + tailWag * 0.6, 16 + tailWag); ctx.stroke();
-  ctx.restore();
-
-  // Тельце
-  const bodyGrad = ctx.createRadialGradient(-22, 16, 14, 0, 48, 108);
-  bodyGrad.addColorStop(0, "#aab3c2"); bodyGrad.addColorStop(0.55, "#838d9c"); bodyGrad.addColorStop(1, "#5c6473");
-  ctx.fillStyle = bodyGrad;
-  ctx.beginPath(); ctx.ellipse(0, 48, 76, 68, 0, 0, Math.PI * 2); ctx.fill();
-
-  const bellyGrad = ctx.createRadialGradient(0, 44, 6, 0, 56, 54);
-  bellyGrad.addColorStop(0, "#dce2eb"); bellyGrad.addColorStop(0.75, "#b7c0ce"); bellyGrad.addColorStop(1, "rgba(131,141,156,0)");
-  ctx.fillStyle = bellyGrad;
-  ctx.beginPath(); ctx.ellipse(0, 54, 46, 48, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Ошейник с сердечком
-  ctx.strokeStyle = "#e84a7f"; ctx.lineWidth = 9; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.arc(0, -18, 56, 0.24 * Math.PI, 0.76 * Math.PI); ctx.stroke();
-  ctx.fillStyle = "#fbbf24";
-  ctx.beginPath();
-  ctx.arc(-4.5, 42, 5.5, 0, Math.PI * 2); ctx.arc(4.5, 42, 5.5, 0, Math.PI * 2);
-  ctx.moveTo(-9.5, 44); ctx.lineTo(0, 55); ctx.lineTo(9.5, 44); ctx.fill();
-
-  // Голова
-  ctx.save();
-  const tilt = cat.sleeping ? 0.14 : (lookX * 0.08 + Math.sin(t * 2.2) * 0.035 * cat.purr);
-  ctx.translate(0, -44); ctx.rotate(tilt);
-
-  const headGrad = ctx.createRadialGradient(-20, -24, 12, 0, 0, 92);
-  headGrad.addColorStop(0, "#b5becd"); headGrad.addColorStop(0.58, "#8892a1"); headGrad.addColorStop(1, "#626b7a");
-  ctx.fillStyle = headGrad;
-  ctx.beginPath(); ctx.ellipse(0, 4, 82, 70, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-42, 22, 42, 34, 0, 0, Math.PI * 2); ctx.ellipse(42, 22, 42, 34, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Висячие ушки шотландца
-  for (const side of [-1, 1]) {
-    const tw = (cat.earSide === side ? cat.earT * 0.14 * side : 0);
-    ctx.save(); ctx.translate(side * 54, -46); ctx.rotate(side * 0.12 + tw);
-    ctx.fillStyle = "rgba(50,56,68,0.55)";
-    ctx.beginPath(); ctx.ellipse(side * 6, 12, 22, 11, side * 0.45, 0, Math.PI * 2); ctx.fill();
-    const eg = ctx.createLinearGradient(0, -14, side * 24, 24);
-    eg.addColorStop(0, "#9aa4b4"); eg.addColorStop(1, "#687282");
-    ctx.fillStyle = eg;
-    ctx.beginPath();
-    ctx.moveTo(-side * 18, -8); ctx.quadraticCurveTo(side * 14, -22, side * 32, 6);
-    ctx.quadraticCurveTo(side * 34, 24, side * 14, 20); ctx.quadraticCurveTo(-side * 4, 14, -side * 18, -8); ctx.fill();
-    ctx.fillStyle = "rgba(244,155,178,0.35)";
-    ctx.beginPath(); ctx.ellipse(side * 16, 13, 8, 4, side * 0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
-  // Полоски на лбу
-  ctx.strokeStyle = "rgba(75,83,98,0.42)"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
-  for (const ox of [-14, 0, 14]) {
-    ctx.beginPath(); ctx.moveTo(ox, -54); ctx.quadraticCurveTo(ox * 0.7, -42, ox * 0.85, -32); ctx.stroke();
-  }
-
-  // Аксессуар на макушке
-  drawHat(cat.hat, cat.hat === 4 ? 40 : 0, cat.hat === 4 ? -48 : -64, 1.05);
-
-  // Янтарные глаза
-  const happyEyes = cat.purr > 0.35 || cat.eatTimer > 0.1 || cat.boopTimer > 0.1;
-  for (const side of [-1, 1]) {
-    const ex = side * 31, ey = 2;
-    if (cat.sleeping) {
-      ctx.strokeStyle = "#333945"; ctx.lineWidth = 4; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(ex, ey + 2, 13, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    } else if (happyEyes) {
-      ctx.strokeStyle = "#2b303b"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(ex, ey + 6, 14, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-    } else if (cat.blinkD > 0) {
-      ctx.strokeStyle = "#2b303b"; ctx.lineWidth = 3.8; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(ex - 14, ey + 2); ctx.lineTo(ex + 14, ey + 2); ctx.stroke();
-    } else {
-      ctx.fillStyle = "#1e222a"; ctx.beginPath(); ctx.arc(ex, ey, 19.5, 0, Math.PI * 2); ctx.fill();
-      const iris = ctx.createRadialGradient(ex - 3, ey - 4, 3, ex, ey, 18);
-      iris.addColorStop(0, "#ffd470"); iris.addColorStop(0.55, "#f59e0b"); iris.addColorStop(1, "#9a4a0c");
-      ctx.fillStyle = iris; ctx.beginPath(); ctx.arc(ex, ey, 18, 0, Math.PI * 2); ctx.fill();
-      const pupR = (cat.tool === "laser" || cat.tool === "yarn") ? 12.6 : 9.8;
-      const px = ex + lookX * 4.5, py = ey + lookY * 4.0;
-      ctx.fillStyle = "#0e1015"; ctx.beginPath(); ctx.arc(px, py, pupR, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(px - 4.8, py - 5.2, 4.6, 0, Math.PI * 2); ctx.arc(px + 4.8, py + 4.5, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // Румянец
-  const blushA = 0.22 + cat.purr * 0.45 + (cat.boopTimer > 0 ? 0.35 : 0);
-  ctx.fillStyle = `rgba(255,130,170,${Math.min(0.85, blushA).toFixed(2)})`;
-  ctx.beginPath(); ctx.ellipse(-48, 20, 14, 8, 0, 0, Math.PI * 2); ctx.ellipse(48, 20, 14, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Мордочка + носик + ротик
-  ctx.fillStyle = "#cfd6e0";
-  ctx.beginPath(); ctx.ellipse(-11, 26, 15, 12, 0, 0, Math.PI * 2); ctx.ellipse(11, 26, 15, 12, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#f48fb1";
-  ctx.beginPath(); ctx.moveTo(-7, 16); ctx.quadraticCurveTo(0, 13, 7, 16); ctx.quadraticCurveTo(0, 25, -7, 16); ctx.fill();
-
-  if (cat.eatTimer > 0 && Math.sin(t * 24) > 0) {
-    ctx.fillStyle = "#d95b7e"; ctx.beginPath(); ctx.ellipse(0, 31, 8, 7, 0, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.strokeStyle = "#48505e"; ctx.lineWidth = 2.8; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(0, 28);
-    ctx.moveTo(-13, 28); ctx.quadraticCurveTo(-6, 35, 0, 28); ctx.quadraticCurveTo(6, 35, 13, 28); ctx.stroke();
-  }
-
-  // Усики
-  ctx.strokeStyle = "rgba(235,240,248,0.65)"; ctx.lineWidth = 1.8;
-  for (const side of [-1, 1]) {
-    const w = Math.sin(t * 2.5) * 1.8;
-    ctx.beginPath();
-    ctx.moveTo(side * 34, 21); ctx.lineTo(side * 76, 14 + w);
-    ctx.moveTo(side * 36, 27); ctx.lineTo(side * 78, 28 - w);
-    ctx.moveTo(side * 34, 33); ctx.lineTo(side * 72, 40 + w); ctx.stroke();
-  }
-  ctx.restore(); // конец головы
-
-  // Лапки
-  for (const side of [-1, 1]) {
-    const knead = cat.purr > 0.2 ? Math.max(0, Math.sin(t * 6.5 + side * 1.6)) * 12 : 0;
-    const bat = ((cat.tool === "laser" || cat.tool === "yarn") && ((side < 0 && lookX < 0) || (side > 0 && lookX >= 0))) ? (18 + Math.sin(t * 14) * 8) : 0;
-    const py = 96 - knead - bat;
-    const px = side * 34 + (bat > 0 ? lookX * 18 : 0);
-    ctx.fillStyle = "#9aa4b4";
-    ctx.beginPath(); ctx.ellipse(px, py, 20, 15, side * 0.12, 0, Math.PI * 2); ctx.fill();
-    if (knead > 4 || bat > 4) {
-      ctx.fillStyle = "#f497b6";
-      ctx.beginPath(); ctx.ellipse(px, py + 2, 7.5, 5.5, 0, 0, Math.PI * 2);
-      ctx.arc(px - 7, py - 5, 3, 0, Math.PI * 2); ctx.arc(px, py - 7, 3, 0, Math.PI * 2); ctx.arc(px + 7, py - 5, 3, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  ctx.restore();
-
-  // Вкусняшки в полёте
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (let i = cat.treats.length - 1; i >= 0; i--) {
-    const tr = cat.treats[i];
-    tr.t += dt * 1.65;
-    const e = 1 - Math.pow(1 - Math.min(1, tr.t), 2);
-    const x = tr.x + (tr.tx - tr.x) * e;
-    const y = tr.y + (tr.ty - tr.y) * e - Math.sin(e * Math.PI) * 35;
-    ctx.font = `${Math.round(32 * sc)}px sans-serif`;
-    ctx.fillText(tr.emoji, x, y);
-    if (tr.t >= 1) {
-      cat.treats.splice(i, 1);
-      cat.eatTimer = 1.1; cat.food = Math.min(100, cat.food + 14); cat.love = Math.min(100, cat.love + 5);
-      cat.squishVel = 4.5; saveState("yarochka_cat_v2", cat); updateStatsUI();
-      playMeow(true); haptic("success");
-      spawnParticles(cat.particles, cx, cy - 30 * sc, 7, ["✨", "🤍", "😋", "💕"]);
-      petSay(pick(CONFIG.catLines.feed));
-    }
-  }
-
-  // Рисуем интерактивный розовый клубок!
-  if (cat.tool === "yarn") {
-    const y = cat.yarn;
-    ctx.save(); ctx.translate(y.x, y.y); ctx.rotate(y.rot);
-    const yg = ctx.createRadialGradient(-6, -6, 3, 0, 0, y.r);
-    yg.addColorStop(0, "#ff99c8"); yg.addColorStop(0.65, "#f43f8e"); yg.addColorStop(1, "#9d174d");
-    ctx.fillStyle = yg;
-    ctx.beginPath(); ctx.arc(0, 0, y.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,220,238,0.55)"; ctx.lineWidth = 2;
-    for (let k = -1; k <= 1; k++) {
-      ctx.beginPath(); ctx.arc(k * 5, 0, y.r * 0.78, -1.1, 1.1); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, k * 5, y.r * 0.78, 0.5, 2.6); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Красная точка лазера или щётка
-  if (cat.tool === "laser") {
-    const lx = cat.ptrX || cx + 90 * sc, ly = cat.ptrY || cy + 40 * sc;
-    const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 24);
-    lg.addColorStop(0, "#fff"); lg.addColorStop(0.25, "#ff2244"); lg.addColorStop(1, "rgba(255,20,60,0)");
-    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 24, 0, Math.PI * 2); ctx.fill();
-  } else if (cat.tool === "brush" && cat.petting) {
-    ctx.font = `28px sans-serif`;
-    ctx.fillText("🪮", cat.ptrX, cat.ptrY - 12);
-  }
-
-  drawParticlesAndZzz(cat, dt, t);
-}
-
-/* =========================================================================
-   РЕНДЕР 2: 🐭 ШИНШИЛЛА (ТЁМНЫЙ БАРХАТ + СВЕТЛОЕ ПУЗИКО + КОЛЕСО + ПЕСОК!)
-   ========================================================================= */
-function isOnChin(x, y) {
-  const { cx, cy, sc } = getCenter();
-  const dx = (x - cx) / (122 * sc);
-  const dy = (y - (cy + 4 * sc)) / (135 * sc);
-  return dx * dx + dy * dy <= 1.25;
-}
-
-function drawChinScene(dt, t) {
-  const { cx, cy, sc } = getCenter();
-
-  // Обновление физики шиншиллы
-  chin.squishVel += (-chin.squish * 42 - chin.squishVel * 6.4) * dt;
-  chin.squish += chin.squishVel * dt;
-  if (!chin.petting) chin.bliss = Math.max(0, chin.bliss - dt * 0.5);
-
-  if (chin.sandTimer > 0) {
-    chin.sandTimer = Math.max(0, chin.sandTimer - dt);
-    if (Math.random() < 0.72) {
-      chin.dust.push({
-        x: cx + (Math.random() - 0.5) * 145 * sc,
-        y: cy + (45 + Math.random() * 55) * sc,
-        vx: (Math.random() - 0.5) * 120,
-        vy: -50 - Math.random() * 90,
-        r: 4 + Math.random() * 14,
-        life: 1.0
-      });
-    }
-    if (chin.sandTimer === 0) {
-      chin.love = Math.min(100, chin.love + 8);
-      saveState("yarochka_chin_v2", chin); updateStatsUI();
-      playChirp(true); haptic("success");
-      spawnParticles(chin.particles, cx, cy - 30 * sc, 9, ["✨", "☁️", "🤍"]);
-      petSay("теперь шубка мягкая как облачко ☁️🤍");
-    }
-  }
-
-  if (chin.wheelOn) {
-    chin.wheelAngle += dt * 5.6;
-    if (Math.random() < dt * 2.5) {
-      spawnParticles(chin.particles, cx - 55 * sc, cy + 50 * sc, 1, ["✨", "⚡"]);
-    }
-  } else {
-    chin.wheelAngle += dt * 0.08; // едва заметное живое покачивание
-  }
-
-  if (chin.pawTimer > 0) chin.pawTimer = Math.max(0, chin.pawTimer - dt);
-  if (chin.pawPrint.alpha > 0) chin.pawPrint.alpha = Math.max(0, chin.pawPrint.alpha - dt * 0.45);
-
-  if (chin.holdingTreat) {
-    chin.holdingTreat.timer -= dt;
-    const now = performance.now();
-    if (now - chin.lastCrunch > 280) {
-      chin.lastCrunch = now;
-      playCrunch();
-      spawnParticles(chin.particles, cx, cy + 20 * sc, 1, ["✨", "🤍"]);
-    }
-    if (chin.holdingTreat.timer <= 0) {
-      chin.holdingTreat = null;
-      playChirp(true);
-      petSay(pick(CONFIG.chinLines.feed));
-    }
-  }
-
-  chin.blinkT -= dt;
-  if (chin.blinkT <= 0) { chin.blinkD = 0.16; chin.blinkT = 2.6 + Math.random() * 3.2; }
-  if (chin.blinkD > 0) chin.blinkD = Math.max(0, chin.blinkD - dt);
-  if (Math.random() < dt * 0.45) { chin.earT = 1; chin.earSide = Math.random() < 0.5 ? -1 : 1; }
-  chin.earT = Math.max(0, chin.earT - dt * 5.0);
-  if (chin.sleeping && Math.random() < dt * 1.4) {
-    chin.zzz.push({ x: cx + 44 * sc, y: cy - 82 * sc, life: 1.0, sz: 14 + Math.random() * 6 });
-  }
-
-  // ===== УЮТНЫЙ ФОН ДОМИКА ШИНШИЛЛЫ (КАК НА ТВОИХ ФОТО: ТЁПЛОЕ ДЕРЕВО + БОКЕ + КОЛЕСО!) =====
-  const bg = ctx.createRadialGradient(cx, cy - 20 * sc, 25, cx, cy, Math.max(W, H) * 0.8);
-  bg.addColorStop(0, chin.sleeping ? "#191522" : "#2c2233");
-  bg.addColorStop(0.55, "#15101b");
-  bg.addColorStop(1, "#09070d");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // Мягкое праздничное боке гирлянды (сине-золотое, как за клеткой на фото!)
-  for (const bk of chinBokeh) {
-    const pulse = 0.7 + 0.3 * Math.sin(t * 1.4 + bk.ph);
-    ctx.save();
-    ctx.globalAlpha = pulse;
-    ctx.fillStyle = bk.col;
-    ctx.beginPath();
-    ctx.arc(bk.x * W, bk.y * H, bk.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // БОЛЬШОЕ ДЕРЕВЯННОЕ КОЛЕСО НА ФОНЕ (точь-в-точь как на фото 1000094768.jpg!)
-  const wheelY = cy - 10 * sc;
-  const wheelR = 132 * sc;
-  ctx.save();
-  ctx.translate(cx, wheelY);
-  ctx.rotate(chin.wheelAngle);
-
-  // Внутренний фон деревянного диска
-  ctx.fillStyle = chin.wheelOn ? "rgba(138, 102, 66, 0.24)" : "rgba(120, 88, 58, 0.14)";
-  ctx.beginPath(); ctx.arc(0, 0, wheelR, 0, Math.PI * 2); ctx.fill();
-
-  // Обод деревянного колеса
-  ctx.strokeStyle = chin.wheelOn ? "rgba(218, 174, 122, 0.52)" : "rgba(198, 158, 112, 0.28)";
-  ctx.lineWidth = 14 * sc;
-  ctx.beginPath(); ctx.arc(0, 0, wheelR, 0, Math.PI * 2); ctx.stroke();
-
-  // Спицы-насечки на деревянном ободе (видно вращение!)
-  ctx.strokeStyle = chin.wheelOn ? "rgba(255, 224, 178, 0.45)" : "rgba(215, 180, 140, 0.20)";
-  ctx.lineWidth = 3 * sc;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * (wheelR - 14 * sc), Math.sin(a) * (wheelR - 14 * sc));
-    ctx.lineTo(Math.cos(a) * (wheelR + 5 * sc), Math.sin(a) * (wheelR + 5 * sc));
-    ctx.stroke();
-  }
-  // Центральная металлическая шайба крепления (как на фото!)
-  ctx.fillStyle = "rgba(180, 185, 195, 0.35)";
-  ctx.beginPath(); ctx.arc(0, 0, 13 * sc, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "rgba(40, 42, 48, 0.6)";
-  ctx.beginPath(); ctx.arc(0, 0, 5 * sc, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  // Тёплая деревянная полочка под шиншиллой
-  const shelfY = cy + 106 * sc;
-  const shelfGrad = ctx.createLinearGradient(cx - 170 * sc, shelfY, cx + 170 * sc, shelfY + 26 * sc);
-  shelfGrad.addColorStop(0, "rgba(110, 74, 42, 0.15)");
-  shelfGrad.addColorStop(0.2, "rgba(165, 118, 72, 0.48)");
-  shelfGrad.addColorStop(0.5, "rgba(196, 146, 94, 0.56)");
-  shelfGrad.addColorStop(0.8, "rgba(165, 118, 72, 0.48)");
-  shelfGrad.addColorStop(1, "rgba(110, 74, 42, 0.15)");
-  ctx.fillStyle = shelfGrad;
-  ctx.beginPath();
-  ctx.roundRect(cx - 168 * sc, shelfY, 336 * sc, 18 * sc, 9 * sc);
-  ctx.fill();
-
-  // Куда смотрит шиншилла
-  const tx = chin.treats.length ? chin.treats[0].x : (chin.ptrX || cx);
-  const ty = chin.treats.length ? chin.treats[0].y : (chin.ptrY || cy);
-  const lookX = Math.max(-1, Math.min(1, (tx - cx) / (190 * sc)));
-  const lookY = Math.max(-1, Math.min(1, (ty - (cy - 20 * sc)) / (190 * sc)));
-
-  const breath = Math.sin(t * (chin.sleeping ? 1.6 : 2.9)) * 0.018;
-  const runBounce = chin.wheelOn ? Math.abs(Math.sin(t * 15)) * 12 : 0;
-  const sandSpin = chin.sandTimer > 0 ? Math.sin(t * 14) * 0.32 : 0;
-  const sx = 1.0 + chin.squish * 0.11 - breath * 0.5;
-  const sy = 1.0 - chin.squish * 0.09 + breath;
-
-  // ===== РИСУЕМ ШИНШИЛЛУ (ТОЧНЫЙ ОКРАС С ФОТО: ТЁМНЫЙ ГРАФИТ + СВЕТЛОЕ ПУЗИКО В КРАПИНКУ) =====
-  ctx.save();
-  ctx.translate(cx, cy + 104 * sc - runBounce * sc);
-  ctx.rotate(sandSpin);
-  ctx.scale(sx * sc, sy * sc);
-  ctx.translate(0, -104);
-
-  // 1. ПУШИСТЫЙ ХВОСТ (ТЁМНО-СЕРЕБРИСТЫЙ, ЗАКРУЧЕННЫЙ ЗА СПИНОЙ)
-  const tailWag = Math.sin(t * (chin.wheelOn ? 10 : 2.1)) * 10;
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineWidth = 30;
-  ctx.strokeStyle = "#2b2f38";
-  ctx.beginPath();
-  ctx.moveTo(64, 82);
-  ctx.quadraticCurveTo(132, 66 + tailWag * 0.4, 114 + tailWag * 0.5, 4 + tailWag);
-  ctx.stroke();
-  ctx.lineWidth = 17;
-  ctx.strokeStyle = "#626a78";
-  ctx.beginPath();
-  ctx.moveTo(66, 80);
-  ctx.quadraticCurveTo(126, 62 + tailWag * 0.4, 112 + tailWag * 0.5, 8 + tailWag);
-  ctx.stroke();
-  ctx.restore();
-
-  // 2. СУПЕР-ПУШИСТОЕ КРУГЛОЕ ТЕЛЬЦЕ-КОМОЧЕК
-  const bodyGrad = ctx.createRadialGradient(-24, 14, 12, 0, 42, 112);
-  bodyGrad.addColorStop(0, "#5a616f");
-  bodyGrad.addColorStop(0.50, "#343944");
-  bodyGrad.addColorStop(1, "#1b1e24");
-  ctx.fillStyle = bodyGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, 42, 84, 72, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Пушистые "облачка" меха по бокам тельца (эффект густой шубки шиншиллы!)
-  ctx.fillStyle = "#353a46";
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.arc(Math.cos(a) * 74, 42 + Math.sin(a) * 60, 22, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Фирменное СВЕТЛОЕ ПУЗИКО В КРАПИНКУ (как на фото 1000094767.jpg!)
-  const bellyGrad = ctx.createRadialGradient(0, 44, 6, 0, 56, 60);
-  bellyGrad.addColorStop(0, "#e5eaf2");
-  bellyGrad.addColorStop(0.68, "#b7c0cf");
-  bellyGrad.addColorStop(1, "rgba(52, 57, 68, 0)");
-  ctx.fillStyle = bellyGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, 54, 54, 52, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Мягкие тёмно-серые штришки-пушинки по краю пузика
-  ctx.fillStyle = "rgba(40, 45, 56, 0.34)";
-  const flecks = [[-32, 32], [30, 34], [-38, 56], [36, 54], [-22, 74], [24, 72], [0, 82], [-14, 42], [18, 44]];
-  for (const [fx, fy] of flecks) {
-    ctx.beginPath(); ctx.ellipse(fx, fy, 8, 4.5, fx * 0.02, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // 3. ГОЛОВА ШИНШИЛЛЫ С БОЛЬШИМИ БАРХАТНЫМИ УШКАМИ
-  ctx.save();
-  const chinLift = chin.bliss > 0.2 ? -6 * chin.bliss : 0; // Поднимает мордочку, когда чешут под подбородком!
-  const headTilt = chin.sleeping ? 0.12 : (lookX * 0.08 + Math.sin(t * 2.5) * 0.03 * chin.bliss);
-  ctx.translate(0, -34 + chinLift);
-  ctx.rotate(headTilt);
-
-  // БОЛЬШИЕ ОКРУГЛЫЕ ТЁМНЫЕ УШКИ (как на всех фото!)
-  for (const side of [-1, 1]) {
-    const tw = (chin.earSide === side ? chin.earT * 0.18 * side : 0);
-    ctx.save();
-    ctx.translate(side * 48, -36);
-    ctx.rotate(side * 0.42 + tw);
-
-    // Внешняя тёмно-графитовая бархатная раковина
-    const earG = ctx.createRadialGradient(0, -14, 5, 0, -10, 42);
-    earG.addColorStop(0, "#414652");
-    earG.addColorStop(0.65, "#23262e");
-    earG.addColorStop(1, "#14161b");
-    ctx.fillStyle = earG;
-    ctx.beginPath();
-    ctx.ellipse(0, -16, 26, 36, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Внутренняя мягкая розовато-графитовая часть уха
-    ctx.fillStyle = "rgba(135, 118, 128, 0.34)";
-    ctx.beginPath();
-    ctx.ellipse(0, -13, 17, 25, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Серебристый пушок у основания уха (как на фото 1000094772.jpg!)
-    ctx.strokeStyle = "rgba(215, 222, 232, 0.55)";
-    ctx.lineWidth = 2.2; ctx.lineCap = "round";
-    for (let k = -1; k <= 1; k++) {
-      ctx.beginPath(); ctx.moveTo(k * 5, 8); ctx.lineTo(k * 7 - side * 4, -2); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Пухлая круглая голова (тёмный бархатный градиент)
-  const headG = ctx.createRadialGradient(-16, -20, 10, 0, 0, 88);
-  headG.addColorStop(0, "#5c6474");
-  headG.addColorStop(0.55, "#313640");
-  headG.addColorStop(1, "#1a1d24");
-  ctx.fillStyle = headG;
-  ctx.beginPath();
-  ctx.ellipse(0, 2, 74, 60, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Пушистые светло-серебристые щёчки снизу (очень узнаваемо с фото!)
-  const cheekG = ctx.createRadialGradient(0, 24, 6, 0, 26, 62);
-  cheekG.addColorStop(0, "rgba(218, 224, 234, 0.72)");
-  cheekG.addColorStop(0.65, "rgba(128, 136, 150, 0.32)");
-  cheekG.addColorStop(1, "rgba(49, 54, 64, 0)");
-  ctx.fillStyle = cheekG;
-  ctx.beginPath();
-  ctx.ellipse(-34, 24, 34, 24, 0, 0, Math.PI * 2);
-  ctx.ellipse(34, 24, 34, 24, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Серебристая вуаль-подсветка над глазками (как на 1000094768.jpg)
-  ctx.fillStyle = "rgba(225, 232, 242, 0.24)";
-  ctx.beginPath();
-  ctx.ellipse(-28, -10, 16, 7, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(28, -10, 16, 7, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Аксессуар
-  drawHat(chin.hat, chin.hat === 4 ? 36 : 0, chin.hat === 4 ? -44 : -58, 1.0);
-
-  // БОЛЬШИЕ ЧЁРНЫЕ ГЛЯНЦЕВЫЕ ГЛАЗА-БУСИНКИ
-  const blissEyes = chin.bliss > 0.32 || chin.sandTimer > 0;
-  for (const side of [-1, 1]) {
-    const ex = side * 30, ey = 2;
-    if (chin.sleeping) {
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(ex, ey + 2, 11, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    } else if (blissEyes) {
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3.8; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(ex, ey + 6, 12, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-    } else if (chin.blinkD > 0) {
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(ex - 11, ey + 2); ctx.lineTo(ex + 11, ey + 2); ctx.stroke();
-    } else {
-      // Светлая серебристая кайма вокруг глаза
-      ctx.fillStyle = "rgba(210, 218, 230, 0.32)";
-      ctx.beginPath(); ctx.arc(ex, ey, 16.5, 0, Math.PI * 2); ctx.fill();
-      // Глубокий глянцевый чёрный глаз шиншиллы
-      const eg = ctx.createRadialGradient(ex - 3, ey - 3, 2, ex, ey, 15);
-      eg.addColorStop(0, "#2f3440"); eg.addColorStop(0.5, "#0d0f14"); eg.addColorStop(1, "#050608");
-      ctx.fillStyle = eg;
-      ctx.beginPath(); ctx.arc(ex, ey, 15, 0, Math.PI * 2); ctx.fill();
-      // Двойные искры-блики (следят за пальцем!)
-      const bx = ex + lookX * 3.5, by = ey + lookY * 3.0;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(bx - 4.2, by - 4.5, 4.4, 0, Math.PI * 2);
-      ctx.arc(bx + 4.4, by + 4.2, 2.0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Нежный румянец при ласке
-  ctx.fillStyle = `rgba(255, 138, 178, ${(0.18 + chin.bliss * 0.45).toFixed(2)})`;
-  ctx.beginPath();
-  ctx.ellipse(-44, 18, 12, 7, 0, 0, Math.PI * 2);
-  ctx.ellipse(44, 18, 12, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Милый носик шиншиллы (дёргается при хрусте!)
-  const noseTwitch = (chin.holdingTreat ? Math.sin(t * 28) * 2.2 : Math.sin(t * 4.5) * 0.8);
-  ctx.fillStyle = "#8a7882";
-  ctx.beginPath();
-  ctx.ellipse(0, 18 + noseTwitch, 8.5, 6.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(255, 220, 232, 0.35)";
-  ctx.beginPath(); ctx.ellipse(-2, 16 + noseTwitch, 3, 1.8, -0.3, 0, Math.PI * 2); ctx.fill();
-
-  // Ротик
-  if (chin.holdingTreat && Math.sin(t * 26) > 0) {
-    ctx.fillStyle = "#d96b8c";
-    ctx.beginPath(); ctx.ellipse(0, 28, 6.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-9, 27); ctx.quadraticCurveTo(-4, 32, 0, 27); ctx.quadraticCurveTo(4, 32, 9, 27);
-    ctx.stroke();
-  }
-
-  // ФИРМЕННЫЕ ДЛИННЫЕ СЕРЕБРИСТО-БЕЛЫЕ УСЫ ШИНШИЛЛЫ (6 на сторону!)
-  ctx.strokeStyle = "rgba(240, 244, 252, 0.72)";
-  ctx.lineWidth = 1.4;
-  for (const side of [-1, 1]) {
-    const tw = Math.sin(t * 3.4 + side) * 2.2;
-    const rows = [
-      [24, 15, 92, 2 + tw],
-      [26, 19, 98, 12 - tw],
-      [27, 23, 96, 24 + tw],
-      [25, 27, 88, 36 - tw],
-      [22, 30, 76, 46 + tw]
-    ];
-    for (const [x1, y1, x2, y2] of rows) {
-      ctx.beginPath();
-      ctx.moveTo(side * x1, y1);
-      ctx.quadraticCurveTo(side * ((x1 + x2) * 0.5), (y1 + y2) * 0.5 - 3, side * x2, y2);
-      ctx.stroke();
-    }
-  }
-  ctx.restore(); // конец головы шиншиллы
-
-  // 4. КРОШЕЧНЫЕ РОЗОВО-БЕЖЕВЫЕ ЛАПКИ (КАК НА ФОТО 1000094767.jpg!)
-  // Задние лапки снизу
-  for (const side of [-1, 1]) {
-    const runStep = chin.wheelOn ? Math.sin(t * 18 + side * Math.PI) * 14 : 0;
-    ctx.fillStyle = "#c9a8ad";
-    ctx.beginPath();
-    ctx.ellipse(side * 34, 102 + runStep * 0.4, 17, 10, side * 0.15, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Передние лапки с пальчиками!
-  if (chin.holdingTreat) {
-    // Держит вкусняшку ОБЕИМИ лапками прямо у ротика!
-    const nib = Math.sin(t * 24) * 2.5;
-    ctx.font = "28px sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(chin.holdingTreat.emoji, 0, 22 + nib);
-    for (const side of [-1, 1]) {
-      drawTinyChinPaw(side * 16, 24 + nib, side * -0.4, 1.0);
-    }
-  } else if (chin.pawTimer > 0) {
-    // «ДАЙ ЛАПКУ!» — правая лапка крупно вытянута к экрану, как на твоём фото 1000094767.jpg!
-    const wave = Math.sin(t * 12) * 0.18;
-    drawTinyChinPaw(-24, 52, 0.25, 0.95);
-    drawTinyChinPaw(28, 22, -0.22 + wave, 1.55);
-  } else {
-    // Обычные милые сложенные на грудке лапки
-    const happyLift = chin.bliss > 0.25 ? Math.sin(t * 7) * 5 : 0;
-    drawTinyChinPaw(-22, 52 - happyLift, 0.35, 0.95);
-    drawTinyChinPaw(22, 52 + happyLift, -0.35, 0.95);
-  }
-
-  ctx.restore(); // конец трансформации шиншиллы
-
-  // Стеклянная купалка при песчаной ванне
-  if (chin.sandTimer > 0) {
-    const fade = Math.min(1, chin.sandTimer * 2);
-    ctx.save();
-    ctx.globalAlpha = fade * 0.72;
-    const bgBowl = ctx.createLinearGradient(cx - 110 * sc, cy + 40 * sc, cx + 110 * sc, cy + 116 * sc);
-    bgBowl.addColorStop(0, "rgba(220, 238, 255, 0.30)");
-    bgBowl.addColorStop(1, "rgba(180, 200, 230, 0.12)");
-    ctx.fillStyle = bgBowl;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 92 * sc, 114 * sc, 36 * sc, 0, 0, Math.PI);
-    ctx.lineTo(cx - 114 * sc, cy + 62 * sc);
-    ctx.ellipse(cx, cy + 62 * sc, 114 * sc, 24 * sc, 0, Math.PI, 0, true);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
-
-  // Облако искрящегося песка
-  for (let i = chin.dust.length - 1; i >= 0; i--) {
-    const d = chin.dust[i];
-    d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 120 * dt;
-    d.life -= dt * 0.95;
-    if (d.life <= 0) { chin.dust.splice(i, 1); continue; }
-    ctx.fillStyle = `rgba(245, 236, 222, ${(d.life * 0.48).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - d.life * 0.3), 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Светящийся след лапки на экране после «Дай лапку»
-  if (chin.pawPrint.alpha > 0.01) {
-    ctx.save();
-    ctx.globalAlpha = chin.pawPrint.alpha;
-    ctx.font = `${Math.round(46 * sc)}px sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("🐾", chin.pawPrint.x, chin.pawPrint.y);
-    ctx.restore();
-  }
-
-  // Вкусняшки в полёте к шиншилле
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (let i = chin.treats.length - 1; i >= 0; i--) {
-    const tr = chin.treats[i];
-    tr.t += dt * 1.75;
-    const e = 1 - Math.pow(1 - Math.min(1, tr.t), 2);
-    const x = tr.x + (tr.tx - tr.x) * e;
-    const y = tr.y + (tr.ty - tr.y) * e - Math.sin(e * Math.PI) * 32;
-    ctx.font = `${Math.round(30 * sc)}px sans-serif`;
-    ctx.fillText(tr.emoji, x, y);
-    if (tr.t >= 1) {
-      chin.treats.splice(i, 1);
-      chin.holdingTreat = { emoji: tr.emoji, timer: 2.0 };
-      chin.food = Math.min(100, chin.food + 15);
-      chin.love = Math.min(100, chin.love + 6);
-      chin.squishVel = 4.0;
-      saveState("yarochka_chin_v2", chin); updateStatsUI();
-      haptic("success");
-      spawnParticles(chin.particles, cx, cy - 10 * sc, 6, ["✨", "🤍", "😋"]);
-    }
-  }
-
-  drawParticlesAndZzz(chin, dt, t);
-}
-
-// Миниатюрная розовая лапка шиншиллы с 4 пальчиками (как на фото 1000094767.jpg)
-function drawTinyChinPaw(x, y, rot, s = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-  ctx.scale(s, s);
-  ctx.fillStyle = "#dfb3bc";
-  ctx.beginPath(); ctx.ellipse(0, 2, 10, 8.5, 0, 0, Math.PI * 2); ctx.fill();
-  // 4 маленьких пальчика с тёмными коготками
-  const toes = [[-7, -7], [-2.5, -10], [2.5, -10], [7, -7]];
-  for (const [tx, ty] of toes) {
-    ctx.fillStyle = "#e8bfc7";
-    ctx.beginPath(); ctx.ellipse(tx, ty, 3, 4.5, tx * 0.05, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#483a40";
-    ctx.beginPath(); ctx.arc(tx, ty - 3.8, 1.5, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawParticlesAndZzz(pet, dt, t) {
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (let i = pet.particles.length - 1; i >= 0; i--) {
-    const p = pet.particles[i];
-    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.78;
-    if (p.life <= 0) { pet.particles.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-    ctx.font = `${Math.round(p.size)}px sans-serif`;
-    ctx.fillText(p.ch, p.x, p.y);
-  }
-  for (let i = pet.zzz.length - 1; i >= 0; i--) {
-    const z = pet.zzz[i];
-    z.y -= 28 * dt; z.x += Math.sin(t * 2.5 + i) * 14 * dt; z.life -= dt * 0.48;
-    if (z.life <= 0) { pet.zzz.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.max(0, z.life);
-    ctx.fillStyle = "#d8c7ff";
-    ctx.font = `700 ${Math.round(z.sz)}px sans-serif`;
-    ctx.fillText("Zzz", z.x, z.y);
-  }
-  ctx.globalAlpha = 1;
-}
-
-/* ================= ОБРАБОТКА КАСАНИЙ ПО ЭКРАНУ ================= */
-let ptrDown = false, ptrMoved = 0, prevX = 0, prevY = 0;
-
-canvas.addEventListener("pointerdown", (e) => {
-  ensureAudio();
-  ptrDown = true; ptrMoved = 0;
-  prevX = e.clientX; prevY = e.clientY;
-
-  if (activeTab === "cat") {
-    cat.ptrX = e.clientX; cat.ptrY = e.clientY;
-    if (cat.tool === "yarn") {
-      if (Math.hypot(e.clientX - cat.yarn.x, e.clientY - cat.yarn.y) < 46) {
-        cat.yarn.dragging = true;
-        haptic("light");
-        return;
-      } else {
-        // Тап по экрану подбрасывает клубок в сторону касания!
-        cat.yarn.vx = (e.clientX - cat.yarn.x) * 2.4;
-        cat.yarn.vy = -260;
-        haptic("light");
-        return;
-      }
-    }
-    if (cat.tool === "laser") return;
-
-    if (isOnCat(e.clientX, e.clientY)) {
-      if (cat.sleeping) {
-        cat.sleeping = false;
-        document.getElementById("btnCatSleep").classList.remove("active");
-        petSay("мурр? я проснулся 🐾");
-      }
-      cat.petting = true;
-      cat.squishVel = Math.max(cat.squishVel, 3.0);
-      setPurrSound(true);
-      haptic("light");
-    }
-  } else {
-    chin.ptrX = e.clientX; chin.ptrY = e.clientY;
-    if (isOnChin(e.clientX, e.clientY)) {
-      if (chin.sleeping) {
-        chin.sleeping = false;
-        document.getElementById("btnChinSleep").classList.remove("active");
-        petSay("пи-пи! я проснулся ✨");
-      }
-      chin.petting = true;
-      chin.squishVel = Math.max(chin.squishVel, 3.2);
-      haptic("light");
-    }
-  }
-});
-
-window.addEventListener("pointermove", (e) => {
-  const dx = e.clientX - prevX, dy = e.clientY - prevY;
-  prevX = e.clientX; prevY = e.clientY;
-
-  if (activeTab === "cat") {
-    cat.ptrX = e.clientX; cat.ptrY = e.clientY;
-    if (cat.tool === "yarn" && cat.yarn.dragging) {
-      cat.yarn.x = e.clientX; cat.yarn.y = e.clientY;
-      cat.yarn.vx = dx * 18; cat.yarn.vy = dy * 18;
-      return;
-    }
-    if (!ptrDown || cat.tool === "laser") return;
-    ptrMoved++;
-    if (isOnCat(e.clientX, e.clientY)) {
-      cat.petting = true;
-      const mult = cat.tool === "brush" ? 1.5 : 1.0;
-      cat.purr = Math.min(1, cat.purr + 0.08 * mult);
-      cat.love = Math.min(100, cat.love + 0.16 * mult);
-      setPurrSound(true);
-      const now = performance.now();
-      if (now - cat.lastHap > 190) {
-        cat.lastHap = now; cat.pets++;
-        saveState("yarochka_cat_v2", cat); updateStatsUI();
-        haptic("light");
-        spawnParticles(cat.particles, e.clientX, e.clientY - 12, 2, cat.tool === "brush" ? ["✨", "💫", "🤍"] : ["🤍", "💕", "🐾"]);
-        if (now - cat.lastLine > 3500) {
-          cat.lastLine = now;
-          petSay(pick(cat.tool === "brush" ? CONFIG.catLines.brush : CONFIG.catLines.purr));
-        }
-      }
-    } else {
-      cat.petting = false; setPurrSound(false);
-    }
-  } else {
-    chin.ptrX = e.clientX; chin.ptrY = e.clientY;
-    if (!ptrDown) return;
-    ptrMoved++;
-    if (isOnChin(e.clientX, e.clientY)) {
-      chin.petting = true;
-      chin.bliss = Math.min(1, chin.bliss + 0.09);
-      chin.love = Math.min(100, chin.love + 0.18);
-      const now = performance.now();
-      if (now - chin.lastHap > 200) {
-        chin.lastHap = now; chin.pets++;
-        saveState("yarochka_chin_v2", chin); updateStatsUI();
-        haptic("light");
-        spawnParticles(chin.particles, e.clientX, e.clientY - 14, 2, ["🤍", "✨", "💕"]);
-        if (now - chin.lastLine > 3400) {
-          chin.lastLine = now;
-          playChirp(true);
-          petSay(pick(CONFIG.chinLines.pet));
-        }
-      }
-    } else {
-      chin.petting = false;
-    }
-  }
-});
-
-function endPtr(e) {
-  if (!ptrDown) return;
-  ptrDown = false;
-  if (activeTab === "cat") {
-    cat.yarn.dragging = false;
-    if (ptrMoved < 5 && cat.tool === "hand") {
-      if (isOnCatNose(e.clientX, e.clientY)) {
-        // Чмок в носик!
-        cat.boopTimer = 1.2; cat.squishVel = 5.5;
-        cat.love = Math.min(100, cat.love + 3);
-        saveState("yarochka_cat_v2", cat); updateStatsUI();
-        playKissPop(); haptic("success");
-        spawnParticles(cat.particles, e.clientX, e.clientY - 10, 7, ["💋", "💕", "✨"]);
-        petSay(pick(CONFIG.catLines.boop));
-      } else if (isOnCat(e.clientX, e.clientY)) {
-        playMeow(false); cat.squishVel = 5.0;
-        spawnParticles(cat.particles, e.clientX, e.clientY - 18, 5);
-      }
-    }
-    cat.petting = false; setPurrSound(false);
-  } else {
-    if (ptrMoved < 5 && isOnChin(e.clientX, e.clientY)) {
-      playChirp(true); chin.squishVel = 5.2;
-      spawnParticles(chin.particles, e.clientX, e.clientY - 18, 6, ["🤍", "✨", "🐾"]);
-    }
-    chin.petting = false;
-  }
-}
-window.addEventListener("pointerup", endPtr);
-window.addEventListener("pointercancel", endPtr);
-
-/* ================= КНОПКИ КОТИКА ================= */
-function setCatTool(tool) {
-  cat.tool = (cat.tool === tool) ? "hand" : tool;
-  if (cat.tool !== "hand") {
-    cat.sleeping = false;
-    document.getElementById("btnCatSleep").classList.remove("active");
-  }
-  document.getElementById("btnBrush").classList.toggle("active", cat.tool === "brush");
-  document.getElementById("btnYarn").classList.toggle("active", cat.tool === "yarn");
-  document.getElementById("btnLaser").classList.toggle("active", cat.tool === "laser");
-
-  const { cx, cy, sc } = getCenter();
-  if (cat.tool === "yarn") {
-    cat.yarn.x = cx + 85 * sc; cat.yarn.y = cy - 40 * sc; cat.yarn.vx = -90; cat.yarn.vy = -120;
-    petSay("ура! клубочек! кидай его пальцем 🧶");
-  } else if (cat.tool === "brush") {
-    petSay("поводи щёткой по шёрстке 🪮✨");
-  } else if (cat.tool === "laser") {
-    cat.ptrX = cx + 80 * sc; cat.ptrY = cy + 35 * sc;
-    petSay("ух ты! красная точка! 🔴🐾");
-  }
-  haptic("light");
-}
-
-document.querySelectorAll("[data-treat]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    ensureAudio(); cat.sleeping = false; setCatTool("hand");
-    document.getElementById("btnCatSleep").classList.remove("active");
-    const { cx, cy, sc } = getCenter();
-    cat.treats.push({ emoji: btn.dataset.treat, x: cx + (Math.random() - 0.5) * 90 * sc, y: cy - 180 * sc, tx: cx, ty: cy - 14 * sc, t: 0 });
-    haptic("light");
-  });
-});
-document.getElementById("btnBrush").addEventListener("click", () => setCatTool("brush"));
-document.getElementById("btnYarn").addEventListener("click", () => setCatTool("yarn"));
-document.getElementById("btnLaser").addEventListener("click", () => setCatTool("laser"));
-document.getElementById("btnSquish").addEventListener("click", () => {
-  ensureAudio(); cat.sleeping = false;
-  document.getElementById("btnCatSleep").classList.remove("active");
-  cat.squishVel = 7.5; cat.purr = Math.min(1, cat.purr + 0.65);
-  cat.love = Math.min(100, cat.love + 3); cat.pets++;
-  saveState("yarochka_cat_v2", cat); updateStatsUI();
-  playMeow(true); haptic("success");
-  const { cx, cy, sc } = getCenter();
-  spawnParticles(cat.particles, cx, cy - 70 * sc, 9, ["🤍", "💕", "🫂", "✨"]);
-  petSay(pick(CONFIG.catLines.squish));
-});
-document.getElementById("btnCatSleep").addEventListener("click", (e) => {
-  cat.sleeping = !cat.sleeping;
-  if (cat.sleeping) { setCatTool("hand"); setPurrSound(false); petSay("сладких снов... мурр 🌙"); }
-  else petSay("я снова с тобой! 🤍");
-  e.currentTarget.classList.toggle("active", cat.sleeping);
-  haptic("light");
-});
-
-/* ================= КНОПКИ ШИНШИЛЛЫ ================= */
-document.querySelectorAll("[data-ctreat]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    ensureAudio();
-    chin.sleeping = false; chin.wheelOn = false; chin.sandTimer = 0;
-    document.getElementById("btnChinSleep").classList.remove("active");
-    document.getElementById("btnWheel").classList.remove("active");
-    const { cx, cy, sc } = getCenter();
-    chin.treats.push({ emoji: btn.dataset.ctreat, x: cx + (Math.random() - 0.5) * 90 * sc, y: cy - 180 * sc, tx: cx, ty: cy + 16 * sc, t: 0 });
-    haptic("light");
-  });
-});
-
-document.getElementById("btnSand").addEventListener("click", () => {
-  ensureAudio();
-  chin.sleeping = false; chin.wheelOn = false; chin.holdingTreat = null;
-  document.getElementById("btnChinSleep").classList.remove("active");
-  document.getElementById("btnWheel").classList.remove("active");
-  chin.sandTimer = 3.2;
-  playChirp(true); haptic("medium");
-  petSay(pick(CONFIG.chinLines.sand));
-});
-
-document.getElementById("btnWheel").addEventListener("click", (e) => {
-  ensureAudio();
-  chin.wheelOn = !chin.wheelOn;
-  if (chin.wheelOn) {
-    chin.sleeping = false; chin.sandTimer = 0; chin.holdingTreat = null;
-    document.getElementById("btnChinSleep").classList.remove("active");
-    playChirp(true);
-    petSay(pick(CONFIG.chinLines.wheel));
-  } else {
-    petSay("фух, набегался! пи-пи 🐾");
-  }
-  e.currentTarget.classList.toggle("active", chin.wheelOn);
-  haptic("light");
-});
-
-document.getElementById("btnPaw").addEventListener("click", () => {
-  ensureAudio();
-  chin.sleeping = false; chin.wheelOn = false; chin.holdingTreat = null;
-  document.getElementById("btnChinSleep").classList.remove("active");
-  document.getElementById("btnWheel").classList.remove("active");
-  chin.pawTimer = 2.0;
-  chin.squishVel = 4.5;
-  chin.love = Math.min(100, chin.love + 4); chin.pets++;
-  saveState("yarochka_chin_v2", chin); updateStatsUI();
-  const { cx, cy, sc } = getCenter();
-  chin.pawPrint = { x: cx + 32 * sc, y: cy + 20 * sc, alpha: 1.0 };
-  playChirp(true); haptic("success");
-  spawnParticles(chin.particles, cx + 28 * sc, cy + 12 * sc, 9, ["🐾", "🤍", "✨", "💕"]);
-  petSay(pick(CONFIG.chinLines.paw));
-});
-
-document.getElementById("btnChinSleep").addEventListener("click", (e) => {
-  chin.sleeping = !chin.sleeping;
-  if (chin.sleeping) {
-    chin.wheelOn = false; chin.sandTimer = 0; chin.holdingTreat = null;
-    document.getElementById("btnWheel").classList.remove("active");
-    petSay("свернулся в пушистый комочек... 🌙");
-  } else {
-    playChirp(false);
-    petSay("пи-пи! я снова тут 🤍");
-  }
-  e.currentTarget.classList.toggle("active", chin.sleeping);
-  haptic("light");
-});
-
-/* ================= ОБЩИЕ КНОПКИ (ВКЛАДКИ, ОБРАЗ, ЗВУК) ================= */
-function setTab(tab) {
-  activeTab = tab;
-  setPurrSound(false);
-  haptic("light");
-
-  const isCat = tab === "cat";
-  document.getElementById("catActions").style.display = isCat ? "flex" : "none";
-  document.getElementById("chinActions").style.display = isCat ? "none" : "flex";
-  document.getElementById("badgeText").textContent = isCat
-    ? `шотландец для ${CONFIG.girlName} 🐱`
-    : `${CONFIG.chinchillaName} для ${CONFIG.girlName} 🐭`;
-  document.querySelectorAll(".tab-pill").forEach((el) => {
-    el.classList.toggle("active", el.dataset.tab === tab);
-  });
-
-  updateStatsUI();
-  petSay(isCat ? "муррр... погладь меня 🤍" : "пи-пи! почеши меня за ушком 🐭🤍");
-}
-
-document.querySelectorAll(".tab-pill").forEach((btn) => {
-  btn.addEventListener("click", () => setTab(btn.dataset.tab));
-});
-
-document.getElementById("btnHat").addEventListener("click", () => {
-  const p = currentPet();
-  p.hat = (p.hat + 1) % CONFIG.hats.length;
-  saveState(activeTab === "cat" ? "yarochka_cat_v2" : "yarochka_chin_v2", p);
-  p.squishVel = 4.0;
-  haptic("medium");
-  petSay(`образ: ${CONFIG.hats[p.hat]}`);
-});
-
-document.getElementById("btnSound").addEventListener("click", (e) => {
-  soundOn = !soundOn;
-  e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
-  e.currentTarget.classList.toggle("active", soundOn);
-  if (!soundOn) setPurrSound(false);
-  else ensureAudio();
-  haptic("light");
-});
-
-setTab(activeTab);
+gl.disable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
 let lastTime = performance.now(), totalTime = 0;
-function loop(now) {
+
+function render(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now; totalTime += dt;
-  if (activeTab === "cat") drawCatScene(dt, totalTime);
-  else drawChinScene(dt, totalTime);
-  requestAnimationFrame(loop);
+  lastTime = now;
+  totalTime += dt;
+  waveAge += dt;
+  morph = Math.min(1.0, morph + dt * 0.42);
+
+  // Мягкое объятие
+  if (hugTimer > 0) {
+    hugTimer = Math.max(0, hugTimer - dt);
+    hugVal = Math.sin((1.0 - hugTimer / 2.4) * Math.PI);
+  } else {
+    hugVal *= 0.90;
+  }
+
+  // Плавное исцеление капелек в свет
+  healVal += (targetHeal - healVal) * Math.min(1, dt * 1.4);
+
+  // Успокаивающий цикл дыхания: 4с вдох -> 2с пауза -> 6с выдох (12с)
+  let breathVal = 0.5;
+  if (activeScene === 1) {
+    breathClock = (breathClock + dt) % 12.0;
+    let stage = 0;
+    if (breathClock < 4.0) {
+      const k = breathClock / 4.0;
+      breathVal = 0.5 - 0.5 * Math.cos(k * Math.PI);
+      stage = 0;
+    } else if (breathClock < 6.0) {
+      breathVal = 1.0;
+      stage = 1;
+    } else {
+      const k = (breathClock - 6.0) / 6.0;
+      breathVal = 0.5 + 0.5 * Math.cos(k * Math.PI);
+      stage = 2;
+    }
+    if (stage !== lastBreathStage) {
+      lastBreathStage = stage;
+      const phases = [
+        ["Медленный вдох...", "набирай тепло и свет"],
+        ["Тихонько задержи...", "ты в безопасности"],
+        ["Мягкий выдох...", "отпускай всё тяжёлое, я рядом 🤍"]
+      ];
+      document.getElementById("breathPhase").textContent = phases[stage][0];
+      document.getElementById("breathSub").textContent = phases[stage][1];
+      haptic("light");
+    }
+  }
+
+  if (ptrs.size === 0) tgtRotY += dt * 0.16;
+  const sm = Math.min(1, dt * 4.5);
+  camRotX += (tgtRotX - camRotX) * sm;
+  camRotY += (tgtRotY - camRotY) * sm;
+  camDist += (tgtDist - camDist) * sm;
+  touchPull += (tgtPull - touchPull) * Math.min(1, dt * 6);
+
+  gl.clearColor(0.032, 0.020, 0.058, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  gl.uniform1f(loc.uTime, totalTime);
+  gl.uniform1f(loc.uMorph, morph);
+  gl.uniform1f(loc.uScene, activeScene);
+  gl.uniform1f(loc.uBreath, breathVal);
+  gl.uniform1f(loc.uHug, hugVal);
+  gl.uniform1f(loc.uHeal, healVal);
+  gl.uniform1f(loc.uDpr, DPR);
+  gl.uniform1f(loc.uAspect, aspect);
+  gl.uniform1f(loc.uCamDist, camDist);
+  gl.uniform2f(loc.uCamRot, camRotX, camRotY);
+  gl.uniform2fv(loc.uWaveOrigin, waveOrigin);
+  gl.uniform1f(loc.uWaveAge, waveAge);
+  gl.uniform2fv(loc.uTouchNdc, touchNdc);
+  gl.uniform1f(loc.uTouchPull, touchPull);
+
+  gl.drawArrays(gl.POINTS, 0, COUNT);
+  requestAnimationFrame(render);
 }
-requestAnimationFrame(loop);
+
+requestAnimationFrame(render);
 </script>
 </body>
 </html>
